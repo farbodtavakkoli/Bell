@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Run-directory, environment, logging, hashing, and result helpers."""
 
 import hashlib
@@ -59,7 +72,6 @@ def validate_arguments(args, default_model):
         )
     numeric_values = (
         args.batch_size,
-        args.eval_batch_size,
         args.retrieval_batch_size,
         args.epochs,
         args.max_seq_length,
@@ -78,6 +90,12 @@ def validate_arguments(args, default_model):
         )
 
 
+def default_compile_cache():
+    """Per-user Neuron compile cache kept between runs (same graphs are not recompiled)."""
+    cache_home = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return cache_home / "embeddinggemma-2-trainium" / "neuron-compile"
+
+
 def prepare_run(args, recipe_dir):
     args.train_file = args.train_file.resolve(strict=True)
     output = args.output_dir.resolve()
@@ -85,11 +103,15 @@ def prepare_run(args, recipe_dir):
     args.output_dir = output
     args.model_cache_dir = args.model_cache_dir.resolve()
 
-    compile_cache = (args.compile_cache_dir or output / "compiled").resolve()
+    compile_cache = (args.compile_cache_dir or default_compile_cache()).resolve()
+    args.compile_cache_dir = compile_cache
     for variable, directory_name in COMPILE_CACHE_DIRECTORIES:
         cache_directory = compile_cache / directory_name
         cache_directory.mkdir(parents=True, exist_ok=True)
         os.environ[variable] = str(cache_directory)
+    # Also cache torch.compile's FX-to-StableHLO lowering (off by default in
+    # torch-neuronx). Later runs then reuse identical graphs and compiled NEFFs.
+    os.environ.setdefault("TORCH_NEURONX_HLO_COMPILE_CACHE", "1")
 
     logging.basicConfig(
         level=logging.INFO,
@@ -139,10 +161,13 @@ def collect_environment(device):
 
 
 def hash_artifact(directory):
+    """Hash relative paths and contents, length-prefixed so boundaries are unambiguous."""
     artifact_hash = hashlib.sha256()
     for path in sorted(directory.rglob("*")):
         if path.is_file():
-            artifact_hash.update(str(path.relative_to(directory)).encode())
+            name = path.relative_to(directory).as_posix().encode()
+            artifact_hash.update(len(name).to_bytes(8, "big") + name)
+            artifact_hash.update(path.stat().st_size.to_bytes(8, "big"))
             with path.open("rb") as stream:
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
                     artifact_hash.update(block)

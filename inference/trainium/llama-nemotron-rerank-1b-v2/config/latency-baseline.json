@@ -1,0 +1,5 @@
+{
+ "_scope": "HTTP end-to-end on the instance, keep-alive client, idle server; p95 ms. target = 1.15 x (max(compute floor on usable cores, 11.8 ms fixed device cost) + 4 ms host)",
+ "target_p95_ms": {"single_128": 18.2, "single_8192": 430.4, "1x4x128": 18.2, "1x32x128": 41.3, "1x32x512": 151.0},
+ "validated_p95_ms": {"single_128": 16.2, "single_8192": 422.0, "1x4x128": 17.0, "1x32x128": 35.7, "1x32x512": 134.7}
+}

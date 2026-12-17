@@ -1,0 +1,15 @@
+{
+  "model": {"repo": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610", "revision": "216d1ccb46a9e9b036eb9187b248db98480f77d4"},
+  "base_model": {"repo": "Qwen/Qwen3.5-2B-Base", "revision": "b1485b2fa6dfa1287294f269f5fb618e03d52d7c"},
+  "strands_decider": {"repo": "https://github.com/strands-labs/strands-decider", "revision": "87d0fd5774587ae786ccfea7470e58f6a5b4ddef"},
+  "quality_sources": [
+    {"file": "hard.jsonl", "role": "held_out_for_this_task", "sha256": "89e9e6becb33ed88c1de7d42dcc87531b2fb64cfaef4e1986faf7c37b3f80ebb",
+     "url": "https://raw.githubusercontent.com/fstandhartinger/jevbench/1bcc55eb6c8cffde2306b3db03ede39b61c6152a/datasets/public/hard.jsonl"},
+    {"file": "original.jsonl", "role": "held_out_for_this_task", "sha256": "5c2414edb3006b8bfcb70fda433f0f9ca015759433849f8d3104328a1f7c4180",
+     "url": "https://raw.githubusercontent.com/fstandhartinger/jevbench/1bcc55eb6c8cffde2306b3db03ede39b61c6152a/datasets/public/original.jsonl"},
+    {"file": "easy.jsonl", "role": "held_out_for_this_task", "sha256": "231df3c2c8e88a1a8c137ebe85de96ba70fabd330849098ac7b3c52c70b7172b",
+     "url": "https://raw.githubusercontent.com/fstandhartinger/jevbench/1bcc55eb6c8cffde2306b3db03ede39b61c6152a/datasets/public/easy.jsonl"},
+    {"file": "development.jsonl", "role": "development", "sha256": "ef5f381a7b6298ee5dc32cd995384d08092413e140ecc5a4016ede40618d9f56",
+     "url": "https://raw.githubusercontent.com/strands-labs/strands-decider/1b1d7184ccfcafc73bd603cbede543df4086493b/data/synthetic/generated_v16_eval.jsonl"}
+  ]
+}

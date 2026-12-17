@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Model loading, static-shape adaptation, loss, metrics, and state checks."""
 
 import copy
@@ -102,16 +115,19 @@ def cpu_cosine(query_embeddings, document_embeddings):
 
 
 def extract_retrieval_metrics(raw_metrics):
-    result = {
-        name: float(
-            next(
-                value
-                for key, value in raw_metrics.items()
-                if key.endswith("cosine_" + name)
+    result = {}
+    for name in ("ndcg@10", "recall@10", "mrr@10"):
+        matches = [
+            value
+            for key, value in raw_metrics.items()
+            if key.endswith("cosine_" + name)
+        ]
+        if not matches:
+            raise ValueError(
+                f"Evaluator returned no cosine_{name} metric; "
+                f"got {sorted(raw_metrics)}."
             )
-        )
-        for name in ("ndcg@10", "recall@10", "mrr@10")
-    }
+        result[name] = float(matches[0])
     if not all(
         math.isfinite(value) and 0 <= value <= 1
         for value in result.values()
@@ -191,7 +207,8 @@ def self_test():
     inputs = [torch.randn(3, 8) for _ in range(3)]
     dimensions = [768, 512, 256, 128]
     loss = build_loss(model, dimensions)
-    assert not loss.uses_gradient_cache
+    if loss.uses_gradient_cache:
+        raise AssertionError("Loss unexpectedly uses a gradient cache.")
 
     actual = loss(
         [{"sentence_embedding": value.clone()} for value in inputs], None
@@ -222,12 +239,15 @@ def self_test():
             rtol=1e-4,
             atol=1e-5,
         )
-        assert torch.isfinite(parameter.grad).all()
-    assert model.forward is compiled_forward
+        if not torch.isfinite(parameter.grad).all():
+            raise AssertionError("Non-finite gradient in self-test.")
+    if model.forward is not compiled_forward:
+        raise AssertionError("Compiled forward was not preserved.")
 
     before = state_hashes(model)
     torch.optim.AdamW(model.parameters(), lr=1e-5).step()
-    assert before != state_hashes(model)
+    if before == state_hashes(model):
+        raise AssertionError("Optimizer step did not change the weights.")
     for invalid in ([769, 128], [128], [768, 0], [768, 768]):
         try:
             build_loss(model, invalid)

@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Trainium training, evaluation, checkpoint selection, and export verification."""
 
 import gc
@@ -82,11 +95,43 @@ class TimingCallback(TrainerCallback):
 
 
 class FixedLengthEvaluator(InformationRetrievalEvaluator):
-    """Evaluate at a fixed length under Neuron BF16 autocast."""
+    """Evaluate at a fixed length under Neuron BF16 autocast.
+
+    While ``shared_embeddings`` is set, texts are encoded once at full width and
+    each truncated evaluation slices those embeddings, which is what
+    ``truncate_dim`` does during encoding.
+    """
 
     def __init__(self, *args, eval_max_seq_length, **kwargs):
         super().__init__(*args, **kwargs)
         self.eval_max_seq_length = eval_max_seq_length
+        self.shared_embeddings = None
+
+    def embed_inputs(self, model, sentences, *args, **kwargs):
+        if self.shared_embeddings is None:
+            return super().embed_inputs(model, sentences, *args, **kwargs)
+        key = (
+            kwargs.get("encode_fn_name"),
+            kwargs.get("prompt_name"),
+            kwargs.get("prompt"),
+            tuple(sentences),
+        )
+        if key not in self.shared_embeddings:
+            truncate_dim = self.truncate_dim
+            self.truncate_dim = None
+            try:
+                self.shared_embeddings[key] = super().embed_inputs(
+                    model, sentences, *args, **kwargs
+                )
+            finally:
+                self.truncate_dim = truncate_dim
+        embeddings = self.shared_embeddings[key]
+        if self.truncate_dim is None:
+            return embeddings
+        # Encoding returns inference tensors; slice them in inference mode, as
+        # truncate_dim does inside encode.
+        with torch.inference_mode():
+            return embeddings[..., : self.truncate_dim]
 
     def __call__(self, model, *positional, **keyword):
         previous_length = model.max_seq_length
@@ -118,10 +163,7 @@ def build_datasets(args, rows):
         f"negative_{index + 1}" for index in range(args.num_negatives)
     ]
     train_data = Dataset.from_list(rows["train"]).select_columns(columns)
-    validation_data = Dataset.from_list(rows["validation"]).select_columns(
-        columns
-    )
-    return columns, train_data, validation_data
+    return columns, train_data
 
 
 def build_evaluator(args, output):
@@ -156,7 +198,9 @@ def build_evaluator(args, output):
 
 
 def evaluate_dimensions(model, evaluator, dimensions):
+    """Evaluate every Matryoshka dimension from one encoding of the texts."""
     result = {}
+    evaluator.shared_embeddings = {}
     try:
         for dimension in sorted(dimensions, reverse=True):
             evaluator.truncate_dim = dimension
@@ -165,6 +209,7 @@ def evaluate_dimensions(model, evaluator, dimensions):
             )
     finally:
         evaluator.truncate_dim = None
+        evaluator.shared_embeddings = None
     return result
 
 
@@ -174,7 +219,6 @@ def build_training_arguments(args, output, evaluator, prompts):
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
         per_device_train_batch_size=args.batch_size,
-        per_device_eval_batch_size=args.eval_batch_size,
         learning_rate=args.lr,
         weight_decay=0.01,
         warmup_steps=0.05,
@@ -211,7 +255,6 @@ def fit_model(
     evaluator,
     columns,
     train_data,
-    validation_data,
 ):
     prompts = {
         column: args.query_prompt
@@ -229,7 +272,6 @@ def fit_model(
             args, output, evaluator, prompts
         ),
         train_dataset=train_data,
-        eval_dataset=validation_data,
         loss=loss,
         evaluator=evaluator,
         data_collator=BaseDataCollator(
@@ -343,7 +385,7 @@ def train(args, output, rows):
     write_json(output / "base_tensor_hashes.json", before)
     loss = build_loss(model, args.matryoshka_dims)
     activate_on_neuron(model, args.device)
-    columns, train_data, validation_data = build_datasets(args, rows)
+    columns, train_data = build_datasets(args, rows)
     evaluator = build_evaluator(args, output)
     baseline = evaluate_dimensions(
         model, evaluator, args.matryoshka_dims
@@ -358,7 +400,6 @@ def train(args, output, rows):
         evaluator,
         columns,
         train_data,
-        validation_data,
     )
     steps = trainer.state.global_step
     selected_checkpoint = trainer.state.best_model_checkpoint

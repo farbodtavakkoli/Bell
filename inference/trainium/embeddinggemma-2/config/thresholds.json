@@ -1,0 +1,7 @@
+{
+  "cpu_path_max_abs_vs_fp32": 1e-6,
+  "service_min_cos_vs_fp32": 0.999,
+  "retrieval_ndcg10_max_drop": 0.005,
+  "retrieval_min_cos_vs_fp32": 0.999,
+  "smoke_latency_p95_slack": 1.25
+}

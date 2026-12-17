@@ -1,106 +1,155 @@
 # Strands Decider full-parameter training on Trainium
 
-A standalone, single-host training recipe for
-`StrandsAgents/strands-decider-2B-qwen3.5-v1-2610`.
-Before training, we incorporate the released LoRA updates into the decoder weights
-and remove the separate adapter modules. We then fine-tune all 1,884,976,448
-parameters of the resulting model, including embeddings and the released pointer head.
-It preserves 24 decoder layers (18 Gated DeltaNet and 6 attention layers), option
-scoring, and head dropout 0.05. No language-model head or generation loop is added.
-
-Merging means replacing each adapted weight matrix with `W_base + scale * B @ A`,
-where `A` and `B` are the released LoRA matrices. Their learned adjustment becomes
-part of the ordinary decoder weights; no separate LoRA parameters remain.
-Preparation checks predictions before and after this merge. Full-parameter
-training then updates the combined weights and the existing pointer head.
+Full-parameter fine-tuning of `StrandsAgents/strands-decider-2B-qwen3.5-v1-2610` on
+one AWS Trainium2 host. The released LoRA adapter is first merged into the decoder
+weights; then all 1,884,976,448 parameters (decoder, embeddings and pointer head) are
+trained. The architecture is unchanged: 24 decoder layers (18 Gated DeltaNet,
+6 attention) and the pointer head that scores answer options.
 
 ## Files
 
-- `readme_decider_training.md` — setup, usage and validation guide for this recipe.
-- `setup_trainium_environment.py` — creates the application venv and installs the
-  pinned dependencies and upstream Decider package using an existing Neuron base.
-- `requirements_decider_training.txt` — pinned application dependencies to install.
-- `constraints_neuron.txt` — version constraints for the preinstalled Neuron framework.
-- `run_decider_training.sh` — configures the runtime and caches, then launches
-  preparation, training, verification or probes; training uses four Neuron ranks.
-- `prepare_decider_dataset.py` — generates synthetic examples, downloads/converts
-  the OTel fixture, and audits prepared choice-format JSONL.
-- `prepare_decider_model.py` — downloads the pinned model, merges LoRA into the
-  decoder, and checks architecture and merge/reload prediction parity.
-- `train_decider_full.py` — trainer entry point; sets up FSDP and compilation,
-  coordinates training and resume, and exports the full trained model.
-- `decider_training_step.py` — performs one optimizer update, including microbatch
-  loss scaling, backward, gradient validation and global norm clipping.
-- `decider_checkpoints.py` — saves/restores rank checkpoints, optimizer and RNG
-  state; manages completion markers and verifies export-to-shard equality.
-- `decider_model_io.py` — saves and loads full decoder weights, pointer head,
-  tokenizer and model configuration.
-- `decider_recipe_utils.py` — shared input validation, strict tokenization,
-  hashing, manifests and training provenance.
-- `verify_decider_training.py` — reloads the trained model, checks architecture
-  and export equality, and compares baseline/trained evaluation metrics.
-- `tests/probe_trainium_compilation.py` — small compiled Neuron forward/backward
-  and AdamW update check; launched by the runner's `preflight` command.
-- `tests/probe_trainium_gated_delta.py` — checks gated-delta outputs and gradients
-  on Neuron against a CPU reference; launched with `gdn-probe`.
-- `tests/probe_trainium_fsdp.py` — checks a four-rank FSDP AdamW update against a
-  CPU reference; launched with `fsdp-probe`.
-- `tests/compare_decider_checkpoints.py` — compares final safetensors from
-  uninterrupted and resumed runs for exact equality; launched with `compare`.
-- `tests/test_decider_recipe.py` — dependency-free data, tokenizer, architecture
-  and manifest contract tests.
-- `tests/test_decider_dataset_download.py` — offline download retry and failure
-  tests using mocked HTTP transport.
-- `tests/test_decider_model_preparation.py` — offline Hub download failure,
-  output-preservation and rerun tests.
-- `tests/test_decider_training.py` — CPU numerical, checkpoint/resume and mocked
-  distributed orchestration tests.
+| File | Purpose |
+|---|---|
+| `setup_trainium_environment.py` | Creates the application venv and checks out the pinned upstream source |
+| `requirements_decider_training.txt`, `constraints_neuron.txt` | Pinned dependencies; constraints keep pip from replacing the Neuron framework |
+| `run_decider_training.sh` | Runs `preflight`, `prepare`, `train` or `verify` with the right environment |
+| `prepare_decider_dataset.py` | Generates the synthetic training fixture and audits JSONL files |
+| `prepare_decider_model.py` | Downloads the pinned release and merges LoRA into the decoder |
+| `train_decider_full.py` + `decider_*.py` | Four-rank FSDP2 trainer: optimizer step, Gated DeltaNet rule, checkpoints, model I/O, input checks |
+| `verify_decider_training.py` | Reloads the trained model and compares baseline and trained metrics |
+| `probe_trainium_compilation.py` | Small compiled Neuron update used by `preflight` |
 
-## Supported environment
+## Hardware
 
-Use an existing Trainium2 host with **four logical Neuron devices at LNC=2**.
-The tested campaign host was `trn2.3xlarge` (96 GiB aggregate accelerator memory;
-24 GiB per logical-device memory domain). Four-rank FSDP2 distributes training
-state. Aggregate memory is not one device allocation pool. Trn1/XLA is unsupported.
+Validated on `trn2.3xlarge`: one Trainium2 device exposed as **four logical NeuronCores
+at LNC=2** (96 GiB accelerator memory, 24 GiB per logical core). Training uses four
+FSDP2 ranks. Trn1 is not supported.
 
-Install the AWS Deep Learning AMI for Neuron, Ubuntu 24.04, SDK 2.33 native profile:
-Python 3.12, torch 2.14.0, torch-neuronx 2.14.3.0.1+b1b6c66,
-neuronx-cc 2.28.7631.0+8f7b0cf5, NKI 0.7.0+37713544100.gfede04bb,
-driver 2.31.7.0 and runtime 2.35.30.0-d2725ccb8.
-Select the image for your AWS region; no account-specific AMI ID is embedded.
-A different native SDK requires revalidation, especially the internal RNG API.
+Software: AWS Deep Learning AMI for Neuron, Ubuntu 24.04, SDK 2.33 native profile —
+Python 3.12, torch 2.14.0, torch-neuronx 2.14.3.0.1+b1b6c66, neuronx-cc
+2.28.7631.0+8f7b0cf5, NKI 0.7.0+37713544100.gfede04bb, driver 2.31.7.0, runtime
+2.35.30.0-d2725ccb8. Another SDK version needs revalidation.
 
-Provide git, internet access for setup/downloads, a private writable disk and
-sufficient CPU RAM. The original run used a trn2.3xlarge host. Allow at least 70 GiB
-free disk for downloads, merged weights, a final model and one resumable checkpoint;
-each retained checkpoint adds roughly 23 GB. Check space before longer runs.
-The base Neuron environment and its source directories must remain available.
-Setup creates an application venv and exposes base packages without upgrading them.
+Disk: at least 80 GiB free on the disk that holds `DECIDER_WORK` (it need not be the
+home disk). The [Run](#run) steps use about 70 GiB; the resume example adds about
+28 GiB, and each extra checkpoint about 22 GiB.
 
-## Quick start
+## Results
 
-Run as an ordinary user. Keep this source directory separate from the writable
-work directory; source can be read-only. Commands work with paths containing spaces.
+Fresh run of the [Run](#run) steps on trn2.3xlarge (2026-11-23) with the 10-row
+synthetic fixture, batch 4, prompts padded to 128 or 192 tokens. These are pipeline
+checks on training rows, not a quality evaluation; timings are observations, not
+guarantees.
+
+| Check | Result |
+|---|---|
+| Baseline loss / accuracy (untrained model, deterministic) | 0.8731 / 70% |
+| After 9 updates (step 7): loss / accuracy | 0.0 / 100% |
+| Parameter tensors changed by an update | 326 of 326 |
+| Update time after compilation (median of 6) | 0.78 s: forward/backward 0.68 s, optimizer 0.08 s, clipping 0.02 s |
+| Same, with `--param-dtype bf16 --activation-checkpointing off` | 0.59 s: forward/backward 0.50 s (same final loss / accuracy) |
+| First update, including compilation | about 140 s cold; 13 s with the compile cache from step 4 |
+| Peak device memory per rank | 10.5 GB after one update; 17.4 GB in step 7 (13.9 GB with the two opt-in flags) |
+| Setup / preflight / prepare / train / verify (steps 1–6) | 26 s / 23 s / 67 s / 255 s / 53 s |
+| Step 7 train / verify; resume example | 139 s / 64 s; 131 s |
+
+One update (step 4) is a smoke test: its `trained` metrics vary between runs
+(loss 0.80–1.07 across equivalent settings), so step 7 is the accuracy check.
+
+## Setup
+
+Copy this folder to the host (`git clone`, `scp -r` or `rsync -a`). Work as an ordinary
+user, not root. Check the host first:
 
 ```bash
-PACKAGE="$PWD"  # Run this assignment from the extracted recipe folder.
-export DECIDER_WORK="$HOME/decider-work"
+neuron-ls                       # expect 4 logical Neuron devices (LNC=2)
+df -h "$HOME"                   # at least 80 GiB free here, or on the disk you use for DECIDER_WORK
+ls /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/python   # base Neuron venv exists
+ls /usr/bin/git                 # git is installed
+```
+
+Create the application environment in a new work directory outside this folder
+(about 25 s; prints `Application environment ready: <work dir>`):
+
+```bash
+cd /path/to/this/recipe/folder   # the folder that contains this README
+PACKAGE="$PWD"
+export DECIDER_WORK="$HOME/decider-work"   # any new directory on a disk with 80 GiB free
 python3 setup_trainium_environment.py \
   --base-python /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/python \
   --work "$DECIDER_WORK"
+```
+
+`PACKAGE` and `DECIDER_WORK` exist only in the current shell; set both again after
+reconnecting. No Hugging Face token is needed: the model and its Qwen3.5-2B base are
+public. (The Hugging Face cache lives in `$DECIDER_WORK/cache`, so a saved
+`hf auth login` token is not used; `export HF_TOKEN=...` if you ever need one.)
+
+## Data
+
+Training data is UTF-8 JSONL, one choice example per line:
+
+```json
+{"kind":"choice","state":"Text to classify","instructions":"Choose a category","options":[["a","Description of category a"],["b","Description of category b"]],"label":0,"task":"my_task"}
+```
+
+`label` is the index of the correct option. Supported: text-only choice examples,
+2–32 distinct options, up to 64 MiB per file. Rows with missing fields, duplicate
+states or prompts longer than `--pad-to` tokens are rejected; nothing is truncated.
+Rows are used in file order, so shuffle your file before training.
+
+The [Run](#run) steps train on a **synthetic** 10-row fixture: hand-written examples
+built into `prepare_decider_dataset.py`, already in the choice format above, with known
+expected results. It checks the pipeline, not model quality.
+
+Check any JSONL file with
+`python3 "$PACKAGE/prepare_decider_dataset.py" audit --source <file>`.
+
+## Run
+
+Run the steps in order from the same shell as [Setup](#setup). Each step must end with
+the output shown; any other ending or a nonzero exit is a failure. Steps 2 and 4
+compile Neuron graphs on first use, so allow several minutes.
+
+**1. Create the synthetic training data** (prints `{"rows": 10, "source": "synthetic", ...}`):
+
+```bash
 python3 "$PACKAGE/prepare_decider_dataset.py" synthetic --output "$DECIDER_WORK/data/train.jsonl"
-python3 "$PACKAGE/prepare_decider_dataset.py" audit --source "$DECIDER_WORK/data/train.jsonl"
+```
+
+**2. Check the Neuron device** (a small synthetic compiled update, about 20 s; prints
+JSON with `"status": "passed"`):
+
+```bash
 bash "$PACKAGE/run_decider_training.sh" preflight
-bash "$PACKAGE/run_decider_training.sh" gdn-probe
-bash "$PACKAGE/run_decider_training.sh" fsdp-probe
+```
+
+**3. Prepare the model** — downloads the release (about 5 GB on first run), merges
+LoRA and checks the merge on CPU; about 70 s including the download. Prints
+`Prepared and verified full-weight initialization: <path>`:
+
+```bash
 bash "$PACKAGE/run_decider_training.sh" prepare \
   --data "$DECIDER_WORK/data/train.jsonl" \
   --output "$DECIDER_WORK/results/prepare" --pad-to 768
+```
+
+**4. Train** — one update on four Neuron ranks, then checkpoint and export; about
+4 minutes, most of it first-time compilation. Ends with a JSON log line with event
+`full_export_saved` and exit code 0:
+
+```bash
 bash "$PACKAGE/run_decider_training.sh" train \
   --merged "$DECIDER_WORK/results/prepare/merged" \
   --data "$DECIDER_WORK/data/train.jsonl" \
   --output "$DECIDER_WORK/results/smoke" \
   --steps 1 --epochs 1 --checkpoint-every 1
+```
+
+**5. Verify** — reloads the trained model on CPU, checks it against the checkpoint
+and compares metrics; about 55 s. Prints `Verification passed: <path>`:
+
+```bash
 bash "$PACKAGE/run_decider_training.sh" verify \
   --final "$DECIDER_WORK/results/smoke/final" \
   --checkpoint "$DECIDER_WORK/results/smoke/step-1" \
@@ -111,71 +160,38 @@ bash "$PACKAGE/run_decider_training.sh" verify \
   --split training --output "$DECIDER_WORK/results/smoke-verification.json"
 ```
 
-The preflight is a synthetic compiled optimizer update, not a model test. GDN and
-FSDP probes are small numerical checks. `prepare` performs CPU merge/reload parity
-and checks every prompt for excessive length. `train` executes the actual model
-on Neuron with no CPU training fallback. `verify` independently reloads weights,
-checks the architecture and exact checkpoint export, and compares CPU evaluation
-metrics. A passing synthetic test does not guarantee a full model fits.
+**6. Check the baseline.** In `results/smoke-verification.json`, `baseline` must be
+loss 0.8731 and accuracy 0.7 (deterministic CPU evaluation of the untrained model; any
+other value means the data, model or upstream source differs). After a single update,
+`trained` is not a stable reference; step 7 checks that training works.
 
-## Your dataset and longer runs
-
-Use UTF-8 JSONL, one choice example per line:
-
-```json
-{"kind":"choice","state":"Text to classify","instructions":"Choose a category","options":[["a","Description of category a"],["b","Description of category b"]],"label":0,"task":"my_task"}
-```
-
-Labels index the canonical options. The upstream collator shuffles options and
-remaps the label for training. This package supports text-only choice examples,
-2–32 distinct options, uniform weights, no instruction variants, and up to 64 MiB
-of input per file. It rejects missing fields, duplicate normalized states, and
-oversized prompts. It does not truncate. Different option counts can compile
-additional graphs. Group near-duplicates/documents before splitting your own data.
-
-The optional original 10-row fixture is downloaded on demand, checked against
-SHA-256 `94ad9da34e2d11f34e65d1513c1e962c871d50b105bb3b994e933b77d49c4202`:
+**7. Check that the model learns** — 9 updates (3 epochs) on the same rows, one final
+checkpoint, then verify; about 3.5 minutes with the compile cache from step 4 and
+29 GiB more disk. `trained` in `results/fit-verification.json` should reach loss about 0 and
+accuracy 1.0:
 
 ```bash
-"$DECIDER_WORK/venv/bin/python" "$PACKAGE/prepare_decider_dataset.py" otel --output "$DECIDER_WORK/data/otel.jsonl"
+bash "$PACKAGE/run_decider_training.sh" train \
+  --merged "$DECIDER_WORK/results/prepare/merged" \
+  --data "$DECIDER_WORK/data/train.jsonl" \
+  --output "$DECIDER_WORK/results/fit" \
+  --steps 9 --epochs 3 --checkpoint-every 1000
+bash "$PACKAGE/run_decider_training.sh" verify \
+  --final "$DECIDER_WORK/results/fit/final" \
+  --checkpoint "$DECIDER_WORK/results/fit/step-9" \
+  --merged "$DECIDER_WORK/results/prepare/merged" \
+  --architecture "$DECIDER_WORK/results/prepare/architecture.json" \
+  --data "$DECIDER_WORK/data/train.jsonl" \
+  --training-data "$DECIDER_WORK/data/train.jsonl" \
+  --split training --output "$DECIDER_WORK/results/fit-verification.json"
 ```
 
-It is sourced from farbodtavakkoli/OTel and is not bundled. Review its content and
-terms before redistribution. Both supplied fixtures are pipeline smoke tests;
-training-set scores are not evidence of generalization.
-Download failures report the source URL and retry guidance, then exit nonzero.
-Responses are closed and no output file is created on a failed download.
-The optional downloader uses pinned `urllib3==2.8.0` from the application venv.
-Its GET retry policy permits at most four attempts across connection, HTTP and
-body-read failures. Only connection errors, timeouts, interrupted reads, HTTP 429
-and HTTP 5xx are retried. The first retry is immediate; subsequent delays use
-exponential backoff (factor 1 second) with up to 0.5 seconds of jitter, capped at
-8 seconds. Connect/read timeouts are 10/60 seconds per attempt. `Retry-After` is
-disabled to keep the delay bounded and avoid implicit retries of other statuses.
-Redirects, certificate failures, other HTTP errors and checksum failures are not
-retried. Body reads retain the 1 MiB limit.
+Per-update timings are in `results/fit/rank-0.jsonl` (`optimizer_step` events). The
+first update of each new padded length compiles; later ones show the steady-state time.
 
-For a larger run, pass `--epochs`, `--steps` (maximum total updates), `--batch-size`
-(global real examples, default 5), `--learning-rate` (default 5e-6), `--pad-to`,
-`--seed` and `--checkpoint-every`. Samples run in file order each epoch; shuffle
-or group your file before the run if required. Epoch boundaries retain the final
-partial batch. One example per rank per microbatch; dummy slots have zero loss.
-Loss scaling compensates for FSDP averaging, followed by global norm clipping at 1.
-AdamW uses betas (0.9,0.95), weight decay 0, no scheduler, FP32 parameter/optimizer
-storage, BF16 torso computation and FP32 pointer scoring. Activation checkpointing
-and per-layer compilation are enabled. Calibration temperatures are reset to 1.
-
-This bounded recipe exports the **last completed step**, not a validation-selected
-best model. Use disjoint validation data with `verify --split validation`, choose
-your recipe using validation only, then run a frozen test once. Pass the training
-file through `--training-data`; exact normalized state overlap is rejected for
-validation/test. That check cannot detect semantic or document-level leakage.
-Recalibrate on a separate calibration split before relying on confidence scores.
-
-## Resume and model loading
-
-Resume into a new output directory with the same initialization, source, dataset,
-versions, topology and numerical settings. Increase `--steps`/`--epochs` as needed:
+**Longer runs and resume.** Raise `--steps`, `--epochs` and `--batch-size` (see
+[Arguments](#arguments)). To continue from a checkpoint, train into a new output
+directory with the same data and settings:
 
 ```bash
 bash "$PACKAGE/run_decider_training.sh" train \
@@ -185,81 +201,107 @@ bash "$PACKAGE/run_decider_training.sh" train \
   --output "$DECIDER_WORK/results/continued" --steps 2 --epochs 1
 ```
 
-Checkpoints contain rank-local parameters, AdamW state, RNG state and a recipe
-signature; completion metadata is mandatory. They are version-specific. Pointer
-head dropout uses a deterministic training-position seed to support exact resume.
-The shared checkpoint module retains the existing on-disk fields. Resume signatures
-also cover the extracted checkpoint and training-step modules. Source changes,
-including module renames and this refactor, reject continuation from an earlier source signature;
-use the matching original source when resuming an older checkpoint.
-Use `tests/compare_decider_checkpoints.py` to compare final safetensors from matched uninterrupted
-and resumed runs. Allow disk space for both runs before doing this test.
+For a real evaluation, run `verify` on a separate validation file with
+`--split validation`.
 
-Load an exported model with this package's `decider_model_io.load_full(Path(...))`.
-**Do not use the upstream default loader**: this full-backbone format differs
-from the adapter release and must restore the trained local torso.
+## Arguments
 
-## Validation evidence
+`setup_trainium_environment.py`
 
-The renamed, refactored recipe passed a fresh ordinary-user test on November 2,
-2026 (UTC), using a read-only source folder and new application environment,
-upstream checkout, model cache, compilation cache and output directory.
-All 37 local tests and all three hardware probes passed. One full-model AdamW
-update completed on four Neuron ranks with all 326 distributed parameter tensors
-changed, including embeddings and the pointer head. Peak device allocation was
-about 13.8 GB per rank.
+| Argument | Default | Meaning |
+|---|---|---|
+| `--base-python` | required | Python of the preinstalled Neuron venv |
+| `--work` | required | New, private work directory outside this folder |
 
-Independent CPU reload verified finite weights, unchanged architecture and exact
-equality with the saved checkpoint shards. The synthetic fixture contains ten
-rows; the one-step quick start trains on its first five rows. Evaluation over all
-ten rows changed loss from 0.8731 to 0.2477 and accuracy from 70% to 90%. These
-fixture metrics are not an independent quality evaluation. Setup took 25 seconds,
-model preparation 101 seconds, training including compilation/checkpoint/export
-380 seconds, and verification 50 seconds in this run; timings are observations,
-not guarantees.
+`prepare_decider_dataset.py {synthetic,audit}`
 
-The first attempt caught a module-rename regression in the `--data` CLI option
-and setup's data directory name. Both were fixed before the successful fresh
-restart, and a CLI regression test was added. The packaged resume path has CPU
-unit-test coverage but has not been separately hardware-tested since the refactor.
-Detailed validation and dependency-audit reports are retained outside the recipe
-source. This run did not create a release ZIP or deploy a serving model.
+| Argument | Meaning |
+|---|---|
+| `--output` | JSONL to write (`synthetic`) |
+| `--source` | JSONL to check (`audit`) |
 
-Preparation creates its output directory only after the pinned Hub snapshot
-downloads successfully. Connectivity, access and missing-revision failures exit
-nonzero with actionable guidance; cached downloads remain available for a retry
-with the same output path. Existing output directories are preserved and rejected
-before downloading. Later model-preparation failures can still leave an output
-directory.
+`run_decider_training.sh prepare` (`prepare_decider_model.py`)
 
-## Local tests
+| Argument | Default | Meaning |
+|---|---|---|
+| `--data` | required | Training JSONL, checked for prompt length |
+| `--output` | required | New directory for the merged model and reports |
+| `--pad-to` | 768 | Maximum prompt tokens; longer prompts are rejected |
 
-Run the dependency-free contract tests with:
+`run_decider_training.sh train` (`train_decider_full.py`)
 
-```bash
-python3 "$PACKAGE/tests/test_decider_recipe.py"
-```
+| Argument | Default | Meaning |
+|---|---|---|
+| `--merged`, `--data`, `--output` | required | Merged model, training JSONL, new output directory |
+| `--resume` | none | Checkpoint directory (`step-N`) to continue from |
+| `--steps` | 2 | Maximum total optimizer updates, including resumed ones |
+| `--epochs` | 1 | Passes over the data |
+| `--batch-size` | 4 | Global examples per update; use a multiple of 4 ranks |
+| `--learning-rate` | 5e-6 | AdamW learning rate |
+| `--pad-to` | 768 | Maximum prompt tokens; must match `prepare` |
+| `--length-bucket` | 64 | Pad each prompt to the next multiple (0 = always `--pad-to`) |
+| `--gdn-kernel` | `block-inverse` | Gated DeltaNet rule on Neuron, or `reference` |
+| `--seed` | 42 | Random seed |
+| `--foreach` | `on` | Batched AdamW update and gradient clipping; `off` uses per-tensor loops (about 0.2 s slower per update) |
+| `--param-dtype` | `fp32` | `bf16` gathers torso parameters in BF16 (gradients stay FP32); about 0.13 s faster per update, slightly different numerics |
+| `--activation-checkpointing` | `on` | `off` skips the forward recompute; uses more device memory with long prompts |
+| `--checkpoint-every` | 1 | Save a checkpoint every N updates (and at the end) |
 
-Run all four local test modules using the application environment:
+`run_decider_training.sh verify` (`verify_decider_training.py`)
 
-```bash
-"$DECIDER_WORK/venv/bin/python" -B -m unittest discover \
-  -s "$PACKAGE/tests" -p 'test_*.py'
-```
+| Argument | Default | Meaning |
+|---|---|---|
+| `--final`, `--merged`, `--architecture` | required | Exported model, the model it was trained from, and `architecture.json` |
+| `--checkpoint` | required* | Final `step-N` checkpoint, compared with the export (*or pass `--skip-checkpoint-parity`) |
+| `--data` | required | JSONL to evaluate |
+| `--training-data` | required | Training JSONL; overlap with `--data` is rejected unless `--split training` |
+| `--split` | required | `training`, `validation` or `test` |
+| `--output` | required | Verification JSON to write |
+| `--pad-to` | 768 | Must match training |
 
-These tests run without a Neuron process group or model download. The hardware
-probes and checkpoint comparison are separate commands and are not collected by
-this test pattern. Production training explicitly initializes the Neuron backend.
+## Output
 
-## Failure diagnostics
+Everything is written below `$DECIDER_WORK`; existing outputs are never overwritten.
 
-Failures exit nonzero. Capture stdout/stderr to a private work log; rank logs are
-inside each run directory. No existing output is silently overwritten. Keep
-compiler and failure logs for diagnosis; do not publish private data in them.
-The reference-PyTorch Gated DeltaNet warning is expected on this native path;
-do not install CUDA-only flash-linear-attention to suppress it. Native compiler
-debug, HLO, NEFF and local caches are explicitly placed beneath the private work
-directory to avoid collisions with root-owned defaults from earlier jobs.
+- `results/prepare/merged/` — merged full-weight model; `architecture.json` and
+  `preparation.json` record the architecture, parity checks and prompt lengths.
+- `results/<run>/rank-N.jsonl` — per-rank logs. Each `optimizer_step` event has
+  `seconds` (forward/backward, clip, optimizer, total), `grad_norm` and
+  `peak_device_bytes`; `parameter_summary` counts changed tensors.
+- `results/<run>/step-N/` — resumable checkpoint (`rank-N.pt` per rank and
+  `complete.json`), about 23 GB.
+- `results/<run>/final/` — exported model (`backbone/`, `head.safetensors`, tokenizer,
+  `strands_decider_config.json`, `manifest.json`) and `results/<run>/run.json`.
+- Verification JSON — `baseline` and `trained` loss and accuracy, plus check results.
+- `compiled/`, `cache/` — Neuron compile cache and Hugging Face cache.
+
+Load an exported model with `decider_model_io.load_full(Path(".../final"))`. Do not use
+the upstream default loader: this full-weight format differs from the adapter release.
+
+## Notes
+
+- Training settings: AdamW betas (0.9, 0.95), weight decay 0, no scheduler, global
+  gradient-norm clipping at 1, FP32 parameters and optimizer state, BF16 torso
+  computation, FP32 pointer head, activation checkpointing and per-layer
+  `torch.compile`. Calibration temperatures are reset to 1.
+- For faster updates, add `--param-dtype bf16 --activation-checkpointing off` to
+  `train` (about 0.78 s → 0.59 s per update).
+- Each distinct padded length compiles its own graphs once; different option counts
+  can add graphs too.
+- One example per rank per microbatch; with `--batch-size` not a multiple of 4, padding
+  slots cost a full forward/backward and the trainer logs a warning.
+- The export is the last completed step, not the best validation step. Choose
+  settings on a validation split, then run a held-out test once. The overlap check
+  only catches identical states, so group near-duplicate documents before splitting.
+  Recalibrate on a separate split before relying on confidence scores.
+- Checkpoints are tied to this source, the data, the topology and the numerical
+  settings (including `--length-bucket`, `--gdn-kernel`, `--foreach`, `--param-dtype` and
+  `--activation-checkpointing`); changing any of them
+  rejects resume.
+- The reference-PyTorch Gated DeltaNet warning is expected; do not install the
+  CUDA-only flash-linear-attention to silence it.
+- On failure, check the rank logs in the run directory. Do not publish private data
+  from logs.
 
 ## References
 
@@ -268,8 +310,3 @@ directory to avoid collisions with root-owned defaults from earlier jobs.
 - https://github.com/aws-neuron/torch-neuronx/tree/d9d8423807874b11c8d59242b09378e68bc9a504
 - https://huggingface.co/blog/hf-torchneuron
 - https://aws.amazon.com/blogs/machine-learning/train-qwen3-on-aws-trainium-with-torchtitan/
-- https://urllib3.readthedocs.io/en/2.8.0/reference/urllib3.util.html#urllib3.util.Retry
-
-The AWS examples inform native device/compilation setup, not the Decider loss or
-architecture. DecisionFormer informed the initial full-weight investigation; this
-package does not import its classifier head or change the upstream optimizer family.

@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 set -euo pipefail
 umask 077
 PACKAGE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,14 +37,11 @@ cd -- "$DECIDER_WORK"
 MODE="${1:-help}"
 if [[ $# -gt 0 ]]; then shift; fi
 case "$MODE" in
-  preflight) exec "$PYTHON" "$PACKAGE/tests/probe_trainium_compilation.py" "$@" ;;
-  gdn-probe) exec "$PYTHON" "$PACKAGE/tests/probe_trainium_gated_delta.py" "$@" ;;
-  fsdp-probe) exec "$PYTHON" -m torch.distributed.run --standalone --nproc-per-node=4 "$PACKAGE/tests/probe_trainium_fsdp.py" "$@" ;;
+  preflight) exec "$PYTHON" "$PACKAGE/probe_trainium_compilation.py" "$@" ;;
   prepare) exec "$PYTHON" "$PACKAGE/prepare_decider_model.py" --upstream "$DECIDER_WORK/upstream" --cache "$HF_HOME" "$@" ;;
   train) export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-         exec "$PYTHON" -m torch.distributed.run --standalone --nproc-per-node=4 "$PACKAGE/train_decider_full.py" --upstream "$DECIDER_WORK/upstream" "$@" ;;
+         exec "$PYTHON" -P -m torch.distributed.run --standalone --nproc-per-node=4 "$PACKAGE/train_decider_full.py" --upstream "$DECIDER_WORK/upstream" "$@" ;;
   verify) export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
           exec "$PYTHON" "$PACKAGE/verify_decider_training.py" --upstream "$DECIDER_WORK/upstream" "$@" ;;
-  compare) exec "$PYTHON" "$PACKAGE/tests/compare_decider_checkpoints.py" "$@" ;;
-  *) echo 'Usage: DECIDER_WORK=/path/to/work bash run_decider_training.sh {preflight|gdn-probe|fsdp-probe|prepare|train|verify|compare} [arguments]'; exit 2 ;;
+  *) echo 'Usage: DECIDER_WORK=/path/to/work bash run_decider_training.sh {preflight|prepare|train|verify} [arguments]'; exit 2 ;;
 esac

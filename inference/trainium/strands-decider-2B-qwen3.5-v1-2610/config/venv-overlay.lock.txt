@@ -1,0 +1,10 @@
+# Overlay venv packages (on top of the DLAMI TorchNeuron venv). Installed by setup/02_create_venv.sh.
+huggingface_hub==1.33.0
+regex==2026.11.9
+shellingham==1.5.4
+transformers==5.17.0
+typer==0.29.0
+uvicorn==0.54.0
+# Weight preparation only (LoRA merge in setup/03_prepare_weights.py):
+peft==0.21.0
+accelerate==1.15.0
