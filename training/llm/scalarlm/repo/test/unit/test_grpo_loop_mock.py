@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -34,6 +35,9 @@ class _State:
         self.judge_calls = 0
         self.training_calls = 0
         self.sync_calls = 0
+        self.completion_models = []
+        self.sync_models = []
+        self.training_payloads = []
         self.jobs = {}
 
     def snapshot(self):
@@ -88,6 +92,7 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path == "/v1/completions":
             self.state.completion_calls += 1
             payload = json.loads(raw or b"{}")
+            self.state.completion_models.append(payload.get("model"))
             seed = int(payload.get("seed", 0))
             answer = "A" if seed % 2 == 0 else "B"
             self._send({
@@ -117,12 +122,14 @@ class _Handler(BaseHTTPRequestHandler):
             self.state.training_calls += 1
             name = f"mock-job-{self.state.training_calls}"
             self.state.jobs[name] = {"params": None}
+            self.state.training_payloads.append(raw)
             self._send({"job_status": {"model_name": name, "status": "PENDING"}})
             return
         if self.path == "/v1/generate":
             self.state.sync_calls += 1
             payload = json.loads(raw or b"{}")
             model = payload.get("model")
+            self.state.sync_models.append(model)
             self._send({"results": [{"response": f"synced:{model}", "error": None}]})
             return
         self._send({"error": f"unhandled POST {self.path}"}, status=404)
@@ -184,16 +191,19 @@ def test_grpo_loop_runs_one_cycle_against_mock_scalarlm(mock_server, tmp_path, p
     _write_tokenizer(model_dir)
 
     data_path = tmp_path / "grpo_prompts.jsonl"
-    row = {
-        "messages": [{"role": "user", "content": "What is 2+2?"}],
-        "ground_truth": json.dumps({
-            "question": "What is 2+2?",
-            "reference": "4",
-            "source": "unit-test",
-            "id": "q1",
-        }),
-    }
-    data_path.write_text(json.dumps(row) + "\n")
+    rows = [
+        {
+            "messages": [{"role": "user", "content": f"What is {i}+{i}?"}],
+            "ground_truth": json.dumps({
+                "question": f"What is {i}+{i}?",
+                "reference": str(2 * i),
+                "source": "unit-test",
+                "id": f"q{i}",
+            }),
+        }
+        for i in (1, 2)
+    ]
+    data_path.write_text("".join(json.dumps(row) + "\n" for row in rows))
     output_dir = tmp_path / "run"
 
     env = dict(os.environ)
@@ -215,7 +225,7 @@ def test_grpo_loop_runs_one_cycle_against_mock_scalarlm(mock_server, tmp_path, p
         "--data", str(data_path),
         "--output-dir", str(output_dir),
         "--api-url", api_url,
-        "--steps", "1",
+        "--steps", "2",
         "--warmup-steps", "0",
         "--prompt-batch-size", "1",
         "--group-size", "2",
@@ -228,27 +238,40 @@ def test_grpo_loop_runs_one_cycle_against_mock_scalarlm(mock_server, tmp_path, p
     )
     assert proc.returncode == 0, f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
     summary = json.loads((output_dir / "summary.json").read_text())
-    assert summary["n_cycles"] == 1
-    assert summary["n_measured"] == 1
+    assert summary["n_cycles"] == 2
+    assert summary["n_measured"] == 2
     assert summary["old_logprobs_available"] is True
-    assert summary["models"] == ["mock-job-1"]
-    assert summary["final_adapter"] == "mock-job-1"
+    assert summary["models"] == ["mock-job-1", "mock-job-2"]
+    assert summary["final_adapter"] == "mock-job-2"
     assert summary["reward_first"] == pytest.approx(0.6)
     assert summary["reward_last"] == pytest.approx(0.6)
-    cycle = json.loads((output_dir / "cycles.jsonl").read_text().strip())
-    assert cycle["rollout_errors"] == 0
-    assert cycle["completions_with_old_logprobs"] == 2
-    assert cycle["train_rows"] == 2
-    assert cycle["judge_failed"] == 0
-    rollout_rows = [
+    cycles = [
         json.loads(line)
-        for line in (output_dir / "rollouts" / "cycle_01.jsonl").read_text().splitlines()
+        for line in (output_dir / "cycles.jsonl").read_text().splitlines()
     ]
-    assert len(rollout_rows) == 2
-    assert sorted(r["reward"] for r in rollout_rows) == pytest.approx([0.2, 1.0])
+    assert len(cycles) == 2
+    for cycle in cycles:
+        assert cycle["rollout_errors"] == 0
+        assert cycle["completions_with_old_logprobs"] == 2
+        assert cycle["train_rows"] == 2
+        assert cycle["judge_failed"] == 0
+    for cycle_index in (1, 2):
+        rollout_rows = [
+            json.loads(line)
+            for line in (output_dir / "rollouts" / f"cycle_{cycle_index:02d}.jsonl")
+            .read_text()
+            .splitlines()
+        ]
+        assert len(rollout_rows) == 2
+        assert sorted(r["reward"] for r in rollout_rows) == pytest.approx([0.2, 1.0])
     assert state.snapshot() == {
-        "completion_calls": 3,  # 1 logprob probe + 2 rollouts
-        "judge_calls": 2,
-        "training_calls": 1,
-        "sync_calls": 1,
+        "completion_calls": 5,  # 1 logprob probe + 2 rollouts x 2 cycles
+        "judge_calls": 4,
+        "training_calls": 2,
+        "sync_calls": 2,
     }
+    # Cycle 1 rolls out the base model, cycle 2 rolls out the adapter synced after job 1.
+    assert state.completion_models.count("mock/model") == 3  # probe + cycle 1
+    assert state.completion_models.count("mock-job-1") == 2  # cycle 2
+    assert state.sync_models == ["mock-job-1", "mock-job-2"]
+    assert re.search(rb'"init_adapter_from"\s*:\s*"mock-job-1"', state.training_payloads[1])

@@ -60,6 +60,7 @@ from cray_infra.api.fastapi.routers.request_types.get_work_response import (
 from cray_infra.api.fastapi.aiohttp.get_global_session import get_global_session
 from cray_infra.one_server.decode_error_body import decode_error_body
 from cray_infra.one_server.format_exception import format_exception
+from cray_infra.one_server.neuron_adapter import load_neuron_adapter
 from cray_infra.one_server.sampling_params import sampling_params_for
 
 from cray_infra.util.get_config import get_config
@@ -250,6 +251,17 @@ async def add_new_adaptor(app: FastAPI, new_adaptor: str):
     new_adaptor_path = os.path.join(base_path, new_adaptor)
 
     logger.info("Loading new adaptor from path: %s", new_adaptor_path)
+
+    neuron_load_url = config.get("neuron_adapter_load_url")
+    if neuron_load_url:
+        await load_neuron_adapter(
+            get_global_session(),
+            neuron_load_url,
+            new_adaptor,
+            new_adaptor_path,
+            timeout_s=float(config.get("neuron_adapter_load_timeout_seconds", 600.0)),
+        )
+        return
 
     lora_adaptor_request = LoadLoRAAdapterRequest(
         lora_name=new_adaptor, lora_path=new_adaptor_path
