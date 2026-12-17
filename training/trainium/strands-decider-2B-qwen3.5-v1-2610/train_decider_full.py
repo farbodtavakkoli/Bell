@@ -1,7 +1,21 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Architecture-preserving, four-rank full-weight Decider training orchestration."""
 
 import argparse
 from functools import partial
+import gc
 import hashlib
 import json
 import os
@@ -13,11 +27,12 @@ import traceback
 import torch
 import torch.distributed as dist
 from torch.distributed.device_mesh import init_device_mesh
-from torch.distributed.fsdp import fully_shard
+from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
 
 from decider_checkpoints import local_tensor, restore_checkpoint, save_checkpoint
 from decider_recipe_utils import load_rows, require, StrictTokenizer, training_signature
-from decider_training_step import DropoutSeed, StepConfig, train_step
+from decider_gdn import GDN_KERNELS, install as install_gdn_kernel
+from decider_training_step import GDN_CHUNK, DropoutSeed, StepConfig, train_step
 
 
 def initialize_distributed(seed):
@@ -45,18 +60,28 @@ def load_training_data(path):
     return rows, hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def configure_fsdp_model(model, world, dropout_seed):
+def configure_fsdp_model(
+    model, world, dropout_seed, *, param_dtype="fp32", activation_checkpointing=True
+):
     mesh = init_device_mesh("neuron", (world,))
-    model.torso.gradient_checkpointing_enable(
-        gradient_checkpointing_kwargs={"use_reentrant": False}
-    )
+    if activation_checkpointing:
+        model.torso.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False}
+        )
+    # Optional: gather torso parameters in BF16 (halves FSDP traffic); gradients are
+    # reduced and stored in FP32. The pointer head always keeps FP32 parameters.
+    torso_kw = {}
+    if param_dtype == "bf16":
+        torso_kw["mp_policy"] = MixedPrecisionPolicy(
+            param_dtype=torch.bfloat16, reduce_dtype=torch.float32
+        )
     for layer in model.torso.layers:
         # Compile the layer body; FSDP hooks remain outside the compiled body.
         layer.forward = torch.compile(layer.forward, backend="neuron", dynamic=False)
-        fully_shard(layer, mesh=mesh, reshard_after_forward=True)
-    fully_shard(model.torso.embed_tokens, mesh=mesh, reshard_after_forward=True)
+        fully_shard(layer, mesh=mesh, reshard_after_forward=True, **torso_kw)
+    fully_shard(model.torso.embed_tokens, mesh=mesh, reshard_after_forward=True, **torso_kw)
     fully_shard(model.head, mesh=mesh, reshard_after_forward=True)
-    fully_shard(model, mesh=mesh, reshard_after_forward=True)
+    fully_shard(model, mesh=mesh, reshard_after_forward=True, **torso_kw)
     original_head = model.head.forward
 
     def head_fp32(*inputs):
@@ -74,6 +99,7 @@ def create_training_components(args, rank, world):
     from decider_model_io import load_full
     from training.data.collate import CollatorConfig, SystemOneCollator
 
+    install_gdn_kernel(args.gdn_kernel)
     model = load_full(args.merged)
     model.config.temperature = 1.0
     model.config.temperature_by_kind = {}
@@ -84,13 +110,19 @@ def create_training_components(args, rank, world):
         CollatorConfig(max_length=args.pad_to, seed=args.seed + rank),
     )
     dropout_seed = DropoutSeed()
-    configure_fsdp_model(model, world, dropout_seed)
+    configure_fsdp_model(
+        model,
+        world,
+        dropout_seed,
+        param_dtype=args.param_dtype,
+        activation_checkpointing=args.activation_checkpointing == "on",
+    )
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=args.learning_rate,
         betas=(0.9, 0.95),
         weight_decay=0,
-        foreach=False,
+        foreach=args.foreach == "on",
     )
     return model, optimizer, collator, dropout_seed
 
@@ -130,14 +162,26 @@ def validate_parameter_changes(model, before, log, *, device="neuron"):
     return global_changed
 
 
-def gather_full_parameters(model, rank):
-    # Every rank must take part in every gather, although only rank zero retains it.
-    full_state = {}
+def copy_full_parameters(model, target, rank):
+    """Gather each parameter and copy it straight into rank zero's export model.
+
+    Every rank must take part in every gather. Copying one tensor at a time keeps
+    rank zero at one full CPU model instead of a gathered state plus a model.
+    """
+    destination = dict(target.named_parameters()) if rank == 0 else None
+    names = [name for name, _ in model.named_parameters()]
+    if rank == 0:
+        require(set(names) == set(destination), "Export parameter names differ")
     for name, parameter in model.named_parameters():
         value = parameter.full_tensor().detach().cpu()
         if rank == 0:
-            full_state[name] = value
-    return full_state
+            with torch.no_grad():
+                require(
+                    destination[name].shape == value.shape,
+                    "Export parameter shape differs: " + name,
+                )
+                destination[name].copy_(value)
+        del value
 
 
 def export_final_model(
@@ -145,12 +189,11 @@ def export_final_model(
 ):
     from decider_model_io import load_full, save_full
 
-    full_state = gather_full_parameters(model, rank)
+    exported = load_full(args.merged) if rank == 0 else None
+    copy_full_parameters(model, exported, rank)
     if rank == 0:
-        exported = load_full(args.merged)
         exported.config.temperature = 1.0
         exported.config.temperature_by_kind = {}
-        exported.load_state_dict(full_state, strict=True)
         save_full(exported, args.output / "final")
         log("full_export_saved", reload_pending=True)
         (args.output / "run.json").write_text(
@@ -203,7 +246,20 @@ def run_training(args, rank, world, log):
         start_step < total_steps,
         "No remaining optimizer updates under the requested step limit",
     )
-    config = StepConfig(rank=rank, world=world, pad_to=args.pad_to, seed=args.seed)
+    if args.batch_size % world:
+        log(
+            "warning",
+            message=f"batch size {args.batch_size} is not a multiple of {world} ranks; "
+            "dummy microbatch slots spend compute on zero-loss passes",
+        )
+    config = StepConfig(
+        rank=rank,
+        world=world,
+        pad_to=args.pad_to,
+        seed=args.seed,
+        length_bucket=args.length_bucket,
+        foreach=args.foreach == "on",
+    )
     for step in range(start_step, total_steps):
         offset = (step % steps_per_epoch) * args.batch_size
         group = rows[offset : offset + args.batch_size]
@@ -230,6 +286,8 @@ def run_training(args, rank, world, log):
                 signature=signature,
             )
     validate_parameter_changes(model, before, log)
+    del before
+    gc.collect()
     export_final_model(
         model,
         args,
@@ -276,8 +334,34 @@ def parse_args(argv=None):
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=5,
-        help="Global real examples per optimizer update",
+        default=4,
+        help="Global real examples per optimizer update; use a multiple of 4 ranks",
+    )
+    parser.add_argument(
+        "--length-bucket",
+        type=int,
+        default=GDN_CHUNK,
+        help="Pad prompts to the next multiple of this (capped at --pad-to); "
+        "0 always pads to --pad-to",
+    )
+    parser.add_argument("--gdn-kernel", choices=GDN_KERNELS, default="block-inverse")
+    parser.add_argument(
+        "--param-dtype",
+        choices=("fp32", "bf16"),
+        default="fp32",
+        help="dtype of FSDP-gathered torso parameters (bf16 halves gather traffic)",
+    )
+    parser.add_argument(
+        "--activation-checkpointing",
+        choices=("on", "off"),
+        default="on",
+        help="off saves the forward recompute but uses more device memory",
+    )
+    parser.add_argument(
+        "--foreach",
+        choices=("on", "off"),
+        default="on",
+        help="batched (foreach) AdamW update and gradient clipping; off uses per-tensor loops",
     )
     parser.add_argument("--learning-rate", type=float, default=5e-6)
     parser.add_argument("--seed", type=int, default=42)
@@ -285,6 +369,10 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     for name in ("pad_to", "steps", "epochs", "batch_size", "checkpoint_every"):
         require(getattr(args, name) > 0, name + " must be positive")
+    require(
+        args.length_bucket >= 0 and args.length_bucket % GDN_CHUNK == 0,
+        f"length-bucket must be 0 or a multiple of {GDN_CHUNK}",
+    )
     require(0 < args.learning_rate < 1, "learning-rate must be between zero and one")
     require(
         0 <= args.seed < 2**31 and args.batch_size < 1_000_000,

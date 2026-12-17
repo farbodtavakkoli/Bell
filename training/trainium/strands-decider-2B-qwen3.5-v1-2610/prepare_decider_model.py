@@ -1,10 +1,27 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Download a pinned released model and verify architecture-preserving LoRA merge."""
 
 import hashlib
 import argparse
+from collections import Counter
 import gc
+import itertools
 import json
+import math
 import os
+import random
 import sys
 from pathlib import Path
 from decider_recipe_utils import (
@@ -56,6 +73,52 @@ def architecture(model):
         head_type=type(model.head).__name__,
         parameter_count=sum(p.numel() for p in model.parameters()),
     )
+
+
+# Exhaustive up to 4 options (24 orders); otherwise this many seeded orders.
+ORDER_SAMPLES = 24
+
+
+def option_orders(count, seed):
+    """Option permutations whose prompt lengths are checked before training."""
+    if math.factorial(count) <= ORDER_SAMPLES:
+        return list(itertools.permutations(range(count))), True
+    rng = random.Random(seed)  # nosec B311 - seeded, reproducible sampling; not security-related
+    orders = {tuple(range(count)), tuple(reversed(range(count)))}
+    while len(orders) < ORDER_SAMPLES:
+        orders.add(tuple(rng.sample(range(count), count)))
+    return sorted(orders), False
+
+
+def permuted_row(row, order):
+    """The row as the training collator renders it with `option_order=order`."""
+    return dict(
+        row,
+        options=[row["options"][i] for i in order],
+        label=list(order).index(row["label"]),
+    )
+
+
+def training_lengths(rows, collator, example_type):
+    """Longest prompt per row over the option orders training can draw.
+
+    The training collator shuffles options, and tokenization at the option
+    boundaries can change the length. Raises (through StrictTokenizer) if any
+    checked order exceeds the limit, before any compilation starts.
+    """
+    lengths, exhaustive = [], True
+    for n, row in enumerate(rows):
+        orders, complete = option_orders(len(row["options"]), n)
+        exhaustive &= complete
+        lengths.append(
+            max(
+                collator([example_type.from_dict(permuted_row(row, order))])[
+                    "input_ids"
+                ].shape[1]
+                for order in orders
+            )
+        )
+    return lengths, exhaustive
 
 
 def download_snapshot_for_preparation(output, cache):
@@ -126,7 +189,8 @@ def main(args):
 
     os.umask(0o077)
     torch.set_num_threads(6)
-    rows = [Example.from_dict(r) for r in load_rows(args.data)]
+    raw_rows = load_rows(args.data)
+    rows = [Example.from_dict(r) for r in raw_rows]
     released = download_snapshot_for_preparation(args.output, args.cache)
     model = (
         StrandsDeciderModel.load(released, trainable=True, attn_implementation="eager")
@@ -138,8 +202,10 @@ def main(args):
         CollatorConfig(max_length=args.pad_to),
         train=False,
     )
-    # Check every row for truncation; bound retained batches used for numerical parity.
-    lengths = [collator([r])["input_ids"].shape[1] for r in rows]
+    # Check every row, in every training option order, for excess length.
+    canonical_lengths = [collator([r])["input_ids"].shape[1] for r in rows]
+    lengths, exhaustive = training_lengths(raw_rows, collator, Example)
+    # Bound retained batches used for numerical parity.
     batches = [collator([r]) for r in rows[:10]]
     with torch.no_grad():
         original = [model(**b)["logits"].cpu() for b in batches]
@@ -174,7 +240,21 @@ def main(args):
         dict(
             status="passed",
             rows=len(rows),
-            token_lengths=lengths,
+            token_lengths=canonical_lengths,
+            max_token_lengths_any_option_order=lengths,
+            option_orders_exhaustive=exhaustive,
+            pad_to=args.pad_to,
+            padded_lengths_by_bucket={
+                str(bucket): dict(
+                    sorted(
+                        Counter(
+                            min(args.pad_to, -(-n // bucket) * bucket)
+                            for n in lengths
+                        ).items()
+                    )
+                )
+                for bucket in (64, 128, 256)
+            },
             parity_rows=len(batches),
             merge_parity=True,
             reload_parity=True,

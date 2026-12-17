@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Create an application environment without modifying the native Neuron base."""
 
 import argparse
@@ -7,7 +20,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from decider_recipe_utils import UPSTREAM_REVISION, require, write_json
+from decider_recipe_utils import GIT, UPSTREAM_REVISION, require, write_json
 
 
 def main(args):
@@ -66,9 +79,9 @@ def main(args):
         + "\n"
     )
     upstream = work / "upstream"
-    run("git", "init", upstream)
+    run(GIT, "init", upstream)
     run(
-        "git",
+        GIT,
         "-C",
         upstream,
         "remote",
@@ -76,8 +89,8 @@ def main(args):
         "origin",
         "https://github.com/strands-labs/strands-decider.git",
     )
-    run("git", "-C", upstream, "fetch", "--depth=1", "origin", UPSTREAM_REVISION)
-    run("git", "-C", upstream, "checkout", "--detach", UPSTREAM_REVISION)
+    run(GIT, "-C", upstream, "fetch", "--depth=1", "origin", UPSTREAM_REVISION)
+    run(GIT, "-C", upstream, "checkout", "--detach", UPSTREAM_REVISION)
     run(
         python,
         "-m",

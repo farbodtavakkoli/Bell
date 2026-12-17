@@ -1,0 +1,4 @@
+{
+  "scope": "HTTP end-to-end on the instance, keep-alive client, 1 text/request, 768-d, idle server, 10 warmup + 100 measured; trn2.3xlarge, 4 workers",
+  "target_p95_ms": {"128": 12, "256": 12, "512": 15, "1024": 20, "2048": 30, "4096": 50, "8192": 110}
+}

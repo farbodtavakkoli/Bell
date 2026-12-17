@@ -1,0 +1,12 @@
+{
+ "_note": "sha256 of json.dumps(list) of the regenerated CPU references on the validation host (trn2.3xlarge, 12 vCPU); threads per step in thresholds.json",
+ "cpu_ref_cases": 31,
+ "cpu_ref_ids_sha256": "201661f1e8ea417c269a887966a737c56a937ee33bf64975e66541eb9e4aa5cd",
+ "cpu_ref_fp32_sha256": "093d9244c56948be37368bfe9947ebbe3b0922ccc53bc38ec0fd8483606088a1",
+ "cpu_ref_bf16_sha256": "579cb196c00a23f04b670004ec1a2da1543fe1c04461da4c3ca8cbc474c1cb97",
+ "otel_lens_sha256": "669bb48e084f5f7a19402bc8883ac003eb11a117bebabd8449ac1ef0ceb2119d",
+ "otel_fp32_scores_sha256": "b6705bfe0b80c0b5323d7107e33574f29aa7b2591b0aa4a7ebfd87e938448644",
+ "otel_bf16_scores_sha256": "6c37b902d1fd8d6ca44efa51d144b1f7c40fcf2f8c6ef4419135d0a2a65cd2a0",
+ "otel_fp32_ndcg10": 0.9473997409378796,
+ "otel_bf16_ndcg10": 0.9510904434021651
+}

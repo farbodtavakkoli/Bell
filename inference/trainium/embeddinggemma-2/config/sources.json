@@ -1,0 +1,45 @@
+{
+  "model": {
+    "repo": "google/embeddinggemma-2",
+    "revision": "914f7f89142e33e77833254d9c9b90c3cef7303b",
+    "license": "Apache-2.0 (model card); check the repository before use",
+    "files_sha256": {
+      "config.json": "b8f1e9931b57fbc054acdb445c41765d55b0074c58d145fa82839941ad1b5bb3",
+      "config_sentence_transformers.json": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+      "model.safetensors": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+      "tokenizer.json": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+      "tokenizer_config.json": "17bd5d6e9364ca49a534e1502076593317c298d4a663623091ed45388f004874",
+      "modules.json": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+      "sentence_bert_config.json": "b1bcd9f2dce3ae863b359e87d0710b5dbc3314a59ecb4e2f97c7778fc8e4b228",
+      "1_Pooling/config.json": "8759bdf7c77efc7df7723f64856a593c8943b71ee38baf2a88771fbaf78438f9",
+      "2_Normalize/config.json": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524"
+    }
+  },
+  "transformers": {
+    "url": "https://github.com/huggingface/transformers.git",
+    "commit": "4321355eeae7934bba83fce43269345c5f17feda",
+    "version": "5.21.0.dev0",
+    "why": "first commit set containing models/embedding_gemma2 used by the validated build"
+  },
+  "dataset": {
+    "repo": "farbodtavakkoli/OTel-Embedding",
+    "revision": "91662cec67f49708f373bde9ab29dab1cb34394c",
+    "file": "OTel-Embedding-Data.jsonl",
+    "sha256": "77bdd4d5d78a9482cfdfe8704f23c72ab6e17d47a11f2e5d68db9a9302f7e81d",
+    "use": "retrieval quality gate only (config/retrieval-ids.json selects 64 queries / 1381 documents); check its license yourself"
+  },
+  "neuron_stack_validated": {
+    "ami": "Deep Learning AMI Neuron torch-neuronx 2.14.0 (Ubuntu 24.04) SDK 2.33.0 20261020",
+    "ami_supported_instances": "Trn2, Trn3 (from the AMI description)",
+    "ssm_parameter_hint": "/aws/service/neuron/dlami/... (list with get-parameters-by-path --recursive)",
+    "dlami_venv": "/opt/aws_neuronx_venv_torch_neuronx_2_14_0",
+    "python": "3.12",
+    "torch": "2.14.0",
+    "torch-neuronx": "2.14.3.0.1+b1b6c66",
+    "neuronx-cc": "2.28.7631.0+8f7b0cf5",
+    "nki": "0.7.0+37713544100.gfede04bb",
+    "aws-neuronx-runtime-lib": "2.35.30.0-d2725ccb8",
+    "aws-neuronx-dkms": "2.31.7.0",
+    "instance": "trn2.3xlarge (1 device, 4 logical NeuronCores at LNC=2, 96 GB HBM, 12 vCPU, 124 GB RAM)"
+  }
+}

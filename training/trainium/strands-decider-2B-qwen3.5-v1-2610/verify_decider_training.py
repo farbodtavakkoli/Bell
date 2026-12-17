@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Verify full export, structure, and baseline/trained metrics in a fresh process."""
 
 import argparse
@@ -5,7 +18,29 @@ import gc
 import json
 import sys
 from pathlib import Path
-from decider_recipe_utils import load_rows, StrictTokenizer, require, write_json
+from decider_recipe_utils import (
+    StrictTokenizer,
+    digest,
+    load_rows,
+    require,
+    write_json,
+)
+
+
+def check_run_provenance(final, merged, pad_to):
+    """Tie the export to its initialization and the trained sequence limit."""
+    run_file = final.parent / "run.json"
+    require(run_file.is_file(), f"Missing training run metadata: {run_file}")
+    signature = json.loads(run_file.read_text()).get("signature", {})
+    require(
+        signature.get("initialization") == digest(merged / "manifest.json"),
+        "--merged is not the initialization this model was trained from",
+    )
+    require(
+        signature.get("pad_to") == pad_to,
+        f"--pad-to {pad_to} differs from the trained limit {signature.get('pad_to')}",
+    )
+    return signature
 
 
 def main(args):
@@ -28,6 +63,11 @@ def main(args):
         args.split == "training" or not overlap,
         "Evaluation overlaps training states; provide a disjoint split",
     )
+    require(
+        args.checkpoint or args.skip_checkpoint_parity,
+        "Pass --checkpoint (the final step) or explicitly --skip-checkpoint-parity",
+    )
+    signature = check_run_provenance(args.final, args.merged, args.pad_to)
     model = load_full(args.final).eval()
     require(
         not model.config.use_lora
@@ -89,7 +129,9 @@ def main(args):
             status="passed",
             architecture_equal=True,
             all_weights_finite=True,
-            export_parameter_parity="passed" if args.checkpoint else "not_checked",
+            export_parameter_parity="passed" if args.checkpoint else "skipped",
+            run_provenance="passed",
+            gdn_kernel=signature.get("gdn_kernel", "reference"),
             rows=len(rows),
             split=args.split,
             baseline=baseline,
@@ -115,6 +157,11 @@ if __name__ == "__main__":
     ):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument(
+        "--skip-checkpoint-parity",
+        action="store_true",
+        help="Verify without comparing the export to the final checkpoint shards",
+    )
     parser.add_argument(
         "--split", choices=["training", "validation", "test"], required=True
     )

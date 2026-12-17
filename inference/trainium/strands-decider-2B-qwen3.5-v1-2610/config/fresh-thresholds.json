@@ -1,0 +1,21 @@
+{
+  "frozen_before_device_tests": true,
+  "cpu_logit_atol": 0.0001,
+  "cpu_logit_rtol": 0.0001,
+  "cpu_probability_atol": 0.00001,
+  "device_logit_atol": 0.05,
+  "device_logit_rtol": 0.02,
+  "device_probability_atol": 0.01,
+  "selection_agreement": 1.0,
+  "repeat_batch_restart_probability_atol": 0.000001,
+  "probability_sum_atol": 0.00001,
+  "quality_accuracy_loss": 0.0,
+  "brier_increase": 0.01,
+  "ece_increase": 0.02,
+  "ece_equal_width_bins": 10,
+  "latency_p95_seconds": {"512": 2, "2048": 8, "4096": 20},
+  "mixed_throughput_questions_per_second_c4": 0.5,
+  "mixed_admission_to_response_p95_seconds_c4": 30,
+  "optimization_mean_improvement_fraction": 0.1,
+  "optimization_p95_regression_fraction": 0.05
+}

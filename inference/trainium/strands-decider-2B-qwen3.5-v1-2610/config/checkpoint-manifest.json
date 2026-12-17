@@ -1,0 +1,7 @@
+{
+  "model.safetensors": "bd176a6a8fe4aef4f7e255badfb1f469a14fa3aa6fa08fb03ae63dbb53bf0986",
+  "config.json": "aa9a219c96f7588c23eed697e96d8f67991fba838d4152195c5bce4167dd7087",
+  "tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+  "tokenizer_config.json": "e9ea77073ecafea9ff5d77977b7a02a5390890f3e89f1e8d48448e75b08dc2cd",
+  "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+}

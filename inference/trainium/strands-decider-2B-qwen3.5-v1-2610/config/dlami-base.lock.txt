@@ -1,0 +1,16 @@
+# Versions of the validated host (trn2.3xlarge, Ubuntu 24.04.5, Deep Learning AMI Neuron, November 2026).
+# setup/01_check_host.sh compares the host against the starred lines and warns on a mismatch.
+* torch==2.14.0
+* torch-neuronx==2.14.3.0.1+b1b6c66
+* neuronx-cc==2.28.7631.0+8f7b0cf5
+* nki==0.7.0+37713544100.gfede04bb
+* nkilib==0.0.0.0dev0+100a53e9   (bundled in the DLAMI venv; provides nkilib.experimental.gdn.gdn_cte)
+fastapi==0.149.0
+pydantic==2.14.1
+safetensors==0.8.0
+numpy==2.5.4
+# System packages
+aws-neuronx-dkms 2.31.7.0
+aws-neuronx-runtime-lib 2.35.30.0
+aws-neuronx-collectives 2.35.43.0
+aws-neuronx-tools 2.33.38.0

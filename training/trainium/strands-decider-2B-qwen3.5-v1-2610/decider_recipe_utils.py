@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Input, provenance and no-truncation controls shared by recipe commands."""
 
 import hashlib
@@ -7,6 +20,7 @@ import subprocess
 from pathlib import Path
 
 UPSTREAM_REVISION = "13faf5214f7cbea07d005278f1aeaf3973611eba"
+GIT = "/usr/bin/git"  # absolute path (Bandit B607); standard on the documented Ubuntu Neuron AMI
 MODEL_ID = "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610"
 MODEL_REVISION = "216d1ccb46a9e9b036eb9187b248db98480f77d4"
 
@@ -77,8 +91,9 @@ def load_rows(path):
             type(row.get("label")) is int and 0 <= row["label"] < len(options),
             f"Row {n}: invalid label index",
         )
+        weight = row.get("weight", 1)
         require(
-            row.get("weight", 1) == 1,
+            type(weight) in (int, float) and weight == 1,
             f"Row {n}: weighted examples are not supported in this recipe",
         )
         require(
@@ -116,12 +131,12 @@ class StrictTokenizer:
 def training_signature(args, world):
     root = Path(__file__).resolve().parent
     rev = subprocess.check_output(
-        ["git", "-C", str(args.upstream), "rev-parse", "HEAD"], text=True
+        [GIT, "-C", str(args.upstream), "rev-parse", "HEAD"], text=True
     ).strip()
     require(rev == UPSTREAM_REVISION, "Unexpected upstream revision")
     dirty = subprocess.check_output(
         [
-            "git",
+            GIT,
             "-C",
             str(args.upstream),
             "status",
@@ -132,10 +147,15 @@ def training_signature(args, world):
     )
     require(not dirty, "Upstream tracked source is modified")
     return dict(
-        format=1,
+        format=2,
         world=world,
         upstream_revision=rev,
         pad_to=args.pad_to,
+        length_bucket=args.length_bucket,
+        gdn_kernel=args.gdn_kernel,
+        param_dtype=getattr(args, "param_dtype", "fp32"),
+        activation_checkpointing=getattr(args, "activation_checkpointing", "on"),
+        foreach=getattr(args, "foreach", "on"),
         batch_size=args.batch_size,
         learning_rate=args.learning_rate,
         seed=args.seed,
@@ -144,6 +164,7 @@ def training_signature(args, world):
             name: digest(root / name)
             for name in (
                 "train_decider_full.py",
+                "decider_gdn.py",
                 "decider_training_step.py",
                 "decider_checkpoints.py",
                 "decider_model_io.py",

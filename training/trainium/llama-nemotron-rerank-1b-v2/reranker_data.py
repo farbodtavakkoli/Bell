@@ -1,3 +1,16 @@
+# Copyright 2026 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Dataset validation and deterministic split preparation."""
 
 import hashlib
@@ -42,7 +55,7 @@ def load_and_split(args, out):
             raise ValueError(f"Invalid/missing text in row {i}")
         if row["positive"].strip() in [row[k].strip() for k in keys[2:]]:
             raise ValueError(f"Positive labeled as negative in row {i}")
-    random.Random(args.seed).shuffle(rows)
+    random.Random(args.seed).shuffle(rows)  # nosec B311 - seeded shuffle for reproducible data split, not security
     k = int(len(rows) * (1 - args.eval_frac))
     train, valid = rows[:k], rows[k:]
     if not train or not valid:
@@ -81,3 +94,4 @@ def load_and_split(args, out):
         "validation": [row_id(row, keys) for row in valid],
     })
     return pairs, valid
+

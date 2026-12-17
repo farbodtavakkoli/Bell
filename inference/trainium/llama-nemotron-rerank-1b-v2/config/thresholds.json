@@ -1,0 +1,9 @@
+{
+ "cpu_path_max_abs_vs_fp32": 1e-3,
+ "l3_abs_floor": 0.25, "l3_bf16_floor_multiplier": 2.5,
+ "quality_max_ndcg10_drop_vs_fp32": 0.005,
+ "quality_max_mean_abs_logit_err_vs_fp32": 0.1,
+ "fp32_ref_ndcg10_tolerance": 1e-6,
+ "smoke_latency_p95_slack": 1.15,
+ "ref_threads": {"cpu_reference": 6, "otel_fp32": 8, "otel_bf16": 4}
+}
