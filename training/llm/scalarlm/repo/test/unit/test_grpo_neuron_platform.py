@@ -52,12 +52,7 @@ def _server_command(utils, nodes=("0", "1"), **overrides):
 def test_neuron_server_command_uses_neuron_devices_and_image_entrypoint(modules):
     utils, _ = modules
     utils.PLATFORM = "neuron"
-    cmd = _server_command(
-        utils,
-        nodes=("0", "neuron1", "/dev/neuron2"),
-        neuron_adapter_load_url="http://127.0.0.1:8001/v1/neuron/load_adapter",
-        neuron_adapter_load_timeout_seconds=45.0,
-    )
+    cmd = _server_command(utils, nodes=("0", "neuron1", "/dev/neuron2"))
     assert "--device=/dev/neuron0" in cmd
     assert "--device=/dev/neuron1" in cmd
     assert "--device=/dev/neuron2" in cmd
@@ -66,9 +61,7 @@ def test_neuron_server_command_uses_neuron_devices_and_image_entrypoint(modules)
     assert "--group-add" not in cmd
     assert "SCALARLM_TENSOR_PARALLEL_SIZE=16" in cmd
     assert "GRPO_PLATFORM=neuron" in cmd
-    assert "SCALARLM_NEURON_ADAPTER_LOAD_URL=http://127.0.0.1:8001/v1/neuron/load_adapter" in cmd
-    assert "SCALARLM_NEURON_ADAPTER_LOAD_TIMEOUT_SECONDS=45.0" in cmd
-    assert "SCALARLM_ENABLE_LORA=true" not in cmd
+    assert "SCALARLM_ENABLE_LORA=true" in cmd
     assert "SCALARLM_LOOP_TRAIN_ROCR_DEVICES=None" not in cmd
     assert all("train_job_entrypoint_gpu_pinned.sh" not in arg for arg in cmd)
     assert cmd[-1] == "farbodatdocker/scalarlm:trainium2-v1.0"
@@ -120,5 +113,5 @@ def test_neuron_dry_run_prints_neuron_device_command(modules, monkeypatch, tmp_p
     assert "--device=/dev/neuron1" in cmd
     assert "--device=/dev/kfd" not in cmd
     assert "SCALARLM_TENSOR_PARALLEL_SIZE=16" in cmd
-    assert "SCALARLM_ENABLE_LORA=true" not in cmd
+    assert "SCALARLM_ENABLE_LORA=true" in cmd
     assert "train_job_entrypoint_gpu_pinned.sh" not in cmd

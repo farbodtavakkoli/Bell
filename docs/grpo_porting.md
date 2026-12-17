@@ -30,9 +30,12 @@ neuron indices or device names (`0`, `neuron0`, `/dev/neuron0`); the launcher bi
 mount, and forwards `--tensor-parallel-size <n>` as `SCALARLM_TENSOR_PARALLEL_SIZE=<n>`.
 The PEFT verification check is skipped on neuron until it is ported.
 
-This wires device/container selection only. The Trainium2 image and live LoRA adapter serving
-remain unverified/pending (see [DOCKER_IMAGE_TRAINIUM2.md](../training/llm/scalarlm/docs/DOCKER_IMAGE_TRAINIUM2.md));
-do not treat the flag as proof of end-to-end GRPO support on Trainium2.
+This wires device/container selection only. On a vLLM Neuron build with multi-LoRA support,
+the launcher also sets `SCALARLM_ENABLE_LORA=true` and the server keeps `--enable-lora`, so
+adapter reloads use vLLM's standard `/v1/load_lora_adapter` flow. The Trainium2 image and
+Muse-Glimmer live adapter serving still need hardware validation (see
+[DOCKER_IMAGE_TRAINIUM2.md](../training/llm/scalarlm/docs/DOCKER_IMAGE_TRAINIUM2.md)); do not
+treat the flag as proof of end-to-end GRPO support on Trainium2.
 
 ## vLLM version, the most common blocker
 

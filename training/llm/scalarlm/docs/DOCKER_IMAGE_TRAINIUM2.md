@@ -96,10 +96,19 @@ The inference example addresses the served base, not the training job's adapter.
 The earlier `hsdp_shard_size: 16`, sequence 1024 and batch 1 settings are candidates,
 not verified requirements. Confirm decoder targets, FSDP behavior and memory use on hardware.
 
-The Neuron branch does not enable live adapter serving. Do not claim job hash inference
-or GRPO support. The outer GRPO launcher accepts `GRPO_PLATFORM=neuron` together with
-`--render-nodes /dev/neuron0 ...` and `--tensor-parallel-size=<cores>` for device/container
-wiring; that still does not enable live adapter serving.
+The Trainium2 recipe remains unvalidated on hardware. When built against a vLLM Neuron
+version with multi-LoRA support, the Neuron serving branch preserves `--enable-lora`;
+ScalarLM's existing generate-worker path then loads adapters through vLLM's standard
+`/v1/load_lora_adapter` flow (no custom plugin endpoint). Pass LoRA limits and targets
+through `SCALARLM_VLLM_ARGS` (for example `--max-loras=2 --max-lora-rank=16`), and use a
+model that declares `SupportsLoRA` + `get_lora_layout()`; Muse-Glimmer's model-side support
+is tracked in `Covex-Code/covex-neuron#35`.
+
+The outer GRPO launcher sets `SCALARLM_ENABLE_LORA=true` for every platform and accepts
+`GRPO_PLATFORM=neuron` together with `--render-nodes /dev/neuron0 ...` and
+`--tensor-parallel-size=<cores>` for device/container wiring. The offline merge workflow below
+remains available for builds without multi-LoRA support; hardware validation is still needed
+before claiming live adapter sync or GRPO on Trainium2.
 
 The proposed offline merge workflow remains to be validated:
 
@@ -112,21 +121,6 @@ python -m adapters.merge_lora_and_push --job-dir <job> --repo-id <id> \
 After validating export, relaunch a container with `SCALARLM_MODEL` pointing at the merged
 model. Confirm any required weight conversion separately. Ask before stopping a container
 that this workflow did not start.
-
-### Live adapter sync hook (B3)
-
-The ScalarLM generate worker normally loads adapters through vLLM's
-`/v1/load_lora_adapter`, which the Neuron serving branch disables. For Neuron, set
-`SCALARLM_NEURON_ADAPTER_LOAD_URL` (`neuron_adapter_load_url`) to a plugin endpoint. After
-each completed training job the generate worker POSTs
-`{"lora_name": "<job>", "lora_path": "<training_job_directory>/<job>"}` there and requires
-HTTP 200 before serving requests for the new model name. Timeout is
-`SCALARLM_NEURON_ADAPTER_LOAD_TIMEOUT_SECONDS` (default 600). The endpoint must load or
-copy the trained adapter into the serving weights (for example precompiled fixed-rank
-buffers) and ensure requests with `model=<lora_name>` use the updated policy.
-
-The OTel hook and its tests are implemented; the Muse-Glimmer plugin endpoint and
-hardware validation are still pending.
 
 ## Acceptance gates
 

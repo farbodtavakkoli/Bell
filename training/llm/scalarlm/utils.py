@@ -414,8 +414,7 @@ def ensure_hf_cache_entry(repo_id: str, model_dir: str, mount: str, hf_cache: st
 
 
 def server_command(name, image, model_name, model_dir, mount, hf_cache, jobs_dir, render_nodes,
-                   max_gpus, train_rocr, gpu_mem_util, vllm_args, tensor_parallel_size=None,
-                   neuron_adapter_load_url=None, neuron_adapter_load_timeout_seconds=None) -> list:
+                   max_gpus, train_rocr, gpu_mem_util, vllm_args, tensor_parallel_size=None) -> list:
     cmd = ["docker", "run", "-d", "--name", name, "--init", "--network", "host",
            "--shm-size=64g", "--ulimit", "memlock=-1"]
     if render_nodes:
@@ -424,16 +423,12 @@ def server_command(name, image, model_name, model_dir, mount, hf_cache, jobs_dir
             "--cap-add", "SYS_PTRACE", "--cap-add", "IPC_LOCK",
             "-e", f"SCALARLM_MODEL={model_name}",
             "-e", f"SCALARLM_MAX_GPUS_PER_NODE={max_gpus}"]
+    cmd += ["-e", "SCALARLM_ENABLE_LORA=true"]
     if not _is_neuron():
-        cmd += ["-e", "SCALARLM_ENABLE_LORA=true",
-                "-e", f"SCALARLM_GPU_MEMORY_UTILIZATION={gpu_mem_util}",
+        cmd += ["-e", f"SCALARLM_GPU_MEMORY_UTILIZATION={gpu_mem_util}",
                 "-e", 'SCALARLM_LIMIT_MM_PER_PROMPT={"image":0,"audio":0}']
     if tensor_parallel_size is not None:
         cmd += ["-e", f"SCALARLM_TENSOR_PARALLEL_SIZE={tensor_parallel_size}"]
-    if neuron_adapter_load_url:
-        cmd += ["-e", f"SCALARLM_NEURON_ADAPTER_LOAD_URL={neuron_adapter_load_url}"]
-    if neuron_adapter_load_timeout_seconds is not None:
-        cmd += ["-e", f"SCALARLM_NEURON_ADAPTER_LOAD_TIMEOUT_SECONDS={neuron_adapter_load_timeout_seconds}"]
     cmd += ["-e", f"SCALARLM_VLLM_ARGS={vllm_args}"]
     if not _is_neuron():
         cmd += ["-e", f"SCALARLM_LOOP_TRAIN_ROCR_DEVICES={train_rocr}"]
@@ -678,12 +673,6 @@ def parse_args():
     s.add_argument("--max-gpus", type=int, default=None, help="SCALARLM_MAX_GPUS_PER_NODE (default: number of render nodes)")
     s.add_argument("--tensor-parallel-size", type=int, default=None,
                    help="SCALARLM_TENSOR_PARALLEL_SIZE for the serving server (needed for multi-core Neuron serving)")
-    s.add_argument("--neuron-adapter-load-url", default=os.environ.get("SCALARLM_NEURON_ADAPTER_LOAD_URL"),
-                   help="Neuron serving plugin adapter-load endpoint URL for live adapter sync (B3)")
-    _adapter_timeout = os.environ.get("SCALARLM_NEURON_ADAPTER_LOAD_TIMEOUT_SECONDS")
-    s.add_argument("--neuron-adapter-load-timeout-seconds", type=float,
-                   default=float(_adapter_timeout) if _adapter_timeout else None,
-                   help="SCALARLM_NEURON_ADAPTER_LOAD_TIMEOUT_SECONDS for the Neuron adapter sync hook")
     s.add_argument("--train-rocr", default=None, help="ROCr index list for training jobs (default: 1.. ; 0 with one render node)")
     s.add_argument("--gpu-mem-util", type=float, default=0.85, help="vLLM gpu_memory_utilization (0.35 when it shares the training GPU)")
     s.add_argument("--vllm-args", default="--max-model-len=8192 --max-num-seqs=256 --seed=42 --max-lora-rank=16 --max-loras=2 --max-cpu-loras=4")
@@ -718,8 +707,7 @@ def mount_path(args) -> str:
 def server_cmd(args) -> list:
     return server_command(args.container_name, args.image, args.model_name, args.model, mount_path(args),
                                 args.hf_cache, args.jobs_dir, args.render_nodes, args.max_gpus, args.train_rocr,
-                                args.gpu_mem_util, args.vllm_args, args.tensor_parallel_size,
-                                args.neuron_adapter_load_url, args.neuron_adapter_load_timeout_seconds)
+                                args.gpu_mem_util, args.vllm_args, args.tensor_parallel_size)
 
 
 def append_jsonl(path: str, rec: dict):

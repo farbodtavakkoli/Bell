@@ -42,8 +42,6 @@ class Config(BaseModel):
     max_inflight_requests: int = 1024
 
     response_timeout: int = 60
-    neuron_adapter_load_url: Optional[str] = None
-    neuron_adapter_load_timeout_seconds: float = 600.0
     inference_work_queue_timeout: int = 30
     inference_work_queue_idle_time: int = 5
     inference_work_queue_ack_timeout: int = 1800
