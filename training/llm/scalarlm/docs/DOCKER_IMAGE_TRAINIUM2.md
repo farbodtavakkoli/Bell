@@ -97,7 +97,10 @@ The earlier `hsdp_shard_size: 16`, sequence 1024 and batch 1 settings are candid
 not verified requirements. Confirm decoder targets, FSDP behavior and memory use on hardware.
 
 The Neuron branch does not enable live adapter serving. Do not claim job hash inference
-or GRPO support. The proposed offline merge workflow remains to be validated:
+or GRPO support. The outer GRPO launcher accepts `GRPO_PLATFORM=neuron` together with
+`--render-nodes /dev/neuron0 ...` and `--tensor-parallel-size=<cores>` for device/container
+wiring; that still does not enable live adapter serving. The proposed offline merge workflow
+remains to be validated:
 
 ```bash
 cd ml

@@ -172,7 +172,7 @@ def _write_tokenizer(model_dir: Path):
     fast.save_pretrained(model_dir)
 
 
-@pytest.mark.parametrize("platform", ["rocm", "cuda"])
+@pytest.mark.parametrize("platform", ["rocm", "cuda", "neuron"])
 def test_grpo_loop_runs_one_cycle_against_mock_scalarlm(mock_server, tmp_path, platform):
     api_url, state = mock_server
     model_dir = tmp_path / "models" / "mock--model"

@@ -22,6 +22,18 @@ Three consequences worth knowing before the first run:
 - TorchTitan RL's provisioner overwrites `CUDA_VISIBLE_DEVICES` with an absolute range starting at 0,
   so no parent-level mask keeps its workers off GPU 0. Keep the judge outside that range.
 
+## Neuron (Trainium2) launcher support
+
+`GRPO_PLATFORM=neuron` is accepted by the ScalarLM outer launcher. Pass `--render-nodes` as
+neuron indices or device names (`0`, `neuron0`, `/dev/neuron0`); the launcher binds them with
+`--device=/dev/neuronN`, skips GPU-only environment variables and the GPU-pinned entrypoint
+mount, and forwards `--tensor-parallel-size <n>` as `SCALARLM_TENSOR_PARALLEL_SIZE=<n>`.
+The PEFT verification check is skipped on neuron until it is ported.
+
+This wires device/container selection only. The Trainium2 image and live LoRA adapter serving
+remain unverified/pending (see [DOCKER_IMAGE_TRAINIUM2.md](../training/llm/scalarlm/docs/DOCKER_IMAGE_TRAINIUM2.md));
+do not treat the flag as proof of end-to-end GRPO support on Trainium2.
+
 ## vLLM version, the most common blocker
 
 Almost no porting problem is the GPU. It is which vLLM the stack's framework can import, and both

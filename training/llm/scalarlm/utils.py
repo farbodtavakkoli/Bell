@@ -28,6 +28,25 @@ def _is_cuda():
     return PLATFORM == "cuda"
 
 
+def _is_neuron():
+    return PLATFORM == "neuron"
+
+
+def _neuron_device(node):
+    raw = str(node)
+    if raw.startswith("/dev/neuron"):
+        suffix = raw[len("/dev/neuron"):]
+    elif raw.startswith("neuron"):
+        suffix = raw[len("neuron"):]
+    else:
+        suffix = raw
+    if not suffix.isdigit():
+        raise ValueError(
+            f"invalid Neuron device {node!r}; expected index, neuron<N>, or /dev/neuron<N>"
+        )
+    return f"/dev/neuron{int(suffix)}"
+
+
 def _gpus_flag(gpus):
     return f'"device={gpus}"'
 
@@ -35,6 +54,8 @@ def _gpus_flag(gpus):
 def _gpu_args(nodes):
     if _is_cuda():
         return ["--gpus", _gpus_flag(",".join(str(n).replace("/dev/dri/renderD", "") for n in nodes))]
+    if _is_neuron():
+        return [f"--device={_neuron_device(n)}" for n in nodes]
     args = ["--device=/dev/kfd"]
     for node in nodes:
         args.append(f"--device={node}")
@@ -393,26 +414,32 @@ def ensure_hf_cache_entry(repo_id: str, model_dir: str, mount: str, hf_cache: st
 
 
 def server_command(name, image, model_name, model_dir, mount, hf_cache, jobs_dir, render_nodes,
-                   max_gpus, train_rocr, gpu_mem_util, vllm_args) -> list:
+                   max_gpus, train_rocr, gpu_mem_util, vllm_args, tensor_parallel_size=None) -> list:
     cmd = ["docker", "run", "-d", "--name", name, "--init", "--network", "host",
            "--shm-size=64g", "--ulimit", "memlock=-1"]
-    cmd += _gpu_args(render_nodes)
+    if render_nodes:
+        cmd += _gpu_args(render_nodes)
     cmd += ["--security-opt", "seccomp=unconfined",
             "--cap-add", "SYS_PTRACE", "--cap-add", "IPC_LOCK",
             "-e", f"SCALARLM_MODEL={model_name}",
-            "-e", f"SCALARLM_MAX_GPUS_PER_NODE={max_gpus}",
-            "-e", "SCALARLM_ENABLE_LORA=true",
-            "-e", f"SCALARLM_GPU_MEMORY_UTILIZATION={gpu_mem_util}",
-            "-e", 'SCALARLM_LIMIT_MM_PER_PROMPT={"image":0,"audio":0}',
-            "-e", f"SCALARLM_VLLM_ARGS={vllm_args}",
-            "-e", f"SCALARLM_LOOP_TRAIN_ROCR_DEVICES={train_rocr}",
-            "-e", f"GRPO_PLATFORM={PLATFORM}",
+            "-e", f"SCALARLM_MAX_GPUS_PER_NODE={max_gpus}"]
+    if not _is_neuron():
+        cmd += ["-e", "SCALARLM_ENABLE_LORA=true",
+                "-e", f"SCALARLM_GPU_MEMORY_UTILIZATION={gpu_mem_util}",
+                "-e", 'SCALARLM_LIMIT_MM_PER_PROMPT={"image":0,"audio":0}']
+    if tensor_parallel_size is not None:
+        cmd += ["-e", f"SCALARLM_TENSOR_PARALLEL_SIZE={tensor_parallel_size}"]
+    cmd += ["-e", f"SCALARLM_VLLM_ARGS={vllm_args}"]
+    if not _is_neuron():
+        cmd += ["-e", f"SCALARLM_LOOP_TRAIN_ROCR_DEVICES={train_rocr}"]
+    cmd += ["-e", f"GRPO_PLATFORM={PLATFORM}",
             "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1", "-e", "HF_DATASETS_CACHE=/tmp/hf_datasets",
             "-v", f"{os.path.abspath(model_dir)}:{mount}:ro",
             "-v", f"{os.path.abspath(hf_cache)}:/root/.cache/huggingface",
-            "-v", f"{os.path.abspath(jobs_dir)}:/app/cray/jobs",
-            "-v", f"{os.path.join(HERE, 'train_job_entrypoint_gpu_pinned.sh')}:/app/cray/scripts/train_job_entrypoint.sh:ro",
-            image]
+            "-v", f"{os.path.abspath(jobs_dir)}:/app/cray/jobs"]
+    if not _is_neuron():
+        cmd += ["-v", f"{os.path.join(HERE, 'train_job_entrypoint_gpu_pinned.sh')}:/app/cray/scripts/train_job_entrypoint.sh:ro"]
+    cmd += [image]
     return cmd
 
 
@@ -641,8 +668,11 @@ def parse_args():
     s.add_argument("--image", default=os.environ.get("SCALARLM_IMAGE", "farbodatdocker/scalarlm:mi355-v1.8"))
     s.add_argument("--container-name", default="scalarlm-grpo")
     s.add_argument("--render-nodes", nargs="+", default=None,
-                   help="/dev/dri/renderD* of the GPUs to pass in: vLLM first, training GPU(s) after (see README)")
+                   help="devices to pass in: vLLM first, training device(s) after. ROCm: /dev/dri/renderD*; "
+                        "CUDA: GPU indices; Neuron: indices, neuron<N>, or /dev/neuron<N>")
     s.add_argument("--max-gpus", type=int, default=None, help="SCALARLM_MAX_GPUS_PER_NODE (default: number of render nodes)")
+    s.add_argument("--tensor-parallel-size", type=int, default=None,
+                   help="SCALARLM_TENSOR_PARALLEL_SIZE for the serving server (needed for multi-core Neuron serving)")
     s.add_argument("--train-rocr", default=None, help="ROCr index list for training jobs (default: 1.. ; 0 with one render node)")
     s.add_argument("--gpu-mem-util", type=float, default=0.85, help="vLLM gpu_memory_utilization (0.35 when it shares the training GPU)")
     s.add_argument("--vllm-args", default="--max-model-len=8192 --max-num-seqs=256 --seed=42 --max-lora-rank=16 --max-loras=2 --max-cpu-loras=4")
@@ -677,7 +707,7 @@ def mount_path(args) -> str:
 def server_cmd(args) -> list:
     return server_command(args.container_name, args.image, args.model_name, args.model, mount_path(args),
                                 args.hf_cache, args.jobs_dir, args.render_nodes, args.max_gpus, args.train_rocr,
-                                args.gpu_mem_util, args.vllm_args)
+                                args.gpu_mem_util, args.vllm_args, args.tensor_parallel_size)
 
 
 def append_jsonl(path: str, rec: dict):
@@ -706,7 +736,9 @@ def verify(args, summary: dict, run_dir: str) -> dict:
               f"{'OK' if proof['continuation'].get('b_is_continuation_of_a') else 'FAILED'}", flush=True)
 
     device = args.verify_device or (args.render_nodes[-1] if args.render_nodes else None)
-    if device:
+    if _is_neuron():
+        proof["peft"] = {"skipped": "PEFT check is not yet ported to Neuron"}
+    elif device:
         mount = mount_path(args)
         rc = run_in_image(args.image, ["peft", "--job-dir", f"/jobs/{jobs[-1]}", "--out-dir", f"/jobs/{jobs[-1]}/peft_adapter",
                                              "--base", mount, *sum((["--prompt", p] for p in prompts), [])],
