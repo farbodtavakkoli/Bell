@@ -91,7 +91,7 @@ def trainium_qwen3_8b_smoke():
     config.checkpoint = CheckpointManager.Config(
         enable=True,
         interval=STEPS,
-        keep_latest_k=1,
+        keep_latest_k=2,
         initial_load_path=HF_ASSETS,
         initial_load_in_hf=True,
         initial_load_model_only=True,
