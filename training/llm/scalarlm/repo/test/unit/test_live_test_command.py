@@ -261,3 +261,110 @@ raise SystemExit(9)
     assert ["rm", "-f", test_name] in calls
     assert ["rm", "-f", server_name] in calls
     assert ["network", "rm", network_name] in calls
+
+
+def test_live_harness_neuron_target_binds_devices_and_forwards_env(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    docker_log = tmp_path / "docker.jsonl"
+    _write_executable(
+        fake_bin / "docker",
+        """#!/usr/bin/env python3
+import json
+import os
+import sys
+from pathlib import Path
+
+args = sys.argv[1:]
+with Path(os.environ["FAKE_DOCKER_LOG"]).open("a") as stream:
+    stream.write(json.dumps(args) + "\\n")
+
+if args[:2] == ["image", "inspect"]:
+    raise SystemExit(0)
+if args[:2] == ["network", "create"]:
+    print("network-id")
+    raise SystemExit(0)
+if args[:2] in (["network", "rm"], ["rm", "-f"]):
+    raise SystemExit(0)
+if args and args[0] == "inspect":
+    print("true")
+    raise SystemExit(0)
+if args and args[0] == "exec":
+    print('{"api":"up","vllm":"up"}')
+    raise SystemExit(0)
+if args and args[0] == "logs":
+    raise SystemExit(0)
+if args and args[0] == "run" and "--detach" in args:
+    print("server-id")
+    raise SystemExit(0)
+if args and args[0] == "run":
+    raise SystemExit(0)
+raise SystemExit(9)
+""",
+    )
+
+    env = os.environ.copy()
+    env["PATH"] = f"{fake_bin}:{env['PATH']}"
+    env["FAKE_DOCKER_LOG"] = str(docker_log)
+    env["SCALARLM_MODEL_CACHE"] = str(tmp_path / "model-cache")
+    env["NEURON_DEVICES"] = "0, neuron2, /dev/neuron3"
+    env["SCALARLM_VLLM_ARGS"] = "--optimization-level=2"
+    env["SCALARLM_TENSOR_PARALLEL_SIZE"] = "4"
+    env["SCALARLM_MAX_GPUS_PER_NODE"] = "4"
+    env["SCALARLM_DTYPE"] = "bfloat16"
+    env["HF_TOKEN"] = "test-token"
+
+    result = subprocess.run(
+        [
+            str(LIVE_HARNESS),
+            "--tag",
+            "local/scalarlm:trainium2-test",
+            "--model",
+            "Qwen/Qwen3-0.6B",
+            "--target",
+            "neuron",
+            "--timeout",
+            "10",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = [json.loads(line) for line in docker_log.read_text().splitlines()]
+    server_run = next(
+        call for call in calls if call and call[0] == "run" and "--detach" in call
+    )
+    assert "--device=/dev/neuron0" in server_run
+    assert "--device=/dev/neuron2" in server_run
+    assert "--device=/dev/neuron3" in server_run
+    assert "--gpus" not in server_run
+    assert "--device=/dev/kfd" not in server_run
+    assert "SCALARLM_VLLM_ARGS=--optimization-level=2" in server_run
+    assert "SCALARLM_TENSOR_PARALLEL_SIZE=4" in server_run
+    assert "SCALARLM_MAX_GPUS_PER_NODE=4" in server_run
+    assert "SCALARLM_DTYPE=bfloat16" in server_run
+    assert "HF_TOKEN=test-token" in server_run
+
+    env["NEURON_DEVICES"] = "gpu0"
+    bad = subprocess.run(
+        [
+            str(LIVE_HARNESS),
+            "--tag",
+            "local/scalarlm:trainium2-test",
+            "--model",
+            "Qwen/Qwen3-0.6B",
+            "--target",
+            "neuron",
+            "--timeout",
+            "10",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert bad.returncode == 2
+    assert "Invalid Neuron device" in bad.stderr

@@ -102,8 +102,8 @@ commands:
       default: "tiny-random/gemma-4-dense"
     - long: --live-target
       arg: live-target
-      help: Hardware target for the live-server profile.
-      allowed: ["cpu", "nvidia", "amd", "spark"]
+      help: Hardware target for the live-server profile (neuron requires --no-build yes and NEURON_DEVICES).
+      allowed: ["cpu", "nvidia", "amd", "spark", "neuron"]
       default: "cpu"
     - long: --live-timeout
       arg: live-timeout
@@ -117,6 +117,7 @@ commands:
     - ./scalarlm test --level ui
     - ./scalarlm test --level e2e --workers 1
     - ./scalarlm test --level live --live-target spark --model Qwen/Qwen3-0.6B --tag cray:latest --no-build yes
+    - NEURON_DEVICES=0,1,2,3 ./scalarlm test --level live --live-target neuron --model Qwen/Qwen3-0.6B --tag local/scalarlm:trainium2-test --no-build yes
     - ./scalarlm test test/unit/test_config_override.py
 
 - name: llm

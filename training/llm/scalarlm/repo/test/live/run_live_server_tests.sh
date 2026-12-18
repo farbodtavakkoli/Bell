@@ -8,6 +8,12 @@ Usage: run_live_server_tests.sh --tag IMAGE --model MODEL --target TARGET --time
 Starts a temporary ScalarLM server, waits for API and vLLM readiness, runs the
 live inference smoke tests from a second container, and always tears down the
 temporary Docker resources.
+
+For --target neuron, NEURON_DEVICES selects the host /dev/neuronN devices to
+bind (default: 0). Example: NEURON_DEVICES=0,1,2,3 (also accepts neuronN or
+/dev/neuronN). Optional SCALARLM_VLLM_ARGS, SCALARLM_TENSOR_PARALLEL_SIZE,
+SCALARLM_MAX_GPUS_PER_NODE, SCALARLM_DTYPE and HF_TOKEN are forwarded to the
+Neuron server container.
 EOF
 }
 
@@ -67,7 +73,7 @@ if ! [[ "$readiness_timeout" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 case "$target" in
-    cpu|nvidia|amd|spark) ;;
+    cpu|nvidia|amd|spark|neuron) ;;
     *)
         echo "Unsupported target: $target" >&2
         exit 2
@@ -137,6 +143,7 @@ trap 'forward_signal TERM 143' TERM
 docker network create "$network_name" >/dev/null
 
 declare -a device_args=()
+declare -a target_env_args=()
 case "$target" in
     nvidia|spark)
         device_args=("--gpus" "all")
@@ -148,6 +155,26 @@ case "$target" in
             "--security-opt" "seccomp=unconfined"
         )
         ;;
+    neuron)
+        neuron_devices="${NEURON_DEVICES:-0}"
+        IFS=',' read -ra _neuron_device_entries <<< "$neuron_devices"
+        for _neuron_device in "${_neuron_device_entries[@]}"; do
+            _neuron_device="${_neuron_device//[[:space:]]/}"
+            _neuron_index="${_neuron_device#/dev/neuron}"
+            _neuron_index="${_neuron_index#neuron}"
+            if ! [[ "$_neuron_index" =~ ^[0-9]+$ ]]; then
+                echo "Invalid Neuron device in NEURON_DEVICES: $_neuron_device" >&2
+                exit 2
+            fi
+            device_args+=("--device=/dev/neuron${_neuron_index}")
+        done
+        for _env_name in SCALARLM_VLLM_ARGS SCALARLM_TENSOR_PARALLEL_SIZE \
+                        SCALARLM_MAX_GPUS_PER_NODE SCALARLM_DTYPE HF_TOKEN; do
+            if [ -n "${!_env_name:-}" ]; then
+                target_env_args+=("-e" "${_env_name}=${!_env_name}")
+            fi
+        done
+        ;;
 esac
 
 echo "Starting $server_name from $tag with model $model ($target)"
@@ -157,6 +184,7 @@ docker run --detach \
     --init \
     --shm-size=8g \
     "${device_args[@]}" \
+    "${target_env_args[@]}" \
     -e "PYTHONDONTWRITEBYTECODE=1" \
     -e "SCALARLM_ENABLE_LORA=false" \
     -e "SCALARLM_ENABLE_TOKENFORMER=true" \
