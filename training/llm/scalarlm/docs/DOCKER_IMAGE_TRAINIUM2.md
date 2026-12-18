@@ -96,19 +96,27 @@ The inference example addresses the served base, not the training job's adapter.
 The earlier `hsdp_shard_size: 16`, sequence 1024 and batch 1 settings are candidates,
 not verified requirements. Confirm decoder targets, FSDP behavior and memory use on hardware.
 
-The Trainium2 recipe remains unvalidated on hardware. When built against a vLLM Neuron
-version with multi-LoRA support, the Neuron serving branch preserves `--enable-lora`;
-ScalarLM's existing generate-worker path then loads adapters through vLLM's standard
-`/v1/load_lora_adapter` flow (no custom plugin endpoint). Pass LoRA limits and targets
+The Trainium2 training recipe and container image remain unvalidated on hardware. When built
+against a vLLM Neuron version with multi-LoRA support, the Neuron serving branch preserves
+`--enable-lora`; ScalarLM's existing generate-worker path then loads adapters through vLLM's
+standard `/v1/load_lora_adapter` flow (no custom plugin endpoint). Pass LoRA limits and targets
 through `SCALARLM_VLLM_ARGS` (for example `--max-loras=2 --max-lora-rank=16`), and use a
 model that declares `SupportsLoRA` + `get_lora_layout()`; Muse-Glimmer's model-side support
-is tracked in `Covex-Code/covex-neuron#35`.
+is in `Covex-Code/covex-neuron#35`.
+
+Serving-side native multi-LoRA was hardware-validated separately on a manually configured
+`trn2.48xlarge` Spot instance (TP=4 BF16, LNC=2, vLLM 0.32.0 + vllm-neuron 0.32.0.1.3.0) on
+2026-12-18: startup compile with `--enable-lora --max-loras 2 --max-lora-rank 16 --lora-dtype
+bfloat16`, runtime `/v1/load_lora_adapter` for rank-16 and rank-8 adapters, `load_inplace`
+reload from a new path, unload/base rollback, and concurrent base + two-adapter batches with
+first-token logprobs matching sequential requests. That run used the Muse-Glimmer model plugin
+and synthetic PEFT adapters; it did not build this image or run the ScalarLM training/GRPO loop.
 
 The outer GRPO launcher sets `SCALARLM_ENABLE_LORA=true` for every platform and accepts
 `GRPO_PLATFORM=neuron` together with `--render-nodes /dev/neuron0 ...` and
 `--tensor-parallel-size=<cores>` for device/container wiring. The offline merge workflow below
-remains available for builds without multi-LoRA support; hardware validation is still needed
-before claiming live adapter sync or GRPO on Trainium2.
+remains available for builds without multi-LoRA support; ScalarLM generate-worker live adapter
+sync and the full GRPO loop on Trainium2 still need hardware validation.
 
 The proposed offline merge workflow remains to be validated:
 
@@ -134,6 +142,6 @@ that this workflow did not start.
 | Resume and export | Checkpoint continuation, merged weights and generation from the merged model |
 | Model and compilation | Model revision, dtype, sequence and batch settings, peak memory and cache reuse |
 
-All gates are pending. No Trainium build, container launch, compilation or training was
-performed while writing this guide. Do not publish a verified support claim until the
-agent supplies these results.
+All gates remain pending for the Trainium2 image and training stack; the serving-side run
+above is not a substitute for them. Do not publish a verified support claim until the agent
+supplies these results.

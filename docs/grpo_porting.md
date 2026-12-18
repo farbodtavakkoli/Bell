@@ -32,8 +32,12 @@ The PEFT verification check is skipped on neuron until it is ported.
 
 This wires device/container selection only. On a vLLM Neuron build with multi-LoRA support,
 the launcher also sets `SCALARLM_ENABLE_LORA=true` and the server keeps `--enable-lora`, so
-adapter reloads use vLLM's standard `/v1/load_lora_adapter` flow. The Trainium2 image and
-Muse-Glimmer live adapter serving still need hardware validation (see
+adapter reloads use vLLM's standard `/v1/load_lora_adapter` flow. Native Muse-Glimmer adapter
+serving was hardware-validated on Trainium2 (`trn2.48xlarge`, TP=4 BF16, vLLM 0.32.0 +
+vllm-neuron 0.32.0.1.3.0, `covex-neuron#35`): startup with `--enable-lora`, runtime
+`/v1/load_lora_adapter` and unload, `load_inplace` reload, and concurrent mixed base + adapter
+requests. The Trainium2 container image, training stack and end-to-end GRPO loop still need
+hardware validation (see
 [DOCKER_IMAGE_TRAINIUM2.md](../training/llm/scalarlm/docs/DOCKER_IMAGE_TRAINIUM2.md)); do not
 treat the flag as proof of end-to-end GRPO support on Trainium2.
 
