@@ -12,8 +12,8 @@ See the [canonical hardware image table](../readme_scalarlm.md#server-image).
 
 | Component | Source contract |
 |---|---|
-| Serving base | `NEURON_BASE`: `public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build + serving runtime) |
-| Training base | `NEURON_TRAIN_BASE`: `public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build; Python 3.14 + torch 2.14 + torch-neuronx) |
+| Serving base | `NEURON_BASE`: `public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build + serving runtime; manifest digest `sha256:5e6ce20def3edaef4001a3c682e7d3544aa3c533dd9ed60a9ccd35d51c0f8170`) |
+| Training base | `NEURON_TRAIN_BASE`: `public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build; Python 3.14 + torch 2.14 + torch-neuronx; manifest digest `sha256:b348b5ff5df62eba946f671e7ffd298fd0fd5ae34862529208854aeb4b5a12a8`) |
 | Build | `../repo/Dockerfile.trainium`, selected by `TARGET=trainium` |
 | Output target | `farbodatdocker/scalarlm:trainium2-v1.0`, not a verified release |
 | Server | API, SDK, Slurm and canonical `ml/` copied into `/app/cray`; serving Python remains `/opt/conda/bin/python` |
@@ -31,6 +31,12 @@ or `/opt/neuron-beta` either. `Dockerfile.trainium` installs `transformers==5.17
 which conflicts with transformers 5.17), copies `/usr/local` and the `/workspace` checkouts
 into the runtime image, and runs `ldconfig`; `neuron_train_env.sh` prepends `/usr/local/lib`
 to `LD_LIBRARY_PATH` before `/opt/aws/neuron/lib`.
+Ubuntu 26.04 ships Slurm 25.11: `infra/slurm_src/cgroup_docker.c` provides the extra
+25.11 cgroup-plugin symbols needed by `libslurmfull`, and the image removes
+`/usr/lib/x86_64-linux-gnu/slurm-wlm/gpu_nrt.so`, whose unresolved
+`gpu_common_underscorify_tolower` symbol prevents `slurmd` from starting. ScalarLM maps
+Neuron devices into Slurm GRES explicitly via `gres.conf` core links, so the auto-detect
+plugin is not needed.
 
 ## Build candidate
 
@@ -45,8 +51,11 @@ TARGET=trainium IMAGE_TAG=trainium2-v1.0 \
   ./build_image.sh
 
 docker image inspect farbodatdocker/scalarlm:trainium2-v1.0 \
-  --format '{{json .Config.Labels}} {{json .Config.Cmd}} {{json .Config.Entrypoint}}'
+  --format '{{.Id}} {{.Size}} {{json .Config.Labels}} {{json .Config.Cmd}}'
 ```
+
+The image has no `Entrypoint` key (the recipe clears it); inspecting `.Config.Entrypoint`
+fails with `map has no entry for key "Entrypoint"`.
 
 Release labels must identify the real committed code hash and
 `Farbod Tavakkoli <farbodtavakoli@gmail.com>` as both maintainer and author.
@@ -122,12 +131,18 @@ that this workflow did not start.
 ## Build validation (2026-12-18)
 
 Built on a `trn2.48xlarge` Spot host (Ubuntu 26.04, SDK 2.34.0) from the exact public bases
-above with the adapted `Dockerfile.trainium`:
+above with the adapted `Dockerfile.trainium` (commit `8fe14248428d63ecf60571e0c535581e0ebdde22`):
 
-- `docker build` completed (`local/scalarlm:trainium2-test`, **19.3 GB** / image ID
-  `sha256:466cebec4277…`); final image copies train `/usr/local` and
+- `docker build` completed (`local/scalarlm:trainium2-test`, **19.3 GB** / 19,312,126,376
+  bytes / image ID `sha256:b1f25e804c966e97f44205927fd1d8b951d5c888d8a22c86c957a52e09d3790f`);
+  final image copies train `/usr/local` and
   `/workspace/{torch_neuronx,torchao_neuron,torchtitan_neuron}`, links
-  `/opt/venv -> /usr/local`, and runs `ldconfig`.
+  `/opt/venv -> /usr/local`, and runs `ldconfig`. Labels carry
+  `org.opencontainers.image.revision=8fe14248428d63ecf60571e0c535581e0ebdde22`, author
+  `Farbod Tavakkoli <farbodtavakoli@gmail.com>`, and
+  `Config.Cmd=["/app/cray/scripts/start_one_server.sh"]`.
+- Slurm 25.11 fixes validated on hardware: `slurmd` starts with the Docker cgroup plugin
+  loaded, and a submitted training job transitions to `RUNNING` and `COMPLETED`.
 - On the 45 GB root AMI, Docker 29's containerd snapshotter stores image layers under
   `/var/lib/containerd` (about 27 GB), not under the Docker data-root; move or symlink that
   directory onto the NVMe alongside the data-root or image export fails with
@@ -148,7 +163,12 @@ above with the adapted `Dockerfile.trainium`:
   `neuron_train_env.sh`) and `/app/cray/ml` are present.
 
 Container launch, API/vLLM health and generation are validated below; still pending: a real
-LoRA training smoke, checkpoint/export and GRPO loop validation.
+LoRA training smoke, checkpoint/export and GRPO loop validation. A first 2-step
+`Qwen/Qwen3-0.6B` LoRA attempt (2026-12-18) exercised model load, LoRA injection, Slurm job
+launch and checkpoint writing, but logged a `torch-neuronx` compile-only host-read warning
+at `torch.embedding` and produced non-finite/placeholder loss and checkpoint weights. It is
+**not** training validation; numerical correctness on Neuron must be resolved before
+enabling the training gate.
 
 ## Runtime validation (2026-12-18)
 
