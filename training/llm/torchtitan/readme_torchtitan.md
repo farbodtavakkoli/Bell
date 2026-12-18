@@ -8,8 +8,9 @@ is **continued pre-training** from an existing HF checkpoint; a chat dataloader 
 as well. Pick it over the other trainers in this repo when you want raw multi-dimensional
 parallelism and plain PyTorch internals — there is no LoRA, DPO, or GRPO path here.
 
-**Hardware:** AMD Instinct MI355X (gfx950, ROCm 7.2.4) · NVIDIA H100 80GB (CUDA 13.0). Same
-code on both; float8/MXFP8/NVFP4 are NVIDIA-hardware features.
+**Hardware:** AMD Instinct MI355X (gfx950, ROCm 7.2.4) · NVIDIA H100 80GB (CUDA 13.0) ·
+AWS Trainium2 (Neuron, via `aws-neuron/torchtitan-neuron`). float8/MXFP8/NVFP4 are
+NVIDIA-hardware features; Trainium has its own Neuron recipes and NKI kernels.
 
 **Config is Python, not TOML.** Older torchtitan used `train_configs/*.toml` with
 `--job.config_file`; on `main` that directory is gone and a run is a Python function returning
@@ -24,7 +25,10 @@ if you need the TOML form.
   from your torchtitan clone.
 - `recipe_torchtitan.py` — the run configuration: CPT and SFT recipes plus the local-dataset
   registration. Imported by torchtitan, so it has no CLI of its own; knobs are the environment
-  variables below or fields you edit in the recipe functions.
+  variables below or fields you edit in the recipe functions. This recipe targets upstream
+  torchtitan on CUDA/ROCm.
+- `recipe_torchtitan_neuron.py` — Trainium/Neuron recipes (`trainium_debugmodel_smoke`,
+  `trainium_qwen3_8b_smoke`) that bind OTel data to the `aws-neuron/torchtitan-neuron` fork.
 - `data/OTel_LLM_sample_10.jsonl` — the shipped 10-row chat sample.
 - `requirements_torchtitan.txt` — dependencies.
 
@@ -76,6 +80,79 @@ pip install --pre torchdata --index-url https://download.pytorch.org/whl/nightly
 
 Stock upstream torchtitan works; AMD's [torchtitan-amd](https://github.com/AMD-AGI/torchtitan-amd)
 fork and the `rocm/primus` images are alternatives, not requirements.
+
+### AWS Trainium2 (Neuron)
+
+TorchTitan runs on Trainium through the AWS Neuron fork
+[`aws-neuron/torchtitan-neuron`](https://github.com/aws-neuron/torchtitan-neuron),
+which uses TorchNeuron (`torch-neuronx`) to register Trainium as the native PyTorch
+`neuron` device. It supports FSDP2, SimpleFSDP, TP, CP, PP, EP and DDP. Install inside the
+Neuron training environment (Neuron DLAMI or the `torch-neuronx` training container), not in
+a CUDA/ROCm nightly venv; `torch-neuronx` pins the matching `torch` build.
+
+The tested stack is Neuron SDK 2.34.0, torch 2.14.0 / torch-neuronx 2.14.3.1, Python 3.12–3.14
+on Trn2/Trn3. Use tag `release-2.34.0` for SDK 2.34, or `release-2.33.0` for SDK 2.33.
+
+```bash
+cd training/llm/torchtitan
+git clone https://github.com/aws-neuron/torchtitan-neuron .env_torchtitan/torchtitan-neuron
+git -C .env_torchtitan/torchtitan-neuron checkout release-2.34.0
+pip install -r .env_torchtitan/torchtitan-neuron/requirements.txt
+pip install -e .env_torchtitan/torchtitan-neuron
+```
+
+`train_llm_torchtitan.py` detects the `torchtitan_neuron` directory in `--titan-repo` and sets
+`NEURON_LOGICAL_NC_CONFIG=2` (override by exporting it yourself); pass `--neuron` to force the
+Trainium environment. At LNC=2 a `trn2.48xlarge` exposes 64 logical NeuronCores, so pass
+`--ngpu 64` (one torchrun rank per logical core).
+
+Verify the checkout and run the bundled 8B FSDP2/TP smoke (uses torchrun directly; replace
+with the OTel launcher command below to use the OTel data):
+
+```bash
+python -c "import torch, torch_neuronx, torchtitan, torchtitan_neuron; print(torch.__version__, torch_neuronx.__version__, torchtitan.__version__)"
+NGPU=64 MODULE=torchtitan_neuron.models.qwen3 CONFIG=qwen3_8b_tp4_fsdp16_sac \
+  .env_torchtitan/torchtitan-neuron/run_train.sh --training.steps 10 --metrics.log_freq 1 \
+  --dataloader.dataset c4_test --hf_assets_path=./tests/assets/tokenizer
+```
+
+Run an OTel-data TorchTitan Neuron smoke through this launcher (random-init debugmodel, no
+HF weights; uses `recipe_torchtitan_neuron.py` and `data/OTel_LLM_sample_10.jsonl`):
+
+```bash
+python train_llm_torchtitan.py --titan-repo .env_torchtitan/torchtitan-neuron \
+  --module recipe_torchtitan_neuron --config trainium_debugmodel_smoke --ngpu 64 \
+  --extra --training.steps 4 --metrics.log_freq 1
+```
+
+For the real Qwen3-8B recipe with OTel data and HF checkpoint load/save:
+
+```bash
+export TITAN_HF_ASSETS=/data/hf/Qwen3-8B
+export TITAN_CPT_JSONL=/data/domain_corpus.jsonl
+export TITAN_OUT=$OUTPUT_DIR/torchtitan-neuron
+python train_llm_torchtitan.py --titan-repo .env_torchtitan/torchtitan-neuron \
+  --module recipe_torchtitan_neuron --config trainium_qwen3_8b_smoke --ngpu 64 \
+  --extra --training.steps 20 --metrics.log_freq 1
+```
+
+DDP instead of FSDP2: set both degrees explicitly, for example with four logical cores:
+
+```bash
+python train_llm_torchtitan.py --titan-repo .env_torchtitan/torchtitan-neuron \
+  --module recipe_torchtitan_neuron --config trainium_debugmodel_smoke --ngpu 4 \
+  --extra --parallelism.data_parallel_shard_degree=1 \
+          --parallelism.data_parallel_replicate_degree=4 --training.steps 2
+```
+
+Notes:
+
+- Stock `recipe_torchtitan.py` uses the upstream torchtitan commit `03be241` APIs (CUDA/ROCm);
+  use `recipe_torchtitan_neuron.py` or `torchtitan_neuron.*` configs on Trainium.
+- TorchTitan Neuron's dense paths use SDPA; `--compile.backend neuron` is only supported with
+  static shapes (start eager).
+- `training/llm/torchtitan/grpo/` (TitanRL) is a separate GPU stack and does not run on
+  Trainium; TorchTitan itself has no LoRA/GRPO path.
 
 ### Verify
 
