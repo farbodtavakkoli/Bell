@@ -41,6 +41,24 @@ hardware validation (see
 [DOCKER_IMAGE_TRAINIUM2.md](../training/llm/scalarlm/docs/DOCKER_IMAGE_TRAINIUM2.md)); do not
 treat the flag as proof of end-to-end GRPO support on Trainium2.
 
+## Selected Trainium workstreams (2026-12-18)
+
+The current Trainium-only scope under review with the OTel roadmap leads is:
+
+1. **GRPO rollout support on Trainium** (Stanford collaboration) — serving-side native Muse-Glimmer
+   multi-LoRA is hardware-validated (see [Neuron launcher support](#neuron-trainium2-launcher-support));
+   remaining work is a real Trainium2 GRPO cycle with the ScalarLM training stack.
+2. **TorchTitan support for Trainium** (DDP/FSDP, Meta collaboration) — port/document
+   `aws-neuron/torchtitan-neuron` for Trainium (`torch-neuronx` native device; FSDP2/SimpleFSDP/TP/DDP;
+   TorchTitan's Neuron config registry) and validate a finite-loss smoke run.
+3. **ScalarLM Trainium2 Docker container** — build, validate and document
+   `farbodatdocker/scalarlm:trainium2-v1.0` from pinned Neuron serving/training base images; the
+   current acceptance gates remain pending in
+   [DOCKER_IMAGE_TRAINIUM2.md](../training/llm/scalarlm/docs/DOCKER_IMAGE_TRAINIUM2.md).
+
+These items are Trainium-only; AMD/NVIDIA, world-model/JEPA, OCR, data/harness and workshop items
+are out of scope. Details and blockers are tracked in the Trainium porting plan.
+
 ## vLLM version, the most common blocker
 
 Almost no porting problem is the GPU. It is which vLLM the stack's framework can import, and both
