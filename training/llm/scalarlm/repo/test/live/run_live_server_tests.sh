@@ -12,8 +12,10 @@ temporary Docker resources.
 For --target neuron, NEURON_DEVICES selects the host /dev/neuronN devices to
 bind (default: 0). Example: NEURON_DEVICES=0,1,2,3 (also accepts neuronN or
 /dev/neuronN). Optional SCALARLM_VLLM_ARGS, SCALARLM_TENSOR_PARALLEL_SIZE,
-SCALARLM_MAX_GPUS_PER_NODE, SCALARLM_DTYPE and HF_TOKEN are forwarded to the
-Neuron server container.
+SCALARLM_MAX_GPUS_PER_NODE, SCALARLM_DTYPE, HF_TOKEN, NEURON_LOGICAL_NC_CONFIG,
+NEURON_SKIP_EFA_AFFINITY, NEURON_RT_VIRTUAL_CORE_SIZE, VLLM_USE_V2_MODEL_RUNNER
+and VLLM_ALLOW_RUNTIME_LORA_UPDATING are forwarded to the Neuron server
+container.
 EOF
 }
 
@@ -169,7 +171,10 @@ case "$target" in
             device_args+=("--device=/dev/neuron${_neuron_index}")
         done
         for _env_name in SCALARLM_VLLM_ARGS SCALARLM_TENSOR_PARALLEL_SIZE \
-                        SCALARLM_MAX_GPUS_PER_NODE SCALARLM_DTYPE HF_TOKEN; do
+                        SCALARLM_MAX_GPUS_PER_NODE SCALARLM_DTYPE HF_TOKEN \
+                        NEURON_LOGICAL_NC_CONFIG NEURON_SKIP_EFA_AFFINITY \
+                        NEURON_RT_VIRTUAL_CORE_SIZE VLLM_USE_V2_MODEL_RUNNER \
+                        VLLM_ALLOW_RUNTIME_LORA_UPDATING; do
             if [ -n "${!_env_name:-}" ]; then
                 target_env_args+=("-e" "${_env_name}=${!_env_name}")
             fi

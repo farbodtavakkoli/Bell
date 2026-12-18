@@ -313,6 +313,10 @@ raise SystemExit(9)
     env["SCALARLM_MAX_GPUS_PER_NODE"] = "4"
     env["SCALARLM_DTYPE"] = "bfloat16"
     env["HF_TOKEN"] = "test-token"
+    env["NEURON_LOGICAL_NC_CONFIG"] = "2"
+    env["NEURON_SKIP_EFA_AFFINITY"] = "1"
+    env["VLLM_USE_V2_MODEL_RUNNER"] = "0"
+    env["VLLM_ALLOW_RUNTIME_LORA_UPDATING"] = "true"
 
     result = subprocess.run(
         [
@@ -347,6 +351,10 @@ raise SystemExit(9)
     assert "SCALARLM_MAX_GPUS_PER_NODE=4" in server_run
     assert "SCALARLM_DTYPE=bfloat16" in server_run
     assert "HF_TOKEN=test-token" in server_run
+    assert "NEURON_LOGICAL_NC_CONFIG=2" in server_run
+    assert "NEURON_SKIP_EFA_AFFINITY=1" in server_run
+    assert "VLLM_USE_V2_MODEL_RUNNER=0" in server_run
+    assert "VLLM_ALLOW_RUNTIME_LORA_UPDATING=true" in server_run
 
     env["NEURON_DEVICES"] = "gpu0"
     bad = subprocess.run(
