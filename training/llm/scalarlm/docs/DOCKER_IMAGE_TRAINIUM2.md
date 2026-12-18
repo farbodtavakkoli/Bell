@@ -155,6 +155,6 @@ generation, a real LoRA training smoke, checkpoint/export and GRPO loop validati
 | Resume and export | Checkpoint continuation, merged weights and generation from the merged model |
 | Model and compilation | Model revision, dtype, sequence and batch settings, peak memory and cache reuse |
 
-All gates are pending. No Trainium build, container launch, compilation or training was
-performed while writing this guide. Do not publish a verified support claim until the
-agent supplies these results.
+Build and environment gates are validated (2026-12-18); container launch, API serving,
+training, resume/export and model-compilation gates remain pending. Do not publish a
+verified support claim until those results are recorded here.

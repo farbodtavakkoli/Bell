@@ -17,7 +17,7 @@ LoRA, tokenformer or full parameter training on FSDP or DDP.
 
 **Hardware:** the client is pure Python and runs anywhere. The server image is built for
 AMD MI355X (gfx950 / ROCm 7.2.4, RCCL) or NVIDIA H100 (sm_90 / CUDA 12.9, NCCL).
-A separate Trainium2 recipe awaits hardware validation; see [Trainium2](#trainium2).
+A separate Trainium2 recipe is build-validated on public SDK 2.34 bases; container runtime and hardware validation are still pending. See [Trainium2](#trainium2).
 
 ## Files
 
@@ -168,7 +168,7 @@ not independently verified architecture mappings or current release claims.
 |---|---|---|
 | AMD MI355X, gfx950 / ROCm 7.2.4 | `farbodatdocker/scalarlm:mi355-v1.8` | Documented in AMD runbook; not installed locally; registry availability not checked |
 | NVIDIA H100, sm_90 / CUDA 12.9 | `farbodatdocker/scalarlm:h100-v2.5` | Local only, not pushed; revision `f5fb130`. Seven GPU SFT completed 20 updates at 1024 context; checkpoints, full export and serving mechanics verified. GRPO has zero updates; endurance not run |
-| AWS Trainium2, Neuron | `farbodatdocker/scalarlm:trainium2-v1.0` | Build target only, not an available image; build and hardware validation pending |
+| AWS Trainium2, Neuron | `farbodatdocker/scalarlm:trainium2-v1.0` | Build validated on public SDK 2.34 bases (2026-12-18); not a published image; container runtime, training and GRPO validation pending |
 | NVIDIA BLACKWELL | `gdiamos/scalarlm-nvidia-12.0:v1.0` | Upstream reference `gdiamos/scalarlm-nvidia-12.0:latest`; availability and hardware validation not checked here |
 | NVIDIA HOPPER | `gdiamos/scalarlm-nvidia-8.0:v1.0` | Upstream reference `gdiamos/scalarlm-nvidia-8.0:latest`; availability and hardware validation not checked here |
 | NVIDIA HOPPER | `gdiamos/scalarlm-nvidia-8.6:v1.0` | Upstream reference `gdiamos/scalarlm-nvidia-8.6:latest`; availability and hardware validation not checked here |
