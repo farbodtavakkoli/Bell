@@ -1,0 +1,11 @@
+{
+  "provider": "openai_compatible",
+  "base_url": "https://api.openai.com/v1",
+  "generator": "gpt-4.1",
+  "sql_agent": "gpt-4.1",
+  "judges": [
+    "gpt-4.1",
+    "gpt-4.1-mini"
+  ],
+  "embedding": "text-embedding-3-small"
+}

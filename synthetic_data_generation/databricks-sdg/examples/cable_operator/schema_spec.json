@@ -1,0 +1,6275 @@
+{
+  "spec_version": "1.0",
+  "name": "cable_operator",
+  "description": "A regional cable and broadband operator with about 50,000 households.\n\nHouseholds sign up for bundles of TV, broadband and home phone. Each household has one billing\naccount, can hold several services, and rents equipment (set-top boxes, modems) that is shipped,\ninstalled by technicians and eventually returned. Technicians are dispatched through work orders\nfor installs, repairs and disconnects; each work order has an appointment window and an outcome.\nThe network is made of headends and nodes; outages are logged against a node with start and end\ntimes, and every service is served by one node. Customers are billed monthly; invoices have line\nitems per service and per equipment rental, and payments can be partial. Customers contact the\ncall center; each contact has a reason and may create a work order. Households can downgrade,\nupgrade or cancel; cancellations record a reason and a final bill.",
+  "source": {
+    "kind": "description",
+    "reference": "A regional cable and broadband operator with about 50,000 households.\n\nHouseholds sign up for bundles of TV, broadband and home phone. Each household has one billing\naccount, can hold several services"
+  },
+  "tables": [
+    {
+      "name": "crm.service_address",
+      "description": "Physical premises where services are delivered and equipment installed",
+      "grain": "one row per service address",
+      "primary_key": [
+        "service_address_id"
+      ],
+      "columns": [
+        {
+          "name": "service_address_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key for the service address.",
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Reference to crm.household currently associated with this address. Null when the premise is vacant or not yet sold.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "node_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Reference to network.node that serves this address. Every service at the address is served by this node.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "address_line_1",
+          "type": "string",
+          "nullable": false,
+          "description": "Street number and street name of the premise.",
+          "role": "address"
+        },
+        {
+          "name": "address_line_2",
+          "type": "string",
+          "nullable": true,
+          "description": "Apartment, unit or suite designator.",
+          "role": "address"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": false,
+          "description": "City or locality of the premise.",
+          "role": "other"
+        },
+        {
+          "name": "state_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Two-letter state or province code.",
+          "role": "other"
+        },
+        {
+          "name": "postal_code",
+          "type": "string",
+          "nullable": false,
+          "description": "ZIP or postal code of the premise.",
+          "role": "other"
+        },
+        {
+          "name": "dwelling_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Type of dwelling at the address.",
+          "allowed_values": [
+            "SINGLE_FAMILY",
+            "MULTI_DWELLING_UNIT",
+            "APARTMENT",
+            "CONDO",
+            "TOWNHOUSE",
+            "BUSINESS",
+            "OTHER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "serviceability_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Whether the network can deliver services to this address.",
+          "allowed_values": [
+            "SERVICEABLE",
+            "NOT_SERVICEABLE",
+            "PENDING_BUILD",
+            "PREVIOUSLY_SERVICED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "latitude",
+          "type": "decimal(9,6)",
+          "nullable": true,
+          "description": "Geocoded latitude in decimal degrees (WGS84).",
+          "role": "geo"
+        },
+        {
+          "name": "longitude",
+          "type": "decimal(9,6)",
+          "nullable": true,
+          "description": "Geocoded longitude in decimal degrees (WGS84).",
+          "role": "geo"
+        },
+        {
+          "name": "drop_type",
+          "type": "string",
+          "nullable": true,
+          "description": "Type of drop cable connecting the premise to the node tap.",
+          "allowed_values": [
+            "AERIAL",
+            "BURIED",
+            "MDU_INTERNAL",
+            "UNKNOWN"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True when the address record is in use; false when retired or merged.",
+          "role": "flag"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the address record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification of the address record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "node_id"
+          ],
+          "references_table": "network.node",
+          "references_columns": [
+            "node_id"
+          ]
+        },
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "crm.household",
+      "description": "Customer household that signs up for services",
+      "grain": "one row per household",
+      "primary_key": [
+        "household_id"
+      ],
+      "columns": [
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the household.",
+          "role": "identifier"
+        },
+        {
+          "name": "service_address_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.service_address: the address where the household receives service.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "primary_contact_first_name",
+          "type": "string",
+          "nullable": true,
+          "description": "First name of the primary account contact.",
+          "role": "name"
+        },
+        {
+          "name": "primary_contact_last_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Last name of the primary account contact.",
+          "role": "name"
+        },
+        {
+          "name": "primary_email",
+          "type": "string",
+          "nullable": true,
+          "description": "Primary email address used for notices and e-billing.",
+          "role": "email"
+        },
+        {
+          "name": "primary_phone",
+          "type": "string",
+          "nullable": true,
+          "description": "Primary contact phone number in E.164 format.",
+          "role": "phone"
+        },
+        {
+          "name": "household_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the household relationship with the operator.",
+          "allowed_values": [
+            "PROSPECT",
+            "ACTIVE",
+            "SUSPENDED",
+            "DISCONNECTED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "customer_segment",
+          "type": "string",
+          "nullable": false,
+          "description": "Commercial segment of the household.",
+          "allowed_values": [
+            "RESIDENTIAL",
+            "MDU",
+            "EMPLOYEE",
+            "VIP"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "preferred_contact_channel",
+          "type": "string",
+          "nullable": true,
+          "description": "Channel the household prefers for operator communications.",
+          "allowed_values": [
+            "EMAIL",
+            "SMS",
+            "PHONE",
+            "MAIL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "language_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Preferred language for communications (ISO 639-1).",
+          "role": "other"
+        },
+        {
+          "name": "marketing_opt_in",
+          "type": "boolean",
+          "nullable": false,
+          "description": "Whether the household consented to marketing communications.",
+          "role": "flag"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the household record was created in CRM.",
+          "role": "created_at"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of first service activation; null until a service goes live.",
+          "role": "start_time"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the household became DISCONNECTED after final cancellation; null while active.",
+          "role": "end_time"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "service_address_id"
+          ],
+          "references_table": "crm.service_address",
+          "references_columns": [
+            "service_address_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "activated_at"
+        ],
+        [
+          "created_at",
+          "closed_at"
+        ],
+        [
+          "activated_at",
+          "closed_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "catalog.product",
+      "description": "Individual sellable products: TV, broadband or home phone tiers",
+      "grain": "one row per product",
+      "primary_key": [
+        "product_id"
+      ],
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key identifying a product in the catalog.",
+          "role": "identifier"
+        },
+        {
+          "name": "product_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Business-facing unique product code (SKU) used in order entry and billing, e.g. BB-500M.",
+          "role": "other"
+        },
+        {
+          "name": "product_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Marketing name of the product shown to customers and on invoices.",
+          "role": "name"
+        },
+        {
+          "name": "product_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text description of the product and its features.",
+          "role": "other"
+        },
+        {
+          "name": "product_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Service family the product belongs to.",
+          "allowed_values": [
+            "TV",
+            "BROADBAND",
+            "HOME_PHONE",
+            "ADD_ON",
+            "EQUIPMENT_RENTAL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "product_tier",
+          "type": "string",
+          "nullable": true,
+          "description": "Commercial tier of the product within its type.",
+          "allowed_values": [
+            "BASIC",
+            "STANDARD",
+            "PREMIUM"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "download_speed_mbps",
+          "type": "int",
+          "nullable": true,
+          "description": "Advertised downstream speed; populated only for broadband products.",
+          "minimum": 1,
+          "unit": "Mbps",
+          "role": "measure"
+        },
+        {
+          "name": "upload_speed_mbps",
+          "type": "int",
+          "nullable": true,
+          "description": "Advertised upstream speed; populated only for broadband products.",
+          "minimum": 1,
+          "unit": "Mbps",
+          "role": "measure"
+        },
+        {
+          "name": "data_cap_gb",
+          "type": "int",
+          "nullable": true,
+          "description": "Monthly data allowance in GB for broadband products; null means unlimited or not applicable.",
+          "minimum": 0,
+          "unit": "GB",
+          "role": "measure"
+        },
+        {
+          "name": "channel_count",
+          "type": "int",
+          "nullable": true,
+          "description": "Number of channels included; populated only for TV products.",
+          "minimum": 0,
+          "role": "quantity"
+        },
+        {
+          "name": "billing_frequency",
+          "type": "string",
+          "nullable": false,
+          "description": "How often the product is charged.",
+          "allowed_values": [
+            "MONTHLY",
+            "ONE_TIME",
+            "ANNUAL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "list_price",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Current standard list price per billing period; the authoritative dated prices are in catalog.product_rate.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "is_taxable",
+          "type": "boolean",
+          "nullable": false,
+          "description": "Whether the product is subject to sales tax and fees on invoices.",
+          "role": "flag"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the product in the catalog.",
+          "allowed_values": [
+            "DRAFT",
+            "ACTIVE",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "available_from",
+          "type": "date",
+          "nullable": true,
+          "description": "First date the product can be sold.",
+          "role": "event_date"
+        },
+        {
+          "name": "available_to",
+          "type": "date",
+          "nullable": true,
+          "description": "Last date the product can be sold; null if open-ended.",
+          "role": "event_date"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the product record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last modification to the product record.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "catalog.product_rate",
+      "description": "Monthly price of a product with effective dating",
+      "grain": "one row per product per effective-from date",
+      "primary_key": [
+        "product_rate_id"
+      ],
+      "columns": [
+        {
+          "name": "product_rate_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key for the product rate row (one row per product per effective-from date).",
+          "role": "identifier"
+        },
+        {
+          "name": "product_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to catalog.product identifying the product this rate applies to.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "effective_from_date",
+          "type": "date",
+          "nullable": false,
+          "description": "First calendar date on which this rate is applicable. Unique together with product_id.",
+          "role": "start_time"
+        },
+        {
+          "name": "effective_to_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Last calendar date on which this rate is applicable; null when the rate is open-ended (currently in force).",
+          "role": "end_time"
+        },
+        {
+          "name": "rate_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Type of charge the rate represents.",
+          "allowed_values": [
+            "RECURRING_MONTHLY",
+            "ONE_TIME_ACTIVATION",
+            "ONE_TIME_INSTALLATION",
+            "EQUIPMENT_RENTAL_MONTHLY",
+            "EARLY_TERMINATION_FEE"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "list_price_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "Standard list price charged for the product per billing period (or once for one-time charges).",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "promo_price_amount",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Discounted promotional price, if a promotion applies to this rate; null otherwise.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "promo_duration_months",
+          "type": "int",
+          "nullable": true,
+          "description": "Number of billing months the promotional price applies from the subscription start; null if no promotion.",
+          "minimum": 1,
+          "unit": "months",
+          "role": "other"
+        },
+        {
+          "name": "currency_code",
+          "type": "string",
+          "nullable": false,
+          "description": "ISO 4217 currency code of the amounts.",
+          "allowed_values": [
+            "USD"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "tax_category_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Tax category used by billing to determine applicable taxes and franchise fees.",
+          "allowed_values": [
+            "TV_FRANCHISE",
+            "BROADBAND",
+            "VOIP_PHONE",
+            "EQUIPMENT",
+            "EXEMPT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "rate_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the rate row.",
+          "allowed_values": [
+            "DRAFT",
+            "APPROVED",
+            "ACTIVE",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "approved_by",
+          "type": "string",
+          "nullable": true,
+          "description": "User ID of the pricing manager who approved the rate; null until approved.",
+          "role": "other"
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the rate was approved; null until approved.",
+          "role": "event_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the row was created in the system.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the row.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references_table": "catalog.product",
+          "references_columns": [
+            "product_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "effective_from_date"
+        ],
+        [
+          "created_at",
+          "effective_to_date"
+        ],
+        [
+          "effective_from_date",
+          "effective_to_date"
+        ],
+        [
+          "created_at",
+          "approved_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "catalog.bundle",
+      "description": "Marketed bundles of TV, broadband and phone",
+      "grain": "one row per bundle",
+      "primary_key": [
+        "bundle_id"
+      ],
+      "columns": [
+        {
+          "name": "bundle_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key identifying a bundle in the catalog.",
+          "role": "identifier"
+        },
+        {
+          "name": "bundle_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Unique business code for the bundle used in order entry and marketing, e.g. TRIPLE_PLAY_STD.",
+          "role": "other"
+        },
+        {
+          "name": "bundle_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Customer-facing marketing name of the bundle.",
+          "role": "name"
+        },
+        {
+          "name": "bundle_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text description of what the bundle includes and its positioning.",
+          "role": "other"
+        },
+        {
+          "name": "bundle_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Composition of services in the bundle.",
+          "allowed_values": [
+            "TV_ONLY",
+            "BROADBAND_ONLY",
+            "PHONE_ONLY",
+            "DOUBLE_PLAY",
+            "TRIPLE_PLAY"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the bundle in the catalog.",
+          "allowed_values": [
+            "DRAFT",
+            "ACTIVE",
+            "CLOSED_TO_NEW_SALES",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "bundle_monthly_price",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "Standard recurring monthly price of the bundle before taxes, promotions and equipment rental.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "promo_discount_amount",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Monthly discount applied to the bundle during the promotional period, if any.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "promo_duration_months",
+          "type": "int",
+          "nullable": true,
+          "description": "Number of months the promotional discount applies after activation.",
+          "minimum": 0,
+          "unit": "months",
+          "role": "other"
+        },
+        {
+          "name": "contract_term_months",
+          "type": "int",
+          "nullable": false,
+          "description": "Minimum contract commitment in months; 0 means no contract.",
+          "minimum": 0,
+          "unit": "months",
+          "role": "other"
+        },
+        {
+          "name": "early_termination_fee",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Fee charged if the household cancels before the contract term ends.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "nullable": false,
+          "description": "First date the bundle can be sold.",
+          "role": "start_time"
+        },
+        {
+          "name": "effective_to",
+          "type": "date",
+          "nullable": true,
+          "description": "Last date the bundle can be sold; null if open-ended.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the bundle record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last modification to the bundle record.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "effective_from"
+        ],
+        [
+          "created_at",
+          "effective_to"
+        ],
+        [
+          "effective_from",
+          "effective_to"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "catalog.bundle_component",
+      "description": "Products included in a bundle",
+      "grain": "one row per bundle and product",
+      "primary_key": [
+        "bundle_id",
+        "product_id"
+      ],
+      "columns": [
+        {
+          "name": "bundle_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Identifier of the bundle. Part of the composite primary key. References catalog.bundle.bundle_id.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "product_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Identifier of the product included in the bundle. Part of the composite primary key. References catalog.product.product_id.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "component_role",
+          "type": "string",
+          "nullable": false,
+          "description": "Role the product plays within the bundle.",
+          "allowed_values": [
+            "PRIMARY",
+            "ADD_ON",
+            "PROMOTIONAL",
+            "INCLUDED"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "description": "Number of units of the product included in the bundle, e.g. number of set-top boxes or phone lines.",
+          "minimum": 1,
+          "role": "quantity"
+        },
+        {
+          "name": "included_in_bundle_price",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the product is covered by the bundle price. False if it is charged separately at its product rate.",
+          "role": "flag"
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Fixed monthly discount applied to this product when sold in the bundle. Null if no fixed discount applies.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "discount_percent",
+          "type": "decimal(5,2)",
+          "nullable": true,
+          "description": "Percentage discount on the product rate when sold in the bundle. Null if no percentage discount applies.",
+          "minimum": 0,
+          "unit": "percent",
+          "role": "rate"
+        },
+        {
+          "name": "promo_duration_months",
+          "type": "int",
+          "nullable": true,
+          "description": "Number of months the bundle discount for this component applies after subscription start. Null means the discount does not expire.",
+          "minimum": 1,
+          "unit": "months",
+          "role": "other"
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "nullable": false,
+          "description": "First date on which this product is part of the bundle.",
+          "role": "start_time"
+        },
+        {
+          "name": "effective_to",
+          "type": "date",
+          "nullable": true,
+          "description": "Last date on which this product is part of the bundle. Null if currently active.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the component row was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the component row was last modified.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "bundle_id"
+          ],
+          "references_table": "catalog.bundle",
+          "references_columns": [
+            "bundle_id"
+          ]
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references_table": "catalog.product",
+          "references_columns": [
+            "product_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "effective_from"
+        ],
+        [
+          "created_at",
+          "effective_to"
+        ],
+        [
+          "effective_from",
+          "effective_to"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "crm.subscription",
+      "description": "A household's subscription to a bundle",
+      "grain": "one row per household bundle subscription",
+      "primary_key": [
+        "subscription_id"
+      ],
+      "columns": [
+        {
+          "name": "subscription_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the household bundle subscription.",
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household. The household that holds the subscription.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "bundle_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to catalog.bundle. The bundle the household subscribed to.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "account_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.account. The single billing account charged for this subscription.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_address_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.service_address. The address where the bundle is delivered.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "subscription_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the subscription.",
+          "allowed_values": [
+            "PENDING",
+            "ACTIVE",
+            "SUSPENDED",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "sales_channel",
+          "type": "string",
+          "nullable": true,
+          "description": "Channel through which the subscription was sold.",
+          "allowed_values": [
+            "ONLINE",
+            "CALL_CENTER",
+            "RETAIL_STORE",
+            "DOOR_TO_DOOR",
+            "PARTNER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "contract_term_months",
+          "type": "int",
+          "nullable": true,
+          "description": "Length of the contractual commitment in months; null if there is no contract.",
+          "minimum": 0,
+          "unit": "months",
+          "role": "other"
+        },
+        {
+          "name": "monthly_recurring_charge",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "Agreed monthly price of the bundle at the time of subscription, before taxes and equipment rental.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "promo_discount_amount",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Monthly promotional discount applied to the subscription; null when no promotion applies.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the subscription record was created (order taken).",
+          "role": "created_at"
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date service started (activation); null while the subscription is pending.",
+          "role": "start_time"
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the subscription ended; null while it is still open. Set upon cancellation.",
+          "role": "end_time"
+        },
+        {
+          "name": "contract_end_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the contractual commitment expires; null if there is no contract.",
+          "role": "end_time"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the subscription record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "bundle_id"
+          ],
+          "references_table": "catalog.bundle",
+          "references_columns": [
+            "bundle_id"
+          ]
+        },
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "billing.account",
+          "references_columns": [
+            "account_id"
+          ],
+          "inferred": true
+        },
+        {
+          "columns": [
+            "service_address_id"
+          ],
+          "references_table": "crm.service_address",
+          "references_columns": [
+            "service_address_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "start_date"
+        ],
+        [
+          "created_at",
+          "end_date"
+        ],
+        [
+          "created_at",
+          "contract_end_date"
+        ],
+        [
+          "start_date",
+          "end_date"
+        ],
+        [
+          "start_date",
+          "contract_end_date"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "crm.service",
+      "description": "An individual provisioned service (TV, broadband, phone) held by a household and served by one node",
+      "grain": "one row per service instance",
+      "primary_key": [
+        "service_id"
+      ],
+      "columns": [
+        {
+          "name": "service_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key. Unique identifier of the service instance (one TV, broadband or voice service delivered to a household).",
+          "role": "identifier"
+        },
+        {
+          "name": "subscription_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.subscription. The household bundle subscription this service belongs to.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household. Household that owns the service; denormalized from the subscription for direct lookups.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "product_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to catalog.product. The product (e.g. broadband tier, TV package, home phone plan) provisioned by this service.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_address_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.service_address. Address where the service is delivered.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "node_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Foreign key to network.node. The single network node that serves this service.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Kind of service delivered.",
+          "allowed_values": [
+            "TV",
+            "BROADBAND",
+            "HOME_PHONE"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "service_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the service.",
+          "allowed_values": [
+            "PENDING_INSTALL",
+            "ACTIVE",
+            "SUSPENDED",
+            "PENDING_DISCONNECT",
+            "DISCONNECTED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "service_identifier",
+          "type": "string",
+          "nullable": true,
+          "description": "Externally visible identifier for the service, such as the phone number (home phone), modem-provisioned login/circuit ID (broadband) or TV account number. Null until provisioned.",
+          "role": "other"
+        },
+        {
+          "name": "monthly_rate",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Monthly recurring price currently charged for this service after any bundle discount; null if the price is derived solely from the product rate.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "rate"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the service record was created (order entry).",
+          "role": "created_at"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the service was first activated after install; null while pending.",
+          "role": "start_time"
+        },
+        {
+          "name": "suspended_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the most recent suspension (e.g. non-payment); null if never suspended or if currently not suspended and cleared by the system.",
+          "role": "event_time"
+        },
+        {
+          "name": "disconnected_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the service was disconnected; null while the service is still live.",
+          "role": "event_time"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the service record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscription_id"
+          ],
+          "references_table": "crm.subscription",
+          "references_columns": [
+            "subscription_id"
+          ]
+        },
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references_table": "catalog.product",
+          "references_columns": [
+            "product_id"
+          ]
+        },
+        {
+          "columns": [
+            "node_id"
+          ],
+          "references_table": "network.node",
+          "references_columns": [
+            "node_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_address_id"
+          ],
+          "references_table": "crm.service_address",
+          "references_columns": [
+            "service_address_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "activated_at"
+        ],
+        [
+          "created_at",
+          "suspended_at"
+        ],
+        [
+          "created_at",
+          "disconnected_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "crm.subscription_change",
+      "description": "Upgrade, downgrade or cancel events on a subscription",
+      "grain": "one row per change event",
+      "primary_key": [
+        "subscription_change_id"
+      ],
+      "columns": [
+        {
+          "name": "subscription_change_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the subscription change event.",
+          "role": "identifier"
+        },
+        {
+          "name": "subscription_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.subscription: the household bundle subscription affected by the change.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "contact_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to care.contact: the call center contact that initiated the change. Null when the change came from self-service, a system process or a migration.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "from_bundle_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to catalog.bundle: the bundle held before the change. Null for a new activation with no prior bundle.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "to_bundle_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to catalog.bundle: the bundle held after the change. Null when the change is a cancellation.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "change_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Kind of change event.",
+          "allowed_values": [
+            "ACTIVATION",
+            "UPGRADE",
+            "DOWNGRADE",
+            "CROSS_GRADE",
+            "CANCELLATION",
+            "REINSTATEMENT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "change_channel",
+          "type": "string",
+          "nullable": false,
+          "description": "Channel through which the change was requested.",
+          "allowed_values": [
+            "CALL_CENTER",
+            "WEB",
+            "APP",
+            "RETAIL_STORE",
+            "FIELD_TECH",
+            "SYSTEM"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "change_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Processing status of the change request.",
+          "allowed_values": [
+            "REQUESTED",
+            "SCHEDULED",
+            "APPLIED",
+            "REJECTED",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the change was requested or created in the system (UTC).",
+          "role": "event_time"
+        },
+        {
+          "name": "effective_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the new bundle takes effect for billing and provisioning. Null while the change is still in REQUESTED status without a scheduled date.",
+          "role": "event_date"
+        },
+        {
+          "name": "applied_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when provisioning completed and the change was applied (UTC). Null until status is APPLIED.",
+          "role": "event_time"
+        },
+        {
+          "name": "monthly_recurring_delta",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Change in monthly recurring charge (new minus old bundle price). Negative for downgrades.",
+          "unit": "USD",
+          "role": "other"
+        },
+        {
+          "name": "one_time_fee",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "One-time fee charged for the change, such as a plan change or reinstatement fee. Zero if none.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "rejection_reason",
+          "type": "string",
+          "nullable": true,
+          "description": "Reason the change was rejected. Populated only when change_status is REJECTED.",
+          "allowed_values": [
+            "NOT_AVAILABLE_AT_ADDRESS",
+            "PAST_DUE_BALANCE",
+            "CONTRACT_LOCK",
+            "EQUIPMENT_INCOMPATIBLE",
+            "CUSTOMER_WITHDREW"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "created_by",
+          "type": "string",
+          "nullable": true,
+          "description": "Identifier of the agent, user or system process that created the record.",
+          "role": "other"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification of the row (UTC).",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscription_id"
+          ],
+          "references_table": "crm.subscription",
+          "references_columns": [
+            "subscription_id"
+          ]
+        },
+        {
+          "columns": [
+            "from_bundle_id"
+          ],
+          "references_table": "catalog.bundle",
+          "references_columns": [
+            "bundle_id"
+          ]
+        },
+        {
+          "columns": [
+            "to_bundle_id"
+          ],
+          "references_table": "catalog.bundle",
+          "references_columns": [
+            "bundle_id"
+          ]
+        },
+        {
+          "columns": [
+            "contact_id"
+          ],
+          "references_table": "care.contact",
+          "references_columns": [
+            "contact_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crm.cancellation_reason",
+      "description": "Lookup of cancellation reasons",
+      "grain": "one row per reason code",
+      "primary_key": [
+        "reason_code"
+      ],
+      "columns": [
+        {
+          "name": "reason_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Primary key. Short code identifying the cancellation reason (e.g. PRICE_HIGH).",
+          "role": "identifier",
+          "allowed_values": [
+            "MOVING",
+            "PRICE",
+            "COMPETITOR",
+            "SERVICE_QUALITY",
+            "OUTAGES",
+            "NO_LONGER_NEEDED",
+            "CUSTOMER_SERVICE",
+            "NONPAYMENT",
+            "OTHER"
+          ]
+        },
+        {
+          "name": "reason_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Short human-readable name of the cancellation reason.",
+          "role": "name"
+        },
+        {
+          "name": "reason_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Detailed explanation of when the reason code should be used by agents.",
+          "role": "other"
+        },
+        {
+          "name": "reason_category",
+          "type": "string",
+          "nullable": false,
+          "description": "High-level grouping of the reason used for churn reporting.",
+          "allowed_values": [
+            "PRICE",
+            "SERVICE_QUALITY",
+            "COMPETITOR",
+            "RELOCATION",
+            "CUSTOMER_SERVICE",
+            "NON_PAYMENT",
+            "NO_LONGER_NEEDED",
+            "OTHER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "is_voluntary",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the cancellation is initiated by the customer, false if initiated by the operator (e.g. non-payment).",
+          "role": "flag"
+        },
+        {
+          "name": "requires_equipment_return",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if cancelling for this reason triggers a required return of rented equipment.",
+          "role": "flag"
+        },
+        {
+          "name": "requires_disconnect_work_order",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if a disconnect work order must be created for this reason.",
+          "role": "flag"
+        },
+        {
+          "name": "is_winback_eligible",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if households cancelling for this reason are eligible for winback campaigns.",
+          "role": "flag"
+        },
+        {
+          "name": "display_order",
+          "type": "int",
+          "nullable": true,
+          "description": "Sort order used when presenting reasons in the agent UI.",
+          "minimum": 0,
+          "role": "other"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the reason code.",
+          "allowed_values": [
+            "ACTIVE",
+            "INACTIVE",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "nullable": false,
+          "description": "Date from which the reason code may be used.",
+          "role": "start_time"
+        },
+        {
+          "name": "effective_to",
+          "type": "date",
+          "nullable": true,
+          "description": "Date after which the reason code can no longer be used; null if open-ended.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the reason record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the reason record was last modified.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "effective_from"
+        ],
+        [
+          "created_at",
+          "effective_to"
+        ],
+        [
+          "effective_from",
+          "effective_to"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "crm.cancellation",
+      "description": "Cancellation details including reason and final bill",
+      "grain": "one row per cancellation",
+      "primary_key": [
+        "cancellation_id"
+      ],
+      "columns": [
+        {
+          "name": "cancellation_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the cancellation record.",
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household for the household that cancelled.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "subscription_change_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.subscription_change for the change event of type cancel that triggered this cancellation.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "reason_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Foreign key to crm.cancellation_reason, the primary reason the household gave for cancelling.",
+          "allowed_values": [
+            "MOVING",
+            "PRICE",
+            "COMPETITOR",
+            "SERVICE_QUALITY",
+            "OUTAGES",
+            "NO_LONGER_NEEDED",
+            "CUSTOMER_SERVICE",
+            "NONPAYMENT",
+            "OTHER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "final_invoice_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to billing.invoice for the final bill issued on cancellation. Null until the final invoice has been generated.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "cancellation_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the cancellation request.",
+          "allowed_values": [
+            "REQUESTED",
+            "SCHEDULED",
+            "COMPLETED",
+            "RESCINDED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "request_channel",
+          "type": "string",
+          "nullable": false,
+          "description": "Channel through which the cancellation was requested.",
+          "allowed_values": [
+            "PHONE",
+            "WEB",
+            "STORE",
+            "CHAT",
+            "MAIL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the customer requested the cancellation.",
+          "role": "event_time"
+        },
+        {
+          "name": "effective_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Date the services are disconnected and billing stops.",
+          "role": "event_date"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the cancellation was fully processed (services disconnected). Null if not yet completed or rescinded.",
+          "role": "event_time"
+        },
+        {
+          "name": "retention_offer_made",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if a retention offer was presented to the household before cancelling.",
+          "role": "flag"
+        },
+        {
+          "name": "early_termination_fee",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "Early termination fee charged due to cancelling within a contract term; 0.00 if none.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "equipment_outstanding_count",
+          "type": "int",
+          "nullable": false,
+          "description": "Number of rented devices not yet returned at the time of cancellation.",
+          "minimum": 0,
+          "role": "quantity"
+        },
+        {
+          "name": "final_balance_amount",
+          "type": "decimal(12,2)",
+          "nullable": true,
+          "description": "Balance due (positive) or credit (negative) on the final invoice at the time it was generated.",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscription_change_id"
+          ],
+          "references_table": "crm.subscription_change",
+          "references_columns": [
+            "subscription_change_id"
+          ]
+        },
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "reason_code"
+          ],
+          "references_table": "crm.cancellation_reason",
+          "references_columns": [
+            "reason_code"
+          ]
+        },
+        {
+          "columns": [
+            "final_invoice_id"
+          ],
+          "references_table": "billing.invoice",
+          "references_columns": [
+            "invoice_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "requested_at"
+        ],
+        [
+          "created_at",
+          "completed_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ],
+        [
+          "requested_at",
+          "completed_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.headend",
+      "description": "Headend facilities feeding nodes",
+      "grain": "one row per headend",
+      "primary_key": [
+        "headend_id"
+      ],
+      "columns": [
+        {
+          "name": "headend_id",
+          "type": "int",
+          "nullable": false,
+          "description": "Surrogate primary key identifying the headend.",
+          "role": "identifier"
+        },
+        {
+          "name": "headend_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Short unique operational code for the headend, as used in the network inventory and NOC tools (e.g. HE-NORTH-01).",
+          "role": "other"
+        },
+        {
+          "name": "headend_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Human-readable name of the headend facility.",
+          "role": "name"
+        },
+        {
+          "name": "headend_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Classification of the facility within the distribution hierarchy.",
+          "allowed_values": [
+            "MASTER_HEADEND",
+            "PRIMARY_HEADEND",
+            "HUB",
+            "REMOTE_HUB"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current operational lifecycle status of the headend.",
+          "allowed_values": [
+            "PLANNED",
+            "ACTIVE",
+            "MAINTENANCE",
+            "DECOMMISSIONED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "street_address",
+          "type": "string",
+          "nullable": true,
+          "description": "Street address of the facility.",
+          "role": "address"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": true,
+          "description": "City where the headend is located.",
+          "role": "other"
+        },
+        {
+          "name": "postal_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Postal/ZIP code of the facility.",
+          "role": "other"
+        },
+        {
+          "name": "latitude",
+          "type": "decimal(9,6)",
+          "nullable": true,
+          "description": "Latitude of the facility in decimal degrees (WGS84).",
+          "minimum": -90,
+          "role": "geo"
+        },
+        {
+          "name": "longitude",
+          "type": "decimal(9,6)",
+          "nullable": true,
+          "description": "Longitude of the facility in decimal degrees (WGS84).",
+          "minimum": -180,
+          "role": "geo"
+        },
+        {
+          "name": "max_node_capacity",
+          "type": "int",
+          "nullable": true,
+          "description": "Maximum number of nodes the headend can serve by design.",
+          "minimum": 0,
+          "role": "other"
+        },
+        {
+          "name": "commissioned_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the headend was placed into service.",
+          "role": "start_time"
+        },
+        {
+          "name": "decommissioned_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the headend was taken out of service; null while still operating.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created in the inventory system.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the record.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "commissioned_date"
+        ],
+        [
+          "created_at",
+          "decommissioned_date"
+        ],
+        [
+          "commissioned_date",
+          "decommissioned_date"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.node",
+      "description": "Network nodes served by a headend",
+      "grain": "one row per node",
+      "primary_key": [
+        "node_id"
+      ],
+      "columns": [
+        {
+          "name": "node_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Primary key. Unique identifier of the fiber/coax node (e.g. 'ND-0421').",
+          "role": "identifier"
+        },
+        {
+          "name": "headend_id",
+          "type": "int",
+          "nullable": false,
+          "description": "Foreign key to network.headend.headend_id. The headend that feeds this node.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "node_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Human-readable node name or label used by network operations.",
+          "role": "name"
+        },
+        {
+          "name": "node_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Technology type of the node.",
+          "allowed_values": [
+            "FIBER_NODE",
+            "HFC_NODE",
+            "REMOTE_PHY",
+            "MICRO_NODE"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Operational lifecycle status of the node.",
+          "allowed_values": [
+            "PLANNED",
+            "ACTIVE",
+            "DEGRADED",
+            "MAINTENANCE",
+            "DECOMMISSIONED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "service_area_name",
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the neighborhood or service area served by the node.",
+          "role": "name"
+        },
+        {
+          "name": "latitude",
+          "type": "decimal(9,6)",
+          "nullable": true,
+          "description": "Latitude of the node location in decimal degrees (WGS84).",
+          "unit": "degrees",
+          "role": "geo"
+        },
+        {
+          "name": "longitude",
+          "type": "decimal(9,6)",
+          "nullable": true,
+          "description": "Longitude of the node location in decimal degrees (WGS84).",
+          "unit": "degrees",
+          "role": "geo"
+        },
+        {
+          "name": "homes_passed",
+          "type": "int",
+          "nullable": true,
+          "description": "Number of homes passed by the node's plant.",
+          "minimum": 0,
+          "role": "other"
+        },
+        {
+          "name": "max_downstream_capacity_mbps",
+          "type": "int",
+          "nullable": true,
+          "description": "Provisioned maximum downstream capacity of the node.",
+          "minimum": 0,
+          "unit": "Mbps",
+          "role": "measure"
+        },
+        {
+          "name": "installed_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the node was placed in service.",
+          "role": "event_date"
+        },
+        {
+          "name": "decommissioned_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the node was retired; null while the node is still in use.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created in the network inventory system.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "headend_id"
+          ],
+          "references_table": "network.headend",
+          "references_columns": [
+            "headend_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "decommissioned_date"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.outage_cause",
+      "description": "Lookup of outage causes",
+      "grain": "one row per cause code",
+      "primary_key": [
+        "cause_code"
+      ],
+      "columns": [
+        {
+          "name": "cause_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Primary key. Short code identifying the outage cause (e.g. PWR_UTIL, FIBER_CUT, AMP_FAIL).",
+          "role": "identifier"
+        },
+        {
+          "name": "cause_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Short human-readable name of the outage cause.",
+          "role": "name"
+        },
+        {
+          "name": "cause_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Longer explanation of the cause and when it should be selected.",
+          "role": "other"
+        },
+        {
+          "name": "cause_category",
+          "type": "string",
+          "nullable": false,
+          "description": "High-level grouping of the cause used for reliability reporting.",
+          "allowed_values": [
+            "POWER",
+            "PLANT_EQUIPMENT",
+            "CABLE_DAMAGE",
+            "WEATHER",
+            "THIRD_PARTY",
+            "PLANNED_MAINTENANCE",
+            "SOFTWARE_CONFIG",
+            "UNKNOWN"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "is_planned",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if outages with this cause are scheduled maintenance rather than unplanned events.",
+          "role": "flag"
+        },
+        {
+          "name": "is_customer_impacting",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if this cause normally results in loss or degradation of customer service.",
+          "role": "flag"
+        },
+        {
+          "name": "default_severity",
+          "type": "string",
+          "nullable": true,
+          "description": "Default severity suggested when an outage is logged with this cause.",
+          "allowed_values": [
+            "CRITICAL",
+            "MAJOR",
+            "MINOR",
+            "INFO"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "target_restore_minutes",
+          "type": "int",
+          "nullable": true,
+          "description": "Target time to restore service for outages with this cause (SLA objective).",
+          "minimum": 0,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the cause code.",
+          "allowed_values": [
+            "ACTIVE",
+            "INACTIVE",
+            "DEPRECATED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the cause code was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last modification to the cause code row.",
+          "role": "event_time"
+        },
+        {
+          "name": "retired_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the cause code was retired; null while still in use.",
+          "role": "end_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "retired_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.outage",
+      "description": "Outages logged against a node with start and end times",
+      "grain": "one row per outage",
+      "primary_key": [
+        "outage_id"
+      ],
+      "columns": [
+        {
+          "name": "outage_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the outage record.",
+          "role": "identifier"
+        },
+        {
+          "name": "node_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Foreign key to network.node; the node on which the outage was logged.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "cause_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Foreign key to network.outage_cause; the classified root cause of the outage.",
+          "role": "other"
+        },
+        {
+          "name": "outage_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the outage record.",
+          "allowed_values": [
+            "OPEN",
+            "INVESTIGATING",
+            "MITIGATED",
+            "RESOLVED",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "nullable": false,
+          "description": "Severity classification based on scope and service impact.",
+          "allowed_values": [
+            "MINOR",
+            "MAJOR",
+            "CRITICAL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "outage_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Whether the outage was unplanned or part of planned maintenance.",
+          "allowed_values": [
+            "UNPLANNED",
+            "PLANNED_MAINTENANCE"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "detection_source",
+          "type": "string",
+          "nullable": true,
+          "description": "How the outage was detected.",
+          "allowed_values": [
+            "NETWORK_MONITORING",
+            "CUSTOMER_REPORT",
+            "FIELD_TECHNICIAN",
+            "PARTNER_NOTIFICATION"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the outage record was created in the system (UTC).",
+          "role": "created_at"
+        },
+        {
+          "name": "outage_start_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when service impact began (UTC).",
+          "role": "start_time"
+        },
+        {
+          "name": "outage_end_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when service was restored; null while the outage is ongoing (UTC).",
+          "role": "end_time"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the outage record was closed as resolved after verification; null until resolved (UTC).",
+          "role": "end_time"
+        },
+        {
+          "name": "affected_service_count",
+          "type": "int",
+          "nullable": true,
+          "description": "Estimated number of services served by the node that were impacted.",
+          "minimum": 0,
+          "role": "quantity"
+        },
+        {
+          "name": "affected_household_count",
+          "type": "int",
+          "nullable": true,
+          "description": "Estimated number of households impacted.",
+          "minimum": 0,
+          "role": "quantity"
+        },
+        {
+          "name": "duration_minutes",
+          "type": "int",
+          "nullable": true,
+          "description": "Elapsed minutes between outage_start_at and outage_end_at; null while ongoing.",
+          "minimum": 0,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "estimated_credit_amount",
+          "type": "decimal(12,2)",
+          "nullable": true,
+          "description": "Estimated total customer bill credits attributable to this outage.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "resolution_notes",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text notes on the fix and restoration actions.",
+          "role": "other"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the record (UTC).",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "node_id"
+          ],
+          "references_table": "network.node",
+          "references_columns": [
+            "node_id"
+          ]
+        },
+        {
+          "columns": [
+            "cause_code"
+          ],
+          "references_table": "network.outage_cause",
+          "references_columns": [
+            "cause_code"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "outage_start_at"
+        ],
+        [
+          "created_at",
+          "outage_end_at"
+        ],
+        [
+          "created_at",
+          "resolved_at"
+        ],
+        [
+          "outage_start_at",
+          "outage_end_at"
+        ],
+        [
+          "outage_start_at",
+          "resolved_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "inventory.equipment_model",
+      "description": "Equipment models such as set-top boxes and modems, with monthly rental fee",
+      "grain": "one row per equipment model",
+      "primary_key": [
+        "equipment_model_id"
+      ],
+      "columns": [
+        {
+          "name": "equipment_model_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Unique identifier of the equipment model (primary key).",
+          "role": "identifier"
+        },
+        {
+          "name": "manufacturer",
+          "type": "string",
+          "nullable": false,
+          "description": "Name of the device manufacturer, e.g. Arris, Technicolor, Cisco.",
+          "role": "other"
+        },
+        {
+          "name": "model_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Manufacturer's commercial model name or number.",
+          "role": "name"
+        },
+        {
+          "name": "equipment_category",
+          "type": "string",
+          "nullable": false,
+          "description": "Functional category of the device.",
+          "allowed_values": [
+            "SET_TOP_BOX",
+            "DVR",
+            "CABLE_MODEM",
+            "GATEWAY",
+            "WIFI_EXTENDER",
+            "VOICE_MODEM",
+            "REMOTE",
+            "POWER_ADAPTER",
+            "OTHER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "docsis_version",
+          "type": "string",
+          "nullable": true,
+          "description": "DOCSIS standard supported by modems and gateways; null for non-broadband devices.",
+          "allowed_values": [
+            "2.0",
+            "3.0",
+            "3.1",
+            "4.0"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "max_downstream_mbps",
+          "type": "int",
+          "nullable": true,
+          "description": "Maximum rated downstream throughput for broadband devices.",
+          "minimum": 0,
+          "unit": "Mbps",
+          "role": "measure"
+        },
+        {
+          "name": "supports_voice",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the device has an embedded voice (eMTA) port for home phone service.",
+          "role": "flag"
+        },
+        {
+          "name": "supports_hd",
+          "type": "boolean",
+          "nullable": true,
+          "description": "True if the device supports HD video output; applicable to set-top boxes.",
+          "role": "flag"
+        },
+        {
+          "name": "monthly_rental_fee",
+          "type": "decimal(8,2)",
+          "nullable": false,
+          "description": "Standard monthly rental charge billed to the household for this model.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "replacement_cost",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "Fee charged if the device is lost or not returned.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "unit_purchase_cost",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Operator's acquisition cost per unit.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "model_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the model in the catalog.",
+          "allowed_values": [
+            "ACTIVE",
+            "PHASE_OUT",
+            "END_OF_SALE",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "introduced_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the model was first approved for deployment.",
+          "role": "event_date"
+        },
+        {
+          "name": "end_of_support_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date after which the manufacturer or operator no longer supports the model.",
+          "role": "event_date"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last modification to the record.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "inventory.equipment_unit",
+      "description": "Physical rentable device identified by serial number",
+      "grain": "one row per device",
+      "primary_key": [
+        "equipment_unit_id"
+      ],
+      "columns": [
+        {
+          "name": "equipment_unit_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key identifying a single physical device (set-top box, modem, etc.).",
+          "role": "identifier"
+        },
+        {
+          "name": "equipment_model_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Foreign key to inventory.equipment_model describing the make/model of this device.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "serial_number",
+          "type": "string",
+          "nullable": false,
+          "description": "Manufacturer serial number printed on the device; unique per manufacturer.",
+          "role": "other"
+        },
+        {
+          "name": "mac_address",
+          "type": "string",
+          "nullable": true,
+          "description": "Primary hardware MAC address (format AA:BB:CC:DD:EE:FF); null for devices without a network interface.",
+          "role": "address"
+        },
+        {
+          "name": "asset_tag",
+          "type": "string",
+          "nullable": true,
+          "description": "Operator-assigned inventory asset tag or barcode.",
+          "role": "other"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the device.",
+          "allowed_values": [
+            "IN_STOCK",
+            "RESERVED",
+            "SHIPPED",
+            "RENTED",
+            "RETURNED",
+            "IN_REPAIR",
+            "LOST",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "condition_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Physical/functional condition of the device.",
+          "allowed_values": [
+            "NEW",
+            "REFURBISHED",
+            "USED_GOOD",
+            "USED_FAIR",
+            "DAMAGED"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "firmware_version",
+          "type": "string",
+          "nullable": true,
+          "description": "Firmware version last reported or loaded on the device.",
+          "role": "other"
+        },
+        {
+          "name": "warehouse_location",
+          "type": "string",
+          "nullable": true,
+          "description": "Warehouse or bin location when the device is in stock; null when deployed with a customer.",
+          "role": "other"
+        },
+        {
+          "name": "purchase_cost",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Acquisition cost of the device.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "purchase_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the device was purchased from the supplier.",
+          "role": "event_date"
+        },
+        {
+          "name": "received_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp the device was received into inventory.",
+          "role": "ingested_at"
+        },
+        {
+          "name": "warranty_expiry_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the manufacturer warranty expires.",
+          "role": "event_date"
+        },
+        {
+          "name": "retired_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp the device was retired or written off; null while active.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp the record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp the record was last modified.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "equipment_model_id"
+          ],
+          "references_table": "inventory.equipment_model",
+          "references_columns": [
+            "equipment_model_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "retired_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "inventory.equipment_rental",
+      "description": "Rental of a device by a household from issue to return",
+      "grain": "one row per device rental period",
+      "primary_key": [
+        "rental_id"
+      ],
+      "columns": [
+        {
+          "name": "rental_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the device rental period.",
+          "role": "identifier"
+        },
+        {
+          "name": "equipment_unit_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to inventory.equipment_unit, the physical device being rented.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household that rents the device.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to crm.service that the device is used for. Null if the device is not yet tied to a service, e.g. a spare modem.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "account_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.account that is charged for the rental.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "shipment_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to inventory.shipment that delivered the device. Null for devices handed over by a technician on site.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "rental_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the rental period.",
+          "allowed_values": [
+            "RESERVED",
+            "SHIPPED",
+            "ACTIVE",
+            "RETURN_PENDING",
+            "RETURNED",
+            "LOST",
+            "CLOSED_UNRETURNED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "rental_start_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Date rental charges begin, normally the date the device was delivered or installed.",
+          "role": "start_time"
+        },
+        {
+          "name": "rental_end_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date rental charges stop. Null while the rental is open.",
+          "role": "end_time"
+        },
+        {
+          "name": "monthly_rental_fee",
+          "type": "decimal(8,2)",
+          "nullable": false,
+          "description": "Monthly rental fee charged for the device during this period.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "waived_fee_flag",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the rental fee is waived, e.g. as a promotion or retention offer.",
+          "role": "flag"
+        },
+        {
+          "name": "unreturned_equipment_charge",
+          "type": "decimal(8,2)",
+          "nullable": true,
+          "description": "One-time charge billed if the device is not returned after the rental ends. Null if not applicable.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "return_due_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date by which the device must be returned after the rental ends or the service is cancelled.",
+          "role": "event_date"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the rental record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification of the rental record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "equipment_unit_id"
+          ],
+          "references_table": "inventory.equipment_unit",
+          "references_columns": [
+            "equipment_unit_id"
+          ]
+        },
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "crm.service",
+          "references_columns": [
+            "service_id"
+          ]
+        },
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "billing.account",
+          "references_columns": [
+            "account_id"
+          ],
+          "inferred": true
+        },
+        {
+          "columns": [
+            "shipment_id"
+          ],
+          "references_table": "inventory.shipment",
+          "references_columns": [
+            "shipment_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "rental_start_date"
+        ],
+        [
+          "created_at",
+          "rental_end_date"
+        ],
+        [
+          "rental_start_date",
+          "rental_end_date"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "inventory.shipment",
+      "description": "Shipment of equipment to a household",
+      "grain": "one row per shipment",
+      "primary_key": [
+        "shipment_id"
+      ],
+      "columns": [
+        {
+          "name": "shipment_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key. Unique identifier of the equipment shipment.",
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household. Household receiving the shipment.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_address_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.service_address. Address the equipment is shipped to.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "work_order_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to field.work_order. Install or repair work order the shipment supports; null for self-install or mailed replacements.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "shipment_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Purpose of the shipment.",
+          "allowed_values": [
+            "NEW_INSTALL",
+            "SELF_INSTALL_KIT",
+            "REPLACEMENT",
+            "UPGRADE",
+            "RETURN_KIT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "shipment_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the shipment.",
+          "allowed_values": [
+            "CREATED",
+            "PICKED",
+            "SHIPPED",
+            "IN_TRANSIT",
+            "DELIVERED",
+            "FAILED_DELIVERY",
+            "RETURNED_TO_SENDER",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "carrier_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Carrier handling the shipment.",
+          "allowed_values": [
+            "UPS",
+            "FEDEX",
+            "USPS",
+            "LOCAL_COURIER",
+            "TECHNICIAN"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "tracking_number",
+          "type": "string",
+          "nullable": true,
+          "description": "Carrier tracking number; null until the shipment is handed to the carrier.",
+          "role": "other"
+        },
+        {
+          "name": "shipping_cost",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Shipping charge incurred by the operator.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "line_count",
+          "type": "int",
+          "nullable": false,
+          "description": "Number of devices in the shipment (rows in inventory.shipment_line).",
+          "minimum": 1,
+          "role": "quantity"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp the shipment record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "shipped_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp the shipment left the warehouse.",
+          "role": "event_time"
+        },
+        {
+          "name": "expected_delivery_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Carrier estimated delivery date.",
+          "role": "event_date"
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of confirmed delivery; null if not yet delivered.",
+          "role": "event_time"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the shipment record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_address_id"
+          ],
+          "references_table": "crm.service_address",
+          "references_columns": [
+            "service_address_id"
+          ]
+        },
+        {
+          "columns": [
+            "work_order_id"
+          ],
+          "references_table": "field.work_order",
+          "references_columns": [
+            "work_order_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "shipped_at"
+        ],
+        [
+          "created_at",
+          "delivered_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "inventory.shipment_line",
+      "description": "Devices included in a shipment",
+      "grain": "one row per shipment and device",
+      "primary_key": [
+        "shipment_id",
+        "equipment_unit_id"
+      ],
+      "columns": [
+        {
+          "name": "shipment_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to inventory.shipment.shipment_id. Part of the composite primary key (shipment_id, equipment_unit_id).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "equipment_unit_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to inventory.equipment_unit.equipment_unit_id, identifying the device included in the shipment. Part of the composite primary key.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "rental_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to inventory.equipment_rental.rental_id for the rental period this shipped device is intended to fulfil. Null for shipments not tied to a rental, such as warehouse transfers or technician stock replenishment.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "line_direction",
+          "type": "string",
+          "nullable": false,
+          "description": "Whether the device moves to the customer or back to the operator for this line.",
+          "allowed_values": [
+            "OUTBOUND",
+            "RETURN",
+            "TRANSFER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "line_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current fulfilment status of this device line within the shipment.",
+          "allowed_values": [
+            "PENDING",
+            "PICKED",
+            "SHIPPED",
+            "DELIVERED",
+            "FAILED_DELIVERY",
+            "RETURNED_TO_STOCK",
+            "LOST",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "condition_at_dispatch",
+          "type": "string",
+          "nullable": true,
+          "description": "Physical condition of the device recorded when it was picked and packed. Null until picking is done.",
+          "allowed_values": [
+            "NEW",
+            "REFURBISHED",
+            "USED_GOOD"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "condition_at_receipt",
+          "type": "string",
+          "nullable": true,
+          "description": "Condition of the device recorded on receipt, mainly for return or transfer lines. Null until received.",
+          "allowed_values": [
+            "GOOD",
+            "DAMAGED",
+            "INCOMPLETE",
+            "NOT_RECEIVED"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "declared_value",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Insured or replacement value of the device for this line, used for loss claims and non-return charges.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "packed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the device was scanned and packed into the shipment. Null until packed.",
+          "role": "event_time"
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the carrier or technician confirmed delivery or receipt of this device. Null until delivered.",
+          "role": "event_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the shipment line was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the shipment line.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "shipment_id"
+          ],
+          "references_table": "inventory.shipment",
+          "references_columns": [
+            "shipment_id"
+          ]
+        },
+        {
+          "columns": [
+            "equipment_unit_id"
+          ],
+          "references_table": "inventory.equipment_unit",
+          "references_columns": [
+            "equipment_unit_id"
+          ]
+        },
+        {
+          "columns": [
+            "rental_id"
+          ],
+          "references_table": "inventory.equipment_rental",
+          "references_columns": [
+            "rental_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "packed_at"
+        ],
+        [
+          "created_at",
+          "delivered_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "inventory.equipment_return",
+      "description": "Return of rented equipment with condition",
+      "grain": "one row per returned rental",
+      "primary_key": [
+        "equipment_return_id"
+      ],
+      "columns": [
+        {
+          "name": "equipment_return_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the equipment return record.",
+          "role": "identifier"
+        },
+        {
+          "name": "rental_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to inventory.equipment_rental; the rental period being closed by this return. One return per returned rental.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "equipment_unit_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to inventory.equipment_unit; the physical device returned (denormalized from the rental for convenience).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "return_method",
+          "type": "string",
+          "nullable": false,
+          "description": "How the device came back to the operator.",
+          "allowed_values": [
+            "TECHNICIAN_PICKUP",
+            "MAIL_IN",
+            "STORE_DROP_OFF",
+            "NOT_RETURNED"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "return_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the return.",
+          "allowed_values": [
+            "REQUESTED",
+            "IN_TRANSIT",
+            "RECEIVED",
+            "INSPECTED",
+            "CLOSED",
+            "LOST"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "condition_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Condition of the device as assessed at inspection; null until inspected.",
+          "allowed_values": [
+            "GOOD",
+            "REFURBISHABLE",
+            "DAMAGED",
+            "MISSING_ACCESSORIES",
+            "BEYOND_REPAIR"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "return_requested_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "When the return was requested or triggered (e.g., by cancellation or equipment swap).",
+          "role": "event_time"
+        },
+        {
+          "name": "return_due_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date by which the customer must return the device before non-return fees apply.",
+          "role": "event_date"
+        },
+        {
+          "name": "received_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "When the device was received at the warehouse or by the technician; null if not yet received.",
+          "role": "ingested_at"
+        },
+        {
+          "name": "inspected_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "When the inspection was completed; null if not inspected.",
+          "role": "event_time"
+        },
+        {
+          "name": "visit_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to field.visit when the device was collected by a technician; null for other methods.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "tracking_number",
+          "type": "string",
+          "nullable": true,
+          "description": "Carrier tracking number for mail-in returns.",
+          "role": "other"
+        },
+        {
+          "name": "unreturned_equipment_fee",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Fee charged for lost, unreturned or damaged equipment; null or 0 if none.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "invoice_line_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to billing.invoice_line where the equipment fee was billed, if any.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Row creation timestamp.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the row.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "rental_id"
+          ],
+          "references_table": "inventory.equipment_rental",
+          "references_columns": [
+            "rental_id"
+          ]
+        },
+        {
+          "columns": [
+            "equipment_unit_id"
+          ],
+          "references_table": "inventory.equipment_unit",
+          "references_columns": [
+            "equipment_unit_id"
+          ],
+          "inferred": true
+        },
+        {
+          "columns": [
+            "visit_id"
+          ],
+          "references_table": "field.visit",
+          "references_columns": [
+            "visit_id"
+          ],
+          "inferred": true
+        },
+        {
+          "columns": [
+            "invoice_line_id"
+          ],
+          "references_table": "billing.invoice_line",
+          "references_columns": [
+            "invoice_line_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "return_requested_at"
+        ],
+        [
+          "created_at",
+          "inspected_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.technician",
+      "description": "Field technicians",
+      "grain": "one row per technician",
+      "primary_key": [
+        "technician_id"
+      ],
+      "columns": [
+        {
+          "name": "technician_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Unique identifier of the technician (primary key of field.technician).",
+          "role": "identifier"
+        },
+        {
+          "name": "employee_number",
+          "type": "string",
+          "nullable": true,
+          "description": "HR employee number; null for contractors without an HR record.",
+          "role": "other"
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Technician given name.",
+          "role": "name"
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Technician family name.",
+          "role": "name"
+        },
+        {
+          "name": "employment_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Employment relationship of the technician.",
+          "allowed_values": [
+            "EMPLOYEE",
+            "CONTRACTOR",
+            "PARTNER_FIRM"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "skill_level",
+          "type": "string",
+          "nullable": false,
+          "description": "Qualification tier that determines which work order types can be assigned.",
+          "allowed_values": [
+            "TRAINEE",
+            "STANDARD",
+            "SENIOR",
+            "SPECIALIST"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "home_depot",
+          "type": "string",
+          "nullable": true,
+          "description": "Name or code of the depot from which the technician is dispatched.",
+          "role": "other"
+        },
+        {
+          "name": "mobile_phone",
+          "type": "string",
+          "nullable": true,
+          "description": "Work mobile phone number used for dispatch contact.",
+          "role": "phone"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true,
+          "description": "Work email address.",
+          "role": "email"
+        },
+        {
+          "name": "hourly_cost_rate",
+          "type": "decimal(8,2)",
+          "nullable": true,
+          "description": "Internal loaded labor cost per hour, used for work order costing.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current availability status of the technician.",
+          "allowed_values": [
+            "ACTIVE",
+            "ON_LEAVE",
+            "SUSPENDED",
+            "TERMINATED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "hire_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the technician started with the operator or contractor engagement began.",
+          "role": "event_date"
+        },
+        {
+          "name": "termination_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the technician left; null while still active.",
+          "role": "event_date"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the record.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.work_order_type",
+      "description": "Lookup of work order types: install, repair, disconnect",
+      "grain": "one row per type",
+      "primary_key": [
+        "work_order_type_code"
+      ],
+      "columns": [
+        {
+          "name": "work_order_type_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Primary key. Short code identifying the work order type, e.g. INST_NEW, REPAIR_SVC, DISC_FULL.",
+          "role": "identifier",
+          "allowed_values": [
+            "INSTALL",
+            "REPAIR",
+            "DISCONNECT",
+            "UPGRADE",
+            "DOWNGRADE",
+            "EQUIPMENT_SWAP",
+            "RECONNECT"
+          ]
+        },
+        {
+          "name": "work_order_type_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Human-readable name of the work order type.",
+          "role": "name"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": true,
+          "description": "Longer description of the work performed under this type and when it is used.",
+          "role": "other"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": false,
+          "description": "High-level grouping of the work order type: install, repair, disconnect, or other.",
+          "allowed_values": [
+            "INSTALL",
+            "REPAIR",
+            "DISCONNECT",
+            "UPGRADE_DOWNGRADE",
+            "EQUIPMENT_SWAP",
+            "SURVEY"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "default_duration_minutes",
+          "type": "int",
+          "nullable": false,
+          "description": "Standard planned on-site duration used to size appointment windows.",
+          "minimum": 1,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "default_window_minutes",
+          "type": "int",
+          "nullable": true,
+          "description": "Default length of the customer appointment window offered for this type.",
+          "minimum": 1,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "required_skill_level",
+          "type": "string",
+          "nullable": false,
+          "description": "Minimum technician skill level required to be dispatched on this type.",
+          "allowed_values": [
+            "LEVEL_1",
+            "LEVEL_2",
+            "LEVEL_3"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "requires_appointment",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if a customer appointment window must be booked before dispatch.",
+          "role": "flag"
+        },
+        {
+          "name": "requires_customer_presence",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if an adult must be present at the service address during the visit.",
+          "role": "flag"
+        },
+        {
+          "name": "involves_equipment",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if work orders of this type normally install, swap or recover devices, so work_order_equipment rows are expected.",
+          "role": "flag"
+        },
+        {
+          "name": "standard_charge_amount",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Standard fee billed to the household for this type of visit; null if no charge applies.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the type definition.",
+          "allowed_values": [
+            "ACTIVE",
+            "INACTIVE",
+            "RETIRED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "nullable": false,
+          "description": "Date from which this work order type can be used.",
+          "role": "start_time"
+        },
+        {
+          "name": "effective_to",
+          "type": "date",
+          "nullable": true,
+          "description": "Date after which the type can no longer be used; null if open-ended.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was last modified.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "effective_from"
+        ],
+        [
+          "created_at",
+          "effective_to"
+        ],
+        [
+          "effective_from",
+          "effective_to"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.work_order",
+      "description": "Request for field work at a household",
+      "grain": "one row per work order",
+      "primary_key": [
+        "work_order_id"
+      ],
+      "columns": [
+        {
+          "name": "work_order_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key of the work order.",
+          "role": "identifier"
+        },
+        {
+          "name": "work_order_type_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Type of work requested. Foreign key to field.work_order_type.",
+          "allowed_values": [
+            "INSTALL",
+            "REPAIR",
+            "DISCONNECT",
+            "UPGRADE",
+            "DOWNGRADE",
+            "EQUIPMENT_SWAP",
+            "RECONNECT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Household the work is performed for. Foreign key to crm.household.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_address_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Address where the technician is dispatched. Foreign key to crm.service_address.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Service instance the work order concerns. Foreign key to crm.service. Null for new installs where the service is not yet provisioned, or for address-level work.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "contact_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Call center contact that created this work order. Foreign key to care.contact. Null when the order came from sales, a subscription change or a system process.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the work order.",
+          "allowed_values": [
+            "OPEN",
+            "SCHEDULED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "CANCELLED",
+            "FAILED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "nullable": false,
+          "description": "Dispatch priority.",
+          "allowed_values": [
+            "LOW",
+            "NORMAL",
+            "HIGH",
+            "URGENT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "outcome_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Final outcome of the work order. Foreign key to field.outcome_code. Null until the work order is closed.",
+          "role": "other"
+        },
+        {
+          "name": "problem_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text description of the requested work or reported problem.",
+          "role": "other"
+        },
+        {
+          "name": "trip_charge_amount",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "description": "Truck-roll or labor charge billed to the customer for this work order, if any.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "When the work order was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "work_started_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "When the technician actually started work on site (first visit start).",
+          "role": "event_time"
+        },
+        {
+          "name": "work_completed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "When on-site work ended (last visit end).",
+          "role": "event_time"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "When the work order was resolved and closed, with an outcome recorded or cancelled.",
+          "role": "end_time"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Last modification timestamp of the record.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_address_id"
+          ],
+          "references_table": "crm.service_address",
+          "references_columns": [
+            "service_address_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "crm.service",
+          "references_columns": [
+            "service_id"
+          ]
+        },
+        {
+          "columns": [
+            "work_order_type_code"
+          ],
+          "references_table": "field.work_order_type",
+          "references_columns": [
+            "work_order_type_code"
+          ]
+        },
+        {
+          "columns": [
+            "contact_id"
+          ],
+          "references_table": "care.contact",
+          "references_columns": [
+            "contact_id"
+          ]
+        },
+        {
+          "columns": [
+            "outcome_code"
+          ],
+          "references_table": "field.outcome_code",
+          "references_columns": [
+            "outcome_code"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "closed_at"
+        ],
+        [
+          "created_at",
+          "work_started_at"
+        ],
+        [
+          "created_at",
+          "work_completed_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.appointment",
+      "description": "Appointment window booked for a work order; rescheduling creates new rows",
+      "grain": "one row per appointment window",
+      "primary_key": [
+        "appointment_id"
+      ],
+      "columns": [
+        {
+          "name": "appointment_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key. Unique identifier of the appointment window.",
+          "role": "identifier"
+        },
+        {
+          "name": "work_order_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to field.work_order. The work order this appointment window was booked for.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "appointment_sequence",
+          "type": "int",
+          "nullable": false,
+          "description": "Sequence number of the appointment within the work order (1 = first booking, higher values indicate reschedules).",
+          "minimum": 1,
+          "role": "other"
+        },
+        {
+          "name": "window_start_ts",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Start of the appointment window promised to the customer (local service time, stored in UTC).",
+          "role": "start_time"
+        },
+        {
+          "name": "window_end_ts",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "End of the appointment window promised to the customer.",
+          "role": "end_time"
+        },
+        {
+          "name": "window_length_minutes",
+          "type": "int",
+          "nullable": false,
+          "description": "Length of the appointment window, e.g. 120 for a two-hour window.",
+          "minimum": 1,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "appointment_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the appointment window.",
+          "allowed_values": [
+            "SCHEDULED",
+            "CONFIRMED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "CANCELLED",
+            "RESCHEDULED",
+            "NO_SHOW"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "booking_channel",
+          "type": "string",
+          "nullable": false,
+          "description": "Channel through which the appointment was booked.",
+          "allowed_values": [
+            "CALL_CENTER",
+            "WEB_PORTAL",
+            "MOBILE_APP",
+            "IVR",
+            "FIELD_TECH",
+            "SYSTEM"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "booked_by_contact_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to care.contact when the appointment was booked during a customer contact; null otherwise.",
+          "role": "identifier"
+        },
+        {
+          "name": "assigned_technician_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to field.technician. Technician assigned to the window; null until dispatched.",
+          "role": "identifier"
+        },
+        {
+          "name": "customer_confirmed_flag",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the customer confirmed the appointment (e.g. via reminder SMS or call).",
+          "role": "flag"
+        },
+        {
+          "name": "reschedule_reason",
+          "type": "string",
+          "nullable": true,
+          "description": "Reason this appointment was rescheduled or cancelled; null if neither happened.",
+          "allowed_values": [
+            "CUSTOMER_REQUEST",
+            "CUSTOMER_NOT_HOME",
+            "TECHNICIAN_UNAVAILABLE",
+            "PARTS_UNAVAILABLE",
+            "WEATHER",
+            "OUTAGE_IN_AREA",
+            "OPERATOR_REQUEST"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "created_ts",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the appointment record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_ts",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the appointment record.",
+          "role": "event_time"
+        },
+        {
+          "name": "cancelled_ts",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the appointment was cancelled or rescheduled; null if still active or completed.",
+          "role": "end_time"
+        },
+        {
+          "name": "technician_arrival_ts",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Actual arrival time of the technician at the service address; null if not yet arrived or no-show.",
+          "role": "ingested_at"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "work_order_id"
+          ],
+          "references_table": "field.work_order",
+          "references_columns": [
+            "work_order_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_ts",
+          "window_start_ts"
+        ],
+        [
+          "created_ts",
+          "window_end_ts"
+        ],
+        [
+          "created_ts",
+          "cancelled_ts"
+        ],
+        [
+          "window_start_ts",
+          "window_end_ts"
+        ],
+        [
+          "window_start_ts",
+          "cancelled_ts"
+        ],
+        [
+          "created_ts",
+          "updated_ts"
+        ]
+      ]
+    },
+    {
+      "name": "field.outcome_code",
+      "description": "Lookup of visit outcomes such as completed, no access, customer absent",
+      "grain": "one row per outcome code",
+      "primary_key": [
+        "outcome_code"
+      ],
+      "columns": [
+        {
+          "name": "outcome_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Primary key. Short code identifying the result of a work order visit or appointment (e.g. COMPLETED, NO_ACCESS, CUST_NO_SHOW).",
+          "role": "identifier"
+        },
+        {
+          "name": "outcome_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Short human-readable name of the outcome.",
+          "role": "name"
+        },
+        {
+          "name": "outcome_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Detailed explanation of when the outcome code should be used by technicians and dispatchers.",
+          "role": "other"
+        },
+        {
+          "name": "outcome_category",
+          "type": "string",
+          "nullable": false,
+          "description": "High-level grouping of the outcome used for reporting on field performance.",
+          "allowed_values": [
+            "SUCCESS",
+            "PARTIAL",
+            "CUSTOMER_CAUSED",
+            "OPERATOR_CAUSED",
+            "CANCELLED"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "is_successful",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the outcome means the work was completed and the work order can be closed as done.",
+          "role": "flag"
+        },
+        {
+          "name": "requires_followup",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if this outcome requires a follow-up work order or revisit.",
+          "role": "flag"
+        },
+        {
+          "name": "is_customer_fault",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the outcome was caused by the customer (no-show, no access), relevant for missed-appointment fees.",
+          "role": "flag"
+        },
+        {
+          "name": "is_billable",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if a truck-roll or service charge may be applied to the customer for this outcome.",
+          "role": "flag"
+        },
+        {
+          "name": "default_charge_amount",
+          "type": "decimal(8,2)",
+          "nullable": true,
+          "description": "Default fee applied when the outcome is billable, for example a missed appointment fee.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the code in the reference table.",
+          "allowed_values": [
+            "ACTIVE",
+            "INACTIVE"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "sort_order",
+          "type": "int",
+          "nullable": true,
+          "description": "Display order of the outcome in technician mobile app and dispatch screens.",
+          "minimum": 0,
+          "role": "other"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the outcome code was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last modification of the outcome code row.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.visit",
+      "description": "Technician visit against an appointment, with outcome",
+      "grain": "one row per technician visit",
+      "primary_key": [
+        "visit_id"
+      ],
+      "columns": [
+        {
+          "name": "visit_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate key of the technician visit (primary key of field.visit).",
+          "role": "identifier"
+        },
+        {
+          "name": "work_order_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Work order this visit was performed for (FK to field.work_order).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "appointment_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Appointment window the visit fulfils (FK to field.appointment).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "technician_id",
+          "type": "string",
+          "nullable": false,
+          "description": "Technician who performed the visit (FK to field.technician).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "outcome_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Outcome of the visit (FK to field.outcome_code). Null while the visit is scheduled or in progress.",
+          "role": "other"
+        },
+        {
+          "name": "visit_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the visit.",
+          "allowed_values": [
+            "SCHEDULED",
+            "EN_ROUTE",
+            "ON_SITE",
+            "COMPLETED",
+            "NO_ACCESS",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "visit_sequence_no",
+          "type": "int",
+          "nullable": false,
+          "description": "Ordinal of this visit within the work order (1 for first attempt, 2 for return visit, etc.).",
+          "minimum": 1,
+          "role": "other"
+        },
+        {
+          "name": "dispatched_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Time the technician was dispatched or marked en route.",
+          "role": "event_time"
+        },
+        {
+          "name": "arrived_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Time the technician arrived on site (check-in).",
+          "role": "ingested_at"
+        },
+        {
+          "name": "departed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Time the technician left the site (check-out). Null if not yet completed.",
+          "role": "event_time"
+        },
+        {
+          "name": "labor_minutes",
+          "type": "int",
+          "nullable": true,
+          "description": "Minutes of on-site labor recorded for the visit.",
+          "minimum": 0,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "travel_distance_km",
+          "type": "decimal(6,1)",
+          "nullable": true,
+          "description": "Distance driven to reach the service address.",
+          "minimum": 0,
+          "unit": "km",
+          "role": "other"
+        },
+        {
+          "name": "technician_notes",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text notes entered by the technician.",
+          "role": "other"
+        },
+        {
+          "name": "customer_signature_captured",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the customer signed off on the completed work on the technician's device.",
+          "role": "flag"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Time the visit record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Time the visit record was last modified.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "appointment_id"
+          ],
+          "references_table": "field.appointment",
+          "references_columns": [
+            "appointment_id"
+          ]
+        },
+        {
+          "columns": [
+            "technician_id"
+          ],
+          "references_table": "field.technician",
+          "references_columns": [
+            "technician_id"
+          ]
+        },
+        {
+          "columns": [
+            "outcome_code"
+          ],
+          "references_table": "field.outcome_code",
+          "references_columns": [
+            "outcome_code"
+          ]
+        },
+        {
+          "columns": [
+            "work_order_id"
+          ],
+          "references_table": "field.work_order",
+          "references_columns": [
+            "work_order_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "dispatched_at"
+        ],
+        [
+          "created_at",
+          "departed_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.work_order_equipment",
+      "description": "Equipment installed or removed during a work order",
+      "grain": "one row per work order and device",
+      "primary_key": [
+        "work_order_id",
+        "equipment_unit_id"
+      ],
+      "columns": [
+        {
+          "name": "work_order_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Part of the composite primary key. Foreign key to field.work_order.work_order_id.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "equipment_unit_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Part of the composite primary key. Foreign key to inventory.equipment_unit.equipment_unit_id, the physical device handled on this work order.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "equipment_action",
+          "type": "string",
+          "nullable": false,
+          "description": "What the technician did with the device on this work order.",
+          "allowed_values": [
+            "INSTALLED",
+            "REMOVED",
+            "SWAPPED_IN",
+            "SWAPPED_OUT",
+            "REPLACED",
+            "VERIFIED",
+            "RETURNED_TO_TRUCK"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "visit_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to field.visit.visit_id for the technician visit during which the action took place. Null if the action is planned and no visit has occurred yet.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "rental_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to inventory.equipment_rental.rental_id, the rental period opened or closed by this action. Null for actions that do not change the rental, such as VERIFIED.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Processing status of the equipment line.",
+          "allowed_values": [
+            "PLANNED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "planned_flag",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if the device was pre-assigned to the work order at scheduling. False if the technician added it in the field.",
+          "role": "flag"
+        },
+        {
+          "name": "serial_number_scanned",
+          "type": "string",
+          "nullable": true,
+          "description": "Serial number or MAC address scanned by the technician on site. Used to validate against the device record.",
+          "role": "other"
+        },
+        {
+          "name": "device_condition",
+          "type": "string",
+          "nullable": true,
+          "description": "Condition of the device as assessed by the technician. Mainly populated for removed or returned devices.",
+          "allowed_values": [
+            "NEW",
+            "GOOD",
+            "DEGRADED",
+            "DAMAGED",
+            "NON_FUNCTIONAL",
+            "MISSING"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Time the device was provisioned or activated on the network during the work order. Null if not activated.",
+          "role": "start_time"
+        },
+        {
+          "name": "actioned_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Time the technician recorded the equipment action. Null while the status is PLANNED.",
+          "role": "event_time"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text technician notes about the device on this work order.",
+          "role": "other"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Time the row was created in the field service system.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Time the row was last modified.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "work_order_id"
+          ],
+          "references_table": "field.work_order",
+          "references_columns": [
+            "work_order_id"
+          ]
+        },
+        {
+          "columns": [
+            "equipment_unit_id"
+          ],
+          "references_table": "inventory.equipment_unit",
+          "references_columns": [
+            "equipment_unit_id"
+          ]
+        },
+        {
+          "columns": [
+            "visit_id"
+          ],
+          "references_table": "field.visit",
+          "references_columns": [
+            "visit_id"
+          ],
+          "inferred": true
+        },
+        {
+          "columns": [
+            "rental_id"
+          ],
+          "references_table": "inventory.equipment_rental",
+          "references_columns": [
+            "rental_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "activated_at"
+        ],
+        [
+          "created_at",
+          "actioned_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "care.agent",
+      "description": "Call center agents",
+      "grain": "one row per agent",
+      "primary_key": [
+        "agent_id"
+      ],
+      "columns": [
+        {
+          "name": "agent_id",
+          "type": "int",
+          "nullable": false,
+          "description": "Surrogate key identifying the call center agent (primary key).",
+          "role": "identifier"
+        },
+        {
+          "name": "employee_number",
+          "type": "string",
+          "nullable": false,
+          "description": "HR employee number of the agent; unique business identifier.",
+          "role": "other"
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Agent given name.",
+          "role": "name"
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Agent family name.",
+          "role": "name"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true,
+          "description": "Corporate email address of the agent.",
+          "role": "email"
+        },
+        {
+          "name": "team",
+          "type": "string",
+          "nullable": false,
+          "description": "Call center team the agent belongs to.",
+          "allowed_values": [
+            "TIER1_SUPPORT",
+            "TIER2_TECHNICAL",
+            "BILLING",
+            "RETENTION",
+            "SALES",
+            "BACK_OFFICE"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "skill_level",
+          "type": "string",
+          "nullable": false,
+          "description": "Skill tier of the agent used for routing contacts.",
+          "allowed_values": [
+            "JUNIOR",
+            "STANDARD",
+            "SENIOR",
+            "LEAD"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "supervisor_agent_id",
+          "type": "int",
+          "nullable": true,
+          "description": "agent_id of the agent's supervisor; null for top-level supervisors.",
+          "role": "identifier"
+        },
+        {
+          "name": "site_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Code of the call center site or 'REMOTE' location where the agent works.",
+          "role": "other"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Employment/availability status of the agent record.",
+          "allowed_values": [
+            "ACTIVE",
+            "ON_LEAVE",
+            "INACTIVE",
+            "TERMINATED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "hire_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Date the agent was hired.",
+          "role": "event_date"
+        },
+        {
+          "name": "termination_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date the agent left the company; null while employed.",
+          "role": "event_date"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the agent record was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last update to the agent record.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "care.contact_reason",
+      "description": "Lookup of contact reasons",
+      "grain": "one row per reason code",
+      "primary_key": [
+        "contact_reason_code"
+      ],
+      "columns": [
+        {
+          "name": "contact_reason_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Primary key. Short code identifying the reason a customer contacted the call center (e.g. BILL_DISPUTE, NO_SIGNAL).",
+          "role": "identifier"
+        },
+        {
+          "name": "reason_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Short human-readable name of the contact reason.",
+          "role": "name"
+        },
+        {
+          "name": "reason_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Longer description and guidance for agents on when to use this reason code.",
+          "role": "other"
+        },
+        {
+          "name": "reason_category",
+          "type": "string",
+          "nullable": false,
+          "description": "High-level grouping of the contact reason used for reporting.",
+          "allowed_values": [
+            "BILLING",
+            "TECHNICAL_SUPPORT",
+            "SALES",
+            "ORDER_CHANGE",
+            "CANCELLATION",
+            "EQUIPMENT",
+            "OUTAGE",
+            "GENERAL_INQUIRY",
+            "COMPLAINT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "parent_reason_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Optional reference to contact_reason_code of the parent reason, enabling a two-level hierarchy.",
+          "role": "category"
+        },
+        {
+          "name": "service_type_scope",
+          "type": "string",
+          "nullable": false,
+          "description": "Service line the reason applies to.",
+          "allowed_values": [
+            "TV",
+            "BROADBAND",
+            "HOME_PHONE",
+            "ALL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "may_create_work_order",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if a contact with this reason can result in a field work order being created.",
+          "role": "flag"
+        },
+        {
+          "name": "default_work_order_type_code",
+          "type": "string",
+          "nullable": true,
+          "description": "Work order type (field.work_order_type.work_order_type_code) suggested by default when a work order is created from this reason.",
+          "role": "category"
+        },
+        {
+          "name": "default_priority",
+          "type": "string",
+          "nullable": false,
+          "description": "Default priority assigned to contacts with this reason.",
+          "allowed_values": [
+            "LOW",
+            "NORMAL",
+            "HIGH",
+            "URGENT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "target_resolution_minutes",
+          "type": "int",
+          "nullable": true,
+          "description": "Target time to resolve a contact of this reason (SLA target).",
+          "minimum": 0,
+          "unit": "minutes",
+          "role": "duration"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the reason code.",
+          "allowed_values": [
+            "ACTIVE",
+            "INACTIVE",
+            "DEPRECATED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "nullable": false,
+          "description": "Date from which the reason code may be used.",
+          "role": "start_time"
+        },
+        {
+          "name": "effective_to",
+          "type": "date",
+          "nullable": true,
+          "description": "Date after which the reason code is no longer used; null if still open-ended.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the reason code row was created.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last modification to the reason code row.",
+          "role": "event_time"
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "effective_from"
+        ],
+        [
+          "created_at",
+          "effective_to"
+        ],
+        [
+          "effective_from",
+          "effective_to"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "care.contact",
+      "description": "Customer contact with the call center",
+      "grain": "one row per contact",
+      "primary_key": [
+        "contact_id"
+      ],
+      "columns": [
+        {
+          "name": "contact_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key of the customer contact (call, chat, email, etc.) handled by the call center.",
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household.household_id. The household that made the contact.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "agent_id",
+          "type": "int",
+          "nullable": true,
+          "description": "Foreign key to care.agent.agent_id. The agent who handled the contact; null while abandoned or still queued (e.g., IVR-only or unanswered).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "contact_reason_code",
+          "type": "string",
+          "nullable": false,
+          "description": "Foreign key to care.contact_reason.contact_reason_code. Primary reason for the contact.",
+          "role": "category"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "nullable": false,
+          "description": "Channel through which the customer reached the call center.",
+          "allowed_values": [
+            "PHONE",
+            "CHAT",
+            "EMAIL",
+            "WEB_FORM",
+            "SOCIAL",
+            "WALK_IN"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "nullable": false,
+          "description": "Whether the contact was initiated by the customer or by the operator.",
+          "allowed_values": [
+            "INBOUND",
+            "OUTBOUND"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the contact record was created (contact entered the queue or was received).",
+          "role": "created_at"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when an agent began handling the contact; null if never answered.",
+          "role": "event_time"
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the interaction with the agent ended; must be on or after started_at.",
+          "role": "event_time"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the issue was marked resolved; null if unresolved or still open.",
+          "role": "end_time"
+        },
+        {
+          "name": "wait_time_seconds",
+          "type": "int",
+          "nullable": true,
+          "description": "Time the customer waited in queue before being answered or abandoning.",
+          "minimum": 0,
+          "unit": "seconds",
+          "role": "duration"
+        },
+        {
+          "name": "handle_time_seconds",
+          "type": "int",
+          "nullable": true,
+          "description": "Talk/handling time of the agent, derived from started_at and ended_at.",
+          "minimum": 0,
+          "unit": "seconds",
+          "role": "duration"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle status of the contact.",
+          "allowed_values": [
+            "OPEN",
+            "IN_PROGRESS",
+            "RESOLVED",
+            "ESCALATED",
+            "ABANDONED",
+            "CLOSED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "resolution_type",
+          "type": "string",
+          "nullable": true,
+          "description": "How the contact was resolved; null until a resolution is recorded.",
+          "allowed_values": [
+            "FIRST_CONTACT",
+            "FOLLOW_UP_REQUIRED",
+            "WORK_ORDER_CREATED",
+            "CREDIT_ISSUED",
+            "REFERRED",
+            "NO_ACTION"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "work_order_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to field.work_order.work_order_id when the contact created a work order; null otherwise.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to crm.service.service_id if the contact concerns a specific service; null for general inquiries.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "satisfaction_score",
+          "type": "int",
+          "nullable": true,
+          "description": "Post-contact customer satisfaction survey score (1 = very dissatisfied, 5 = very satisfied); null if no survey response.",
+          "minimum": 1,
+          "role": "other"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "nullable": true,
+          "description": "Free-text agent notes about the contact.",
+          "role": "other"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "agent_id"
+          ],
+          "references_table": "care.agent",
+          "references_columns": [
+            "agent_id"
+          ]
+        },
+        {
+          "columns": [
+            "contact_reason_code"
+          ],
+          "references_table": "care.contact_reason",
+          "references_columns": [
+            "contact_reason_code"
+          ]
+        },
+        {
+          "columns": [
+            "work_order_id"
+          ],
+          "references_table": "field.work_order",
+          "references_columns": [
+            "work_order_id"
+          ],
+          "inferred": true
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "crm.service",
+          "references_columns": [
+            "service_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "resolved_at"
+        ],
+        [
+          "created_at",
+          "started_at"
+        ],
+        [
+          "created_at",
+          "ended_at"
+        ]
+      ]
+    },
+    {
+      "name": "billing.account",
+      "description": "Billing account, one per household",
+      "grain": "one row per billing account",
+      "primary_key": [
+        "account_id"
+      ],
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key. Unique identifier of the billing account; one account per household.",
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to crm.household.household_id. The household that owns this billing account (one-to-one).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "billing_service_address_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to crm.service_address.service_address_id. Address to which paper invoices and notices are sent; null if the service address is used or the customer is paperless.",
+          "role": "identifier"
+        },
+        {
+          "name": "account_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the billing account.",
+          "allowed_values": [
+            "PENDING",
+            "ACTIVE",
+            "SUSPENDED",
+            "CLOSED",
+            "COLLECTIONS"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "billing_cycle_day",
+          "type": "int",
+          "nullable": false,
+          "description": "Day of the month on which the monthly invoice is generated.",
+          "minimum": 1,
+          "role": "other"
+        },
+        {
+          "name": "payment_terms_days",
+          "type": "int",
+          "nullable": false,
+          "description": "Number of days after invoice date until payment is due.",
+          "minimum": 0,
+          "unit": "days",
+          "role": "other"
+        },
+        {
+          "name": "invoice_delivery_method",
+          "type": "string",
+          "nullable": false,
+          "description": "How invoices are delivered to the customer.",
+          "allowed_values": [
+            "PAPER",
+            "EMAIL",
+            "PORTAL"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "preferred_payment_method",
+          "type": "string",
+          "nullable": true,
+          "description": "Customer's default payment method; null if none has been set.",
+          "allowed_values": [
+            "CARD",
+            "BANK_DEBIT",
+            "CHECK",
+            "CASH",
+            "ONLINE_TRANSFER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "autopay_enabled",
+          "type": "boolean",
+          "nullable": false,
+          "description": "True if invoices are automatically charged to the preferred payment method.",
+          "role": "flag"
+        },
+        {
+          "name": "current_balance",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Current outstanding balance (invoiced minus allocated payments). Positive means the customer owes money; negative means credit.",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "credit_limit",
+          "type": "decimal(12,2)",
+          "nullable": true,
+          "description": "Maximum unpaid balance allowed before the account is flagged for suspension; null if no limit applies.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "last_invoice_date",
+          "type": "date",
+          "nullable": true,
+          "description": "Date of the most recent invoice issued; null before the first invoice.",
+          "role": "event_date"
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the billing account was opened (UTC).",
+          "role": "created_at"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the account was closed (UTC), typically after the final bill from a cancellation; null while open.",
+          "role": "end_time"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the record was created in the billing system (UTC).",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the record (UTC).",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "opened_at",
+          "closed_at"
+        ],
+        [
+          "created_at",
+          "closed_at"
+        ],
+        [
+          "opened_at",
+          "updated_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "billing.invoice",
+      "description": "Monthly invoice for an account, including final bills",
+      "grain": "one row per invoice",
+      "primary_key": [
+        "invoice_id"
+      ],
+      "columns": [
+        {
+          "name": "invoice_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Primary key. Unique identifier of the invoice.",
+          "role": "identifier"
+        },
+        {
+          "name": "account_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.account.account_id. The billing account the invoice is issued to (one account per household).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "invoice_number",
+          "type": "string",
+          "nullable": false,
+          "description": "Customer-facing invoice number printed on the bill; unique.",
+          "role": "other"
+        },
+        {
+          "name": "billing_period_start",
+          "type": "date",
+          "nullable": false,
+          "description": "First day of the service period covered by the invoice.",
+          "role": "event_date"
+        },
+        {
+          "name": "billing_period_end",
+          "type": "date",
+          "nullable": false,
+          "description": "Last day of the service period covered by the invoice (inclusive).",
+          "role": "event_date"
+        },
+        {
+          "name": "invoice_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Date the invoice was issued.",
+          "role": "event_date"
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Date by which payment is due.",
+          "role": "event_date"
+        },
+        {
+          "name": "invoice_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Kind of bill run that produced the invoice. FINAL is the last bill issued on cancellation.",
+          "allowed_values": [
+            "REGULAR",
+            "FINAL",
+            "ADJUSTMENT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "subtotal_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Sum of invoice line amounts before tax, after discounts and credits.",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "tax_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Total taxes and regulatory fees charged on the invoice.",
+          "unit": "USD",
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "total_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Total amount due on this invoice (subtotal_amount + tax_amount).",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "amount_paid",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Cumulative amount allocated to this invoice from payments via billing.payment_allocation; may be less than total_amount for partial payments.",
+          "unit": "USD",
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "previous_balance",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Unpaid balance carried forward from earlier invoices at the time of issue.",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current lifecycle and payment status of the invoice.",
+          "allowed_values": [
+            "DRAFT",
+            "ISSUED",
+            "PARTIALLY_PAID",
+            "PAID",
+            "OVERDUE",
+            "VOID",
+            "WRITTEN_OFF"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "currency_code",
+          "type": "string",
+          "nullable": false,
+          "description": "ISO 4217 currency code of all amounts on the invoice (e.g. USD).",
+          "role": "other"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the invoice record was created by the bill run.",
+          "role": "created_at"
+        },
+        {
+          "name": "paid_in_full_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when cumulative payments first covered total_amount; null while unpaid or partially paid.",
+          "role": "event_time"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the invoice record (status change, payment application, void).",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "billing.account",
+          "references_columns": [
+            "account_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "paid_in_full_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ],
+        [
+          "billing_period_start",
+          "billing_period_end"
+        ]
+      ]
+    },
+    {
+      "name": "billing.invoice_line",
+      "description": "Invoice line for a service charge or equipment rental",
+      "grain": "one row per invoice line",
+      "primary_key": [
+        "invoice_line_id"
+      ],
+      "columns": [
+        {
+          "name": "invoice_line_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the invoice line.",
+          "role": "identifier"
+        },
+        {
+          "name": "invoice_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.invoice. The invoice this line belongs to.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to crm.service. Populated for service charges, proration and service-level discounts. Null for equipment rental lines and account-level fees. Not populated together with rental_id.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "rental_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to inventory.equipment_rental. Populated for equipment rental charges. Null for service lines. Not populated together with service_id.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "product_rate_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to catalog.product_rate. The rate version used to price the line. Null for manual adjustments and credits.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "line_type",
+          "type": "string",
+          "nullable": false,
+          "description": "Category of the charge on this line.",
+          "allowed_values": [
+            "SERVICE_RECURRING",
+            "EQUIPMENT_RENTAL",
+            "PRORATION",
+            "INSTALLATION_FEE",
+            "CANCELLATION_FEE",
+            "DISCOUNT",
+            "CREDIT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": true,
+          "description": "Customer-facing text printed on the invoice for this line.",
+          "role": "other"
+        },
+        {
+          "name": "service_period_start",
+          "type": "date",
+          "nullable": false,
+          "description": "First day of the period this line charges for.",
+          "role": "event_date"
+        },
+        {
+          "name": "service_period_end",
+          "type": "date",
+          "nullable": false,
+          "description": "Last day (inclusive) of the period this line charges for.",
+          "role": "event_date"
+        },
+        {
+          "name": "quantity",
+          "type": "decimal(9,4)",
+          "nullable": false,
+          "description": "Billed quantity. 1 for a full month; fractional for prorated periods.",
+          "minimum": 0,
+          "role": "quantity"
+        },
+        {
+          "name": "unit_price",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "description": "Price per unit before tax. Negative for discounts and credits.",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "line_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Net line amount before tax (quantity x unit_price, after any line discount).",
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "tax_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Taxes and fees applied to this line.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "line_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle status of the line.",
+          "allowed_values": [
+            "ACTIVE",
+            "VOIDED",
+            "ADJUSTED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the line was generated by the billing run.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp of the last change to the line, for example a void or adjustment. Null if never changed.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "invoice_id"
+          ],
+          "references_table": "billing.invoice",
+          "references_columns": [
+            "invoice_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "crm.service",
+          "references_columns": [
+            "service_id"
+          ]
+        },
+        {
+          "columns": [
+            "rental_id"
+          ],
+          "references_table": "inventory.equipment_rental",
+          "references_columns": [
+            "rental_id"
+          ]
+        },
+        {
+          "columns": [
+            "product_rate_id"
+          ],
+          "references_table": "catalog.product_rate",
+          "references_columns": [
+            "product_rate_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ],
+        [
+          "service_period_start",
+          "service_period_end"
+        ]
+      ]
+    },
+    {
+      "name": "billing.payment",
+      "description": "Payment received on an account, possibly partial",
+      "grain": "one row per payment",
+      "primary_key": [
+        "payment_id"
+      ],
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Surrogate primary key of the payment, one row per payment received.",
+          "role": "identifier"
+        },
+        {
+          "name": "account_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.account; the household billing account that made the payment.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "payment_reference",
+          "type": "string",
+          "nullable": true,
+          "description": "External reference such as processor transaction ID, check number or lockbox batch reference.",
+          "role": "other"
+        },
+        {
+          "name": "payment_method",
+          "type": "string",
+          "nullable": false,
+          "description": "Instrument used to make the payment.",
+          "allowed_values": [
+            "CREDIT_CARD",
+            "DEBIT_CARD",
+            "BANK_DRAFT",
+            "ACH_TRANSFER",
+            "CHECK",
+            "CASH",
+            "MONEY_ORDER"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "payment_channel",
+          "type": "string",
+          "nullable": false,
+          "description": "Channel through which the payment was received.",
+          "allowed_values": [
+            "ONLINE_PORTAL",
+            "IVR",
+            "CALL_CENTER",
+            "RETAIL_STORE",
+            "MAIL_LOCKBOX",
+            "AUTOPAY",
+            "THIRD_PARTY_AGENT"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "payment_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Current processing status of the payment.",
+          "allowed_values": [
+            "PENDING",
+            "POSTED",
+            "FAILED",
+            "REVERSED",
+            "REFUNDED"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "payment_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Total amount tendered. May be only part of the balance due; allocation to invoices is in billing.payment_allocation.",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "unallocated_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Portion of the payment not yet applied to any invoice (held as account credit).",
+          "minimum": 0,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "payment_received_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the payment was received or initiated by the customer.",
+          "role": "ingested_at"
+        },
+        {
+          "name": "payment_posted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the payment was posted to the account ledger; null while pending or failed.",
+          "role": "event_time"
+        },
+        {
+          "name": "payment_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Effective accounting date of the payment used for ledger and aging.",
+          "role": "event_date"
+        },
+        {
+          "name": "failure_reason",
+          "type": "string",
+          "nullable": true,
+          "description": "Reason the payment failed or was reversed; null for successful payments.",
+          "allowed_values": [
+            "INSUFFICIENT_FUNDS",
+            "CARD_DECLINED",
+            "CARD_EXPIRED",
+            "ACCOUNT_CLOSED",
+            "CHARGEBACK",
+            "DUPLICATE",
+            "OPERATOR_ERROR"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "reversed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the payment was reversed or returned; null if not reversed.",
+          "role": "event_time"
+        },
+        {
+          "name": "created_by_agent_id",
+          "type": "long",
+          "nullable": true,
+          "description": "Foreign key to care.agent for payments taken by an agent; null for self-service and automated payments.",
+          "role": "identifier"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the row was created in the billing system.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the row.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "billing.account",
+          "references_columns": [
+            "account_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "payment_posted_at"
+        ],
+        [
+          "created_at",
+          "reversed_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    {
+      "name": "billing.payment_allocation",
+      "description": "Allocation of a payment amount to an invoice",
+      "grain": "one row per payment and invoice",
+      "primary_key": [
+        "payment_id",
+        "invoice_id"
+      ],
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.payment. Part of the composite primary key (payment_id, invoice_id).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "invoice_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.invoice. Part of the composite primary key (payment_id, invoice_id).",
+          "role": "foreign_key"
+        },
+        {
+          "name": "account_id",
+          "type": "long",
+          "nullable": false,
+          "description": "Foreign key to billing.account. Denormalized from the payment and invoice to simplify account-level reconciliation.",
+          "role": "foreign_key"
+        },
+        {
+          "name": "allocated_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "description": "Portion of the payment applied to this invoice. The sum across all allocations of a payment cannot exceed the payment amount, and the sum across all allocations of an invoice cannot exceed the invoice total. Partial payments are supported.",
+          "minimum": 0.01,
+          "unit": "USD",
+          "role": "amount"
+        },
+        {
+          "name": "allocation_status",
+          "type": "string",
+          "nullable": false,
+          "description": "Lifecycle state of the allocation.",
+          "allowed_values": [
+            "APPLIED",
+            "REVERSED",
+            "PENDING"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "allocation_method",
+          "type": "string",
+          "nullable": false,
+          "description": "How the allocation was created.",
+          "allowed_values": [
+            "AUTO_OLDEST_FIRST",
+            "AUTO_INVOICE_MATCH",
+            "MANUAL_AGENT",
+            "CUSTOMER_SPECIFIED"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "allocated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the payment was applied to the invoice.",
+          "role": "event_time"
+        },
+        {
+          "name": "allocated_by",
+          "type": "string",
+          "nullable": true,
+          "description": "User or system identifier that created the allocation, such as an agent ID or batch job name. Null if not recorded.",
+          "role": "other"
+        },
+        {
+          "name": "reversed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Timestamp when the allocation was reversed, for example due to a bounced payment or correction. Null unless allocation_status is REVERSED.",
+          "role": "event_time"
+        },
+        {
+          "name": "reversal_reason",
+          "type": "string",
+          "nullable": true,
+          "description": "Reason the allocation was reversed. Null unless allocation_status is REVERSED.",
+          "allowed_values": [
+            "PAYMENT_RETURNED",
+            "MISAPPLIED",
+            "INVOICE_ADJUSTED",
+            "REFUND",
+            "DUPLICATE"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp when the row was inserted.",
+          "role": "created_at"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "Timestamp of the last modification to the row.",
+          "role": "event_time"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "payment_id"
+          ],
+          "references_table": "billing.payment",
+          "references_columns": [
+            "payment_id"
+          ]
+        },
+        {
+          "columns": [
+            "invoice_id"
+          ],
+          "references_table": "billing.invoice",
+          "references_columns": [
+            "invoice_id"
+          ]
+        },
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "billing.account",
+          "references_columns": [
+            "account_id"
+          ],
+          "inferred": true
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "allocated_at"
+        ],
+        [
+          "created_at",
+          "reversed_at"
+        ],
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    }
+  ],
+  "rules": []
+}

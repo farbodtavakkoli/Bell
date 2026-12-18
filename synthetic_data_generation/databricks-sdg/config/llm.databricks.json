@@ -1,0 +1,1 @@
+{"provider": "databricks", "endpoint": "databricks-claude-sonnet-5-5", "profile": "YOUR_DATABRICKS_CLI_PROFILE"}

@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "check_id": "fk:network.sim.allocation_product_id->commercial.product",
+      "description": "every network.sim.allocation_product_id exists in commercial.product",
+      "inferred": false,
+      "kind": "foreign_key",
+      "sample_sql": "SELECT c.`allocation_product_id` FROM `network.sim` c WHERE c.`allocation_product_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.product` p WHERE p.`product_id` = c.`allocation_product_id`) LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `network.sim` c WHERE c.`allocation_product_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.product` p WHERE p.`product_id` = c.`allocation_product_id`)",
+      "table": "network.sim"
+    },
+    {
+      "check_id": "after_parent:network.sim.activated_at>=commercial.product.start_date",
+      "description": "network.sim.activated_at is not before its commercial.product.start_date",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `network.sim` c JOIN `commercial.product` p ON p.`product_id` = c.`allocation_product_id` WHERE c.`activated_at` < p.`start_date`",
+      "table": "network.sim"
+    },
+    {
+      "check_id": "before_parent_end:network.sim.activated_at<=commercial.product.termination_date",
+      "description": "no network.sim after its commercial.product.termination_date",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `network.sim` c JOIN `commercial.product` p ON p.`product_id` = c.`allocation_product_id` WHERE p.`termination_date` IS NOT NULL AND c.`activated_at` > p.`termination_date`",
+      "table": "network.sim"
+    },
+    {
+      "check_id": "fk:service.resource_facing_service.realization_customer_facing_service_id->service.customer_facing_service",
+      "description": "every service.resource_facing_service.realization_customer_facing_service_id exists in service.customer_facing_service",
+      "inferred": false,
+      "kind": "foreign_key",
+      "sample_sql": "SELECT c.`realization_customer_facing_service_id` FROM `service.resource_facing_service` c WHERE c.`realization_customer_facing_service_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `service.customer_facing_service` p WHERE p.`customer_facing_service_id` = c.`realization_customer_facing_service_id`) LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `service.resource_facing_service` c WHERE c.`realization_customer_facing_service_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `service.customer_facing_service` p WHERE p.`customer_facing_service_id` = c.`realization_customer_facing_service_id`)",
+      "table": "service.resource_facing_service"
+    },
+    {
+      "check_id": "after_parent:service.resource_facing_service.start_date>=service.customer_facing_service.start_date",
+      "description": "service.resource_facing_service.start_date is not before its service.customer_facing_service.start_date",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `service.resource_facing_service` c JOIN `service.customer_facing_service` p ON p.`customer_facing_service_id` = c.`realization_customer_facing_service_id` WHERE c.`start_date` < p.`start_date`",
+      "table": "service.resource_facing_service"
+    },
+    {
+      "check_id": "before_parent_end:service.resource_facing_service.start_date<=service.customer_facing_service.end_date",
+      "description": "no service.resource_facing_service after its service.customer_facing_service.end_date",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `service.resource_facing_service` c JOIN `service.customer_facing_service` p ON p.`customer_facing_service_id` = c.`realization_customer_facing_service_id` WHERE p.`end_date` IS NOT NULL AND c.`start_date` > p.`end_date`",
+      "table": "service.resource_facing_service"
+    }
+  ]
+}

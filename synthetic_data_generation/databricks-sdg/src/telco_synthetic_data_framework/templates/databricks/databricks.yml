@@ -1,0 +1,73 @@
+# Databricks Asset Bundle for one telco-synthetic-data-framework project. Created by `telco-synthetic-data-framework init-project`.
+# Set the variables once (deploy and run both need them): export BUNDLE_VAR_catalog=CATALOG
+# Deploy: databricks bundle deploy
+# Run:    databricks bundle run build_and_evaluate --params round_id=1
+bundle:
+  name: __PROJECT__
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that receives the generated tables
+  table_schema:
+    description: Put every table in this one schema as <domain>__<table>; leave empty to use one schema per domain
+    default: ""
+  state_schema:
+    description: Schema holding the volume with evaluation state (question bank, round reports)
+    default: telco_synthetic_data_state
+  round_id:
+    description: Name of this evaluation round
+    default: "1"
+  add_questions:
+    description: Add new business questions this round (true) or only re-ask the bank (false)
+    default: "true"
+  mlflow_experiment:
+    description: Workspace path of an MLflow experiment that records each round (empty to skip), e.g. /Shared/telco_synthetic_data_framework/my_operator
+    default: ""
+
+sync:
+  include:
+    - project/**
+    - dist/*.whl
+
+resources:
+  jobs:
+    build_and_evaluate:
+      name: telco-synthetic-data-framework ${bundle.name} build and evaluate
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: table_schema, default: "${var.table_schema}"}
+        - {name: state_schema, default: "${var.state_schema}"}
+        - {name: round_id, default: "${var.round_id}"}
+        - {name: add_questions, default: "${var.add_questions}"}
+        - {name: mlflow_experiment, default: "${var.mlflow_experiment}"}
+        - {name: project_dir, default: "${workspace.file_path}/project"}
+      environments:
+        - environment_key: telco_synthetic_data_framework
+          spec:
+            client: "2"
+            dependencies:
+              - ${workspace.file_path}/dist/__WHEEL__
+              - databricks-sdk>=0.40
+              - mlflow-skinny>=2.15
+      tasks:
+        - task_key: generate
+          environment_key: telco_synthetic_data_framework
+          spark_python_task:
+            python_file: jobs/generate.py
+            parameters: ["{{job.parameters.catalog}}", "{{job.parameters.table_schema}}", "{{job.parameters.project_dir}}"]
+        - task_key: evaluate
+          depends_on: [{task_key: generate}]
+          # A round that is not released fails on purpose; retrying it only repeats the LLM work.
+          max_retries: 0
+          disable_auto_optimization: true  # serverless would otherwise retry a failed task
+          environment_key: telco_synthetic_data_framework
+          spark_python_task:
+            python_file: jobs/evaluate.py
+            parameters: ["{{job.parameters.catalog}}", "{{job.parameters.table_schema}}", "{{job.parameters.project_dir}}",
+                         "{{job.parameters.state_schema}}", "{{job.parameters.round_id}}", "{{job.parameters.add_questions}}",
+                         "{{job.parameters.mlflow_experiment}}"]
+
+targets:
+  dev:
+    default: true
+    mode: development

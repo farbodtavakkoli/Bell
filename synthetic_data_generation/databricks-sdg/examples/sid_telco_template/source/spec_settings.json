@@ -1,0 +1,7618 @@
+{
+  "billing.bill_cycle": {
+    "table": {
+      "description": "Bill cycles and their cut-off days (SID BillCycle)."
+    },
+    "columns": {
+      "bill_cycle_id": {
+        "role": "identifier"
+      },
+      "cycle_day": {
+        "minimum": 1,
+        "maximum": 28,
+        "role": "other",
+        "allowed_values": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25
+        ]
+      },
+      "frequency": {
+        "allowed_values": [
+          "monthly"
+        ],
+        "role": "category"
+      },
+      "payment_due_days": {
+        "minimum": 1,
+        "maximum": 60,
+        "role": "other",
+        "allowed_values": [
+          21,
+          25
+        ]
+      }
+    }
+  },
+  "party.party": {
+    "table": {
+      "description": "Any person or organisation the operator deals with (SID Party).",
+      "temporal_order": [
+        [
+          "created_at",
+          "updated_at"
+        ]
+      ]
+    },
+    "columns": {
+      "party_id": {
+        "role": "identifier"
+      },
+      "party_type": {
+        "allowed_values": [
+          "individual",
+          "organization"
+        ],
+        "role": "category"
+      },
+      "party_name": {
+        "role": "name"
+      },
+      "party_status": {
+        "allowed_values": [
+          "initialized",
+          "validated",
+          "closed",
+          "deceased"
+        ],
+        "role": "status"
+      },
+      "created_at": {
+        "role": "created_at"
+      },
+      "updated_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "product.product_specification": {
+    "table": {
+      "description": "What a product is, independent of how it is sold (SID ProductSpecification).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_specification_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "product_line": {
+        "allowed_values": [
+          "mobility",
+          "home_internet",
+          "voice",
+          "business_connectivity",
+          "device",
+          "add_on"
+        ],
+        "role": "category",
+        "value_weights": {
+          "mobility": 0.5,
+          "home_internet": 0.18,
+          "device": 0.14,
+          "add_on": 0.08,
+          "voice": 0.05,
+          "business_connectivity": 0.05
+        }
+      },
+      "product_family": {
+        "allowed_values": [
+          "mobile",
+          "fiber_broadband",
+          "dsl_broadband",
+          "fixed_wireless",
+          "voip",
+          "dedicated_internet",
+          "ethernet",
+          "device",
+          "add_on"
+        ],
+        "role": "category"
+      },
+      "brand": {
+        "allowed_values": [
+          "main",
+          "prepaid_brand",
+          "business"
+        ],
+        "role": "category"
+      },
+      "lifecycle_status": {
+        "allowed_values": [
+          "in_study",
+          "in_design",
+          "in_test",
+          "active",
+          "launched",
+          "retired",
+          "obsolete",
+          "rejected"
+        ],
+        "role": "status"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "reference_data.calendar_date": {
+    "table": {
+      "description": "One row per day, with fiscal periods and holidays."
+    },
+    "columns": {
+      "calendar_date": {
+        "role": "identifier"
+      },
+      "year": {
+        "minimum": 1990,
+        "maximum": 2100,
+        "role": "other"
+      },
+      "quarter": {
+        "minimum": 1,
+        "maximum": 4,
+        "role": "other"
+      },
+      "month": {
+        "minimum": 1,
+        "maximum": 12,
+        "role": "other"
+      },
+      "fiscal_period": {
+        "role": "other"
+      },
+      "is_weekend": {
+        "role": "flag"
+      },
+      "is_holiday": {
+        "role": "flag"
+      }
+    }
+  },
+  "reference_data.geographic_area": {
+    "table": {
+      "description": "Geography: country, states, markets, rate centers (SID GeographicArea)."
+    },
+    "columns": {
+      "geographic_area_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "area_type": {
+        "allowed_values": [
+          "country",
+          "state",
+          "market",
+          "county",
+          "rate_center"
+        ],
+        "role": "category",
+        "value_weights": {
+          "market": 0.7,
+          "rate_center": 0.2,
+          "county": 0.1,
+          "state": 0.0,
+          "country": 0.0
+        }
+      },
+      "parent_geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "state_code": {
+        "role": "other"
+      }
+    }
+  },
+  "resource.resource_specification": {
+    "table": {
+      "description": "Kinds of resource: SIMs, handsets, routers, cells, nodes (SID ResourceSpecification)."
+    },
+    "columns": {
+      "resource_specification_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "resource_category": {
+        "allowed_values": [
+          "logical",
+          "physical"
+        ],
+        "role": "category",
+        "weights_by": {
+          "by": "resource_type",
+          "values": {
+            "handset": {
+              "physical": 1.0
+            },
+            "tablet": {
+              "physical": 1.0
+            },
+            "wearable": {
+              "physical": 1.0
+            },
+            "hotspot": {
+              "physical": 1.0
+            },
+            "ont": {
+              "physical": 1.0
+            },
+            "router": {
+              "physical": 1.0
+            },
+            "fwa_gateway": {
+              "physical": 1.0
+            },
+            "voip_adapter": {
+              "physical": 1.0
+            },
+            "sim": {
+              "physical": 1.0
+            },
+            "esim_profile": {
+              "logical": 1.0
+            },
+            "phone_number": {
+              "logical": 1.0
+            },
+            "cell_site": {
+              "physical": 1.0
+            },
+            "radio_cell": {
+              "physical": 1.0
+            },
+            "olt": {
+              "physical": 1.0
+            },
+            "dslam": {
+              "physical": 1.0
+            },
+            "iot_module": {
+              "physical": 1
+            },
+            "ethernet_aggregation": {
+              "physical": 1
+            }
+          }
+        }
+      },
+      "resource_type": {
+        "allowed_values": [
+          "phone_number",
+          "sim",
+          "esim_profile",
+          "handset",
+          "tablet",
+          "wearable",
+          "hotspot",
+          "ont",
+          "router",
+          "fwa_gateway",
+          "voip_adapter",
+          "cell_site",
+          "radio_cell",
+          "olt",
+          "dslam",
+          "iot_module",
+          "ethernet_aggregation"
+        ],
+        "role": "category",
+        "value_weights": {
+          "phone_number": 1,
+          "sim": 1,
+          "esim_profile": 1,
+          "handset": 1,
+          "tablet": 1,
+          "wearable": 1,
+          "hotspot": 1,
+          "ont": 1,
+          "router": 1,
+          "fwa_gateway": 1,
+          "voip_adapter": 1,
+          "cell_site": 1,
+          "radio_cell": 1,
+          "olt": 1,
+          "dslam": 1,
+          "iot_module": 1,
+          "ethernet_aggregation": 1
+        }
+      },
+      "model": {
+        "role": "category",
+        "weights_by": {
+          "by": "resource_type",
+          "values": {
+            "handset": {
+              "iPhone 16": 0.35,
+              "Galaxy S25": 0.25,
+              "Galaxy A35": 0.2,
+              "Pixel 9": 0.12,
+              "Moto G Power": 0.08
+            },
+            "tablet": {
+              "iPad 10th Gen": 0.6,
+              "Galaxy Tab A9": 0.4
+            },
+            "wearable": {
+              "Apple Watch Series 10": 0.65,
+              "Galaxy Watch 7": 0.35
+            },
+            "hotspot": {
+              "Inseego MiFi X Pro": 0.6,
+              "Netgear Nighthawk M6": 0.4
+            },
+            "ont": {
+              "Nokia XS-010X-Q ONT": 0.6,
+              "Calix GigaPoint ONT": 0.4
+            },
+            "router": {
+              "Calix GigaSpire": 0.5,
+              "Eero Pro 6E": 0.3,
+              "Arris SURFboard G36": 0.2
+            },
+            "fwa_gateway": {
+              "Nokia FastMile 5G": 0.55,
+              "Arcadyan KVD21": 0.45
+            },
+            "voip_adapter": {
+              "Cisco ATA 192": 0.6,
+              "Grandstream HT802": 0.4
+            },
+            "sim": {
+              "Standard SIM": 1.0
+            },
+            "esim_profile": {
+              "eSIM Profile": 1.0
+            },
+            "phone_number": {
+              "Phone Number": 1.0
+            },
+            "cell_site": {
+              "Ericsson AIR 6449": 0.5,
+              "Nokia AirScale": 0.5
+            },
+            "radio_cell": {
+              "Ericsson Radio 4480": 0.5,
+              "Samsung 5G Massive MIMO": 0.5
+            },
+            "olt": {
+              "Nokia Lightspan MF-14": 0.6,
+              "Calix E9-2": 0.4
+            },
+            "dslam": {
+              "Adtran TA5000": 0.6,
+              "Nokia ISAM 7330": 0.4
+            },
+            "iot_module": {
+              "Quectel RM520N": 1
+            },
+            "ethernet_aggregation": {
+              "Arista 7050X3": 1
+            }
+          }
+        },
+        "allowed_values": [
+          "Adtran TA5000",
+          "Apple Watch Series 10",
+          "Arcadyan KVD21",
+          "Arris SURFboard G36",
+          "Calix E9-2",
+          "Calix GigaPoint ONT",
+          "Calix GigaSpire",
+          "Cisco ATA 192",
+          "Eero Pro 6E",
+          "Ericsson AIR 6449",
+          "Ericsson Radio 4480",
+          "Galaxy A35",
+          "Galaxy S25",
+          "Galaxy Tab A9",
+          "Galaxy Watch 7",
+          "Grandstream HT802",
+          "Inseego MiFi X Pro",
+          "Moto G Power",
+          "Netgear Nighthawk M6",
+          "Nokia AirScale",
+          "Nokia FastMile 5G",
+          "Nokia ISAM 7330",
+          "Nokia Lightspan MF-14",
+          "Nokia XS-010X-Q ONT",
+          "Phone Number",
+          "Pixel 9",
+          "Samsung 5G Massive MIMO",
+          "Standard SIM",
+          "eSIM Profile",
+          "iPad 10th Gen",
+          "iPhone 16",
+          "Quectel RM520N",
+          "Arista 7050X3"
+        ]
+      },
+      "manufacturer": {
+        "role": "category",
+        "weights_by": {
+          "by": "model",
+          "values": {
+            "iPhone 16": {
+              "Apple": 1.0
+            },
+            "iPad 10th Gen": {
+              "Apple": 1.0
+            },
+            "Apple Watch Series 10": {
+              "Apple": 1.0
+            },
+            "Galaxy S25": {
+              "Samsung": 1.0
+            },
+            "Galaxy A35": {
+              "Samsung": 1.0
+            },
+            "Galaxy Tab A9": {
+              "Samsung": 1.0
+            },
+            "Galaxy Watch 7": {
+              "Samsung": 1.0
+            },
+            "Pixel 9": {
+              "Google": 1.0
+            },
+            "Moto G Power": {
+              "Motorola": 1.0
+            },
+            "Inseego MiFi X Pro": {
+              "Inseego": 1.0
+            },
+            "Netgear Nighthawk M6": {
+              "Netgear": 1.0
+            },
+            "Nokia XS-010X-Q ONT": {
+              "Nokia": 1.0
+            },
+            "Calix GigaPoint ONT": {
+              "Calix": 1.0
+            },
+            "Calix GigaSpire": {
+              "Calix": 1.0
+            },
+            "Eero Pro 6E": {
+              "Amazon": 1.0
+            },
+            "Arris SURFboard G36": {
+              "Arris": 1.0
+            },
+            "Nokia FastMile 5G": {
+              "Nokia": 1.0
+            },
+            "Arcadyan KVD21": {
+              "Arcadyan": 1.0
+            },
+            "Cisco ATA 192": {
+              "Cisco": 1.0
+            },
+            "Grandstream HT802": {
+              "Grandstream": 1.0
+            },
+            "Standard SIM": {
+              "Thales": 1.0
+            },
+            "eSIM Profile": {
+              "Thales": 1.0
+            },
+            "Phone Number": {
+              "none": 1.0
+            },
+            "Ericsson AIR 6449": {
+              "Ericsson": 1.0
+            },
+            "Nokia AirScale": {
+              "Nokia": 1.0
+            },
+            "Ericsson Radio 4480": {
+              "Ericsson": 1.0
+            },
+            "Samsung 5G Massive MIMO": {
+              "Samsung": 1.0
+            },
+            "Nokia Lightspan MF-14": {
+              "Nokia": 1.0
+            },
+            "Calix E9-2": {
+              "Calix": 1.0
+            },
+            "Adtran TA5000": {
+              "Adtran": 1.0
+            },
+            "Nokia ISAM 7330": {
+              "Nokia": 1.0
+            },
+            "Quectel RM520N": {
+              "Quectel": 1
+            },
+            "Arista 7050X3": {
+              "Arista": 1
+            }
+          }
+        },
+        "allowed_values": [
+          "Adtran",
+          "Amazon",
+          "Apple",
+          "Arcadyan",
+          "Arris",
+          "Calix",
+          "Cisco",
+          "Ericsson",
+          "Google",
+          "Grandstream",
+          "Inseego",
+          "Motorola",
+          "Netgear",
+          "Nokia",
+          "Samsung",
+          "Thales",
+          "none",
+          "Quectel",
+          "Arista"
+        ]
+      },
+      "technology": {
+        "allowed_values": [
+          "lte",
+          "nr",
+          "gpon",
+          "xgs_pon",
+          "vdsl2",
+          "ethernet",
+          "none"
+        ],
+        "role": "category",
+        "weights_by": {
+          "by": "resource_type",
+          "values": {
+            "handset": {
+              "nr": 0.7,
+              "lte": 0.3
+            },
+            "tablet": {
+              "lte": 0.6,
+              "nr": 0.4
+            },
+            "wearable": {
+              "lte": 1.0
+            },
+            "hotspot": {
+              "nr": 0.6,
+              "lte": 0.4
+            },
+            "ont": {
+              "gpon": 0.6,
+              "xgs_pon": 0.4
+            },
+            "router": {
+              "ethernet": 1.0
+            },
+            "fwa_gateway": {
+              "nr": 0.8,
+              "lte": 0.2
+            },
+            "voip_adapter": {
+              "ethernet": 1.0
+            },
+            "sim": {
+              "none": 1.0
+            },
+            "esim_profile": {
+              "none": 1.0
+            },
+            "phone_number": {
+              "none": 1.0
+            },
+            "cell_site": {
+              "nr": 0.6,
+              "lte": 0.4
+            },
+            "radio_cell": {
+              "nr": 0.6,
+              "lte": 0.4
+            },
+            "olt": {
+              "gpon": 0.5,
+              "xgs_pon": 0.5
+            },
+            "dslam": {
+              "vdsl2": 1.0
+            },
+            "iot_module": {
+              "nr": 0.7,
+              "lte": 0.3
+            },
+            "ethernet_aggregation": {
+              "ethernet": 1
+            }
+          }
+        }
+      },
+      "lifecycle_status": {
+        "allowed_values": [
+          "active",
+          "end_of_sale",
+          "retired"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "sales_marketing.market_segment": {
+    "table": {
+      "description": "Market segments that offerings and campaigns target (SID MarketSegment)."
+    },
+    "columns": {
+      "market_segment_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "segment_type": {
+        "allowed_values": [
+          "consumer",
+          "small_business",
+          "enterprise",
+          "government",
+          "wholesale"
+        ],
+        "role": "category"
+      },
+      "description": {
+        "role": "other"
+      }
+    }
+  },
+  "service.service_specification": {
+    "table": {
+      "description": "Kinds of service, customer-facing or resource-facing (SID ServiceSpecification).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "service_specification_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "specification_type": {
+        "allowed_values": [
+          "customer_facing",
+          "resource_facing"
+        ],
+        "role": "category",
+        "value_weights": {
+          "customer_facing": 0.6,
+          "resource_facing": 0.4
+        }
+      },
+      "service_type": {
+        "allowed_values": [
+          "mobile_voice",
+          "mobile_data",
+          "messaging",
+          "fiber_broadband",
+          "fixed_wireless",
+          "dsl_broadband",
+          "voip",
+          "dedicated_internet",
+          "ethernet"
+        ],
+        "role": "category"
+      },
+      "lifecycle_status": {
+        "allowed_values": [
+          "in_design",
+          "active",
+          "retired"
+        ],
+        "role": "status"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "business_performance.care_daily_kpi": {
+    "table": {
+      "description": "Daily care KPIs by channel."
+    },
+    "columns": {
+      "care_daily_kpi_id": {
+        "role": "identifier"
+      },
+      "kpi_date": {
+        "role": "created_at"
+      },
+      "channel": {
+        "allowed_values": [
+          "call_center",
+          "chat",
+          "app",
+          "store",
+          "social",
+          "email",
+          "ivr"
+        ],
+        "role": "category"
+      },
+      "interactions": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "other"
+      },
+      "first_contact_resolution_rate": {
+        "minimum": 0,
+        "maximum": 1,
+        "role": "rate"
+      },
+      "avg_handle_seconds": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "duration"
+      },
+      "tickets_opened": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "other"
+      }
+    }
+  },
+  "business_performance.network_daily_kpi": {
+    "table": {
+      "description": "Daily network KPIs by market and technology."
+    },
+    "columns": {
+      "network_daily_kpi_id": {
+        "role": "identifier"
+      },
+      "kpi_date": {
+        "role": "created_at"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "technology": {
+        "allowed_values": [
+          "lte",
+          "nr",
+          "fiber",
+          "fixed_wireless",
+          "dsl"
+        ],
+        "role": "category"
+      },
+      "availability_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "dropped_call_rate": {
+        "minimum": 0,
+        "maximum": 1,
+        "role": "rate"
+      },
+      "avg_download_mbps": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "measure"
+      },
+      "incidents": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "other"
+      }
+    }
+  },
+  "business_performance.revenue_month_summary": {
+    "table": {
+      "description": "Billed revenue and ARPU by month, product line and market."
+    },
+    "columns": {
+      "revenue_month_summary_id": {
+        "role": "identifier"
+      },
+      "month_start": {
+        "role": "start_time"
+      },
+      "product_line": {
+        "allowed_values": [
+          "mobility",
+          "home_internet",
+          "voice",
+          "business_connectivity",
+          "device",
+          "add_on"
+        ],
+        "role": "category"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "billed_revenue": {
+        "minimum": -1000000,
+        "maximum": 10000000000,
+        "role": "amount"
+      },
+      "active_services": {
+        "minimum": 0,
+        "maximum": 1000000000,
+        "role": "other"
+      },
+      "arpu": {
+        "minimum": -1000,
+        "maximum": 100000,
+        "role": "amount"
+      }
+    }
+  },
+  "party.individual": {
+    "table": {
+      "description": "A person (SID Individual)."
+    },
+    "columns": {
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "given_name": {
+        "role": "name"
+      },
+      "family_name": {
+        "role": "name"
+      },
+      "birth_date": {
+        "role": "event_date"
+      },
+      "preferred_language": {
+        "allowed_values": [
+          "en",
+          "es",
+          "other"
+        ],
+        "role": "category"
+      }
+    }
+  },
+  "party.organization": {
+    "table": {
+      "description": "A company, government body or other organisation (SID Organization)."
+    },
+    "columns": {
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "legal_name": {
+        "role": "name"
+      },
+      "trading_name": {
+        "role": "name"
+      },
+      "organization_type": {
+        "allowed_values": [
+          "company",
+          "government",
+          "non_profit",
+          "sole_proprietor"
+        ],
+        "role": "category"
+      },
+      "industry_code": {
+        "role": "other"
+      },
+      "employee_count": {
+        "minimum": 1,
+        "maximum": 1000000,
+        "role": "quantity"
+      },
+      "tax_id_masked": {
+        "role": "other"
+      }
+    }
+  },
+  "party.party_consent": {
+    "table": {
+      "description": "Consents given or withdrawn by a party, including CPNI (SID PartyPrivacyAgreement).",
+      "end_share": 0.22
+    },
+    "columns": {
+      "party_consent_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "consent_type": {
+        "allowed_values": [
+          "marketing_email",
+          "marketing_sms",
+          "cpni_sharing",
+          "data_analytics",
+          "third_party_sharing"
+        ],
+        "role": "category"
+      },
+      "consent_status": {
+        "allowed_values": [
+          "granted",
+          "withdrawn"
+        ],
+        "role": "status"
+      },
+      "capture_channel": {
+        "allowed_values": [
+          "online",
+          "app",
+          "store",
+          "phone"
+        ],
+        "role": "category"
+      },
+      "granted_at": {
+        "role": "event_time"
+      },
+      "withdrawn_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "party.party_identification": {
+    "table": {
+      "description": "Identity documents checked for a party (SID PartyIdentification)."
+    },
+    "columns": {
+      "party_identification_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "identification_type": {
+        "allowed_values": [
+          "drivers_license",
+          "passport",
+          "state_id",
+          "business_registration",
+          "tax_id"
+        ],
+        "role": "category"
+      },
+      "identification_number_masked": {
+        "role": "other"
+      },
+      "issuing_authority": {
+        "role": "other"
+      },
+      "verified_at": {
+        "role": "event_time"
+      },
+      "expiry_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "party.party_role": {
+    "table": {
+      "description": "A role a party plays: customer, contact, authorised user, partner contact, employee (SID PartyRole).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "party_role_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "role_type": {
+        "allowed_values": [
+          "customer",
+          "billing_contact",
+          "technical_contact",
+          "authorized_user",
+          "partner_contact",
+          "employee"
+        ],
+        "role": "category"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.product_offering": {
+    "table": {
+      "description": "What is sold: plans, devices, add-ons and bundles (SID ProductOffering).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_offering_id": {
+        "role": "identifier"
+      },
+      "product_specification_id": {
+        "role": "foreign_key"
+      },
+      "name": {
+        "role": "name"
+      },
+      "offering_type": {
+        "allowed_values": [
+          "plan",
+          "device",
+          "add_on",
+          "bundle"
+        ],
+        "role": "category"
+      },
+      "payment_type": {
+        "allowed_values": [
+          "postpaid",
+          "prepaid",
+          "one_time"
+        ],
+        "role": "category"
+      },
+      "market_segment_id": {
+        "role": "foreign_key"
+      },
+      "is_bundle": {
+        "role": "flag",
+        "value_weights": {
+          "true": 0.0,
+          "false": 1.0
+        }
+      },
+      "lifecycle_status": {
+        "allowed_values": [
+          "in_study",
+          "in_design",
+          "in_test",
+          "active",
+          "launched",
+          "retired",
+          "obsolete",
+          "rejected"
+        ],
+        "role": "status"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.product_spec_characteristic": {
+    "table": {
+      "description": "Attributes a product specification defines, e.g. data allowance, speed, storage, colour (SID ProductSpecCharacteristic).",
+      "characteristics": {
+        "by": "product_family",
+        "items": [
+          {
+            "name": "data_cap",
+            "for": [
+              "fiber_broadband",
+              "dsl_broadband",
+              "fixed_wireless"
+            ],
+            "values": [
+              "unlimited"
+            ],
+            "weights": [
+              1
+            ]
+          },
+          {
+            "name": "data_allowance_gb",
+            "for": [
+              "mobile"
+            ],
+            "value_type": "string",
+            "unit": "GB",
+            "values": [
+              "5",
+              "15",
+              "50",
+              "unlimited"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "hotspot_gb",
+            "for": [
+              "mobile"
+            ],
+            "value_type": "number",
+            "unit": "GB",
+            "values": [
+              "0",
+              "5",
+              "15",
+              "50"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "network_access",
+            "for": [
+              "mobile"
+            ],
+            "values": [
+              "5g",
+              "lte"
+            ],
+            "weights": [
+              0.85,
+              0.15
+            ]
+          },
+          {
+            "name": "included_minutes",
+            "for": [
+              "voip"
+            ],
+            "values": [
+              "1000"
+            ],
+            "weights": [
+              1
+            ]
+          },
+          {
+            "name": "international_calling",
+            "for": [
+              "voip"
+            ],
+            "values": [
+              "none",
+              "mexico_canada",
+              "world"
+            ],
+            "weights": [
+              0.6,
+              0.3,
+              0.1
+            ]
+          },
+          {
+            "name": "service_tier",
+            "for": [
+              "dedicated_internet",
+              "ethernet"
+            ],
+            "values": [
+              "standard",
+              "premium"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "device"
+            ],
+            "value_type": "number",
+            "unit": "GB",
+            "values": [
+              "128",
+              "256",
+              "512"
+            ],
+            "weights": [
+              0.45,
+              0.4,
+              0.15
+            ],
+            "per_instance": true,
+            "configurable": true
+          },
+          {
+            "name": "color",
+            "for": [
+              "device"
+            ],
+            "values": [
+              "black",
+              "white",
+              "blue",
+              "silver"
+            ],
+            "weights": [
+              0.4,
+              0.2,
+              0.2,
+              0.2
+            ],
+            "per_instance": true,
+            "configurable": true
+          },
+          {
+            "name": "add_on_type",
+            "for": [
+              "add_on"
+            ],
+            "values": [
+              "international_pass",
+              "hotspot_boost",
+              "device_protection",
+              "streaming"
+            ],
+            "weights": [
+              0.25,
+              0.25,
+              0.35,
+              0.15
+            ]
+          },
+          {
+            "name": "download_speed_mbps",
+            "for": [
+              "fiber_broadband"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "300",
+              "1000",
+              "2000",
+              "5000"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "upload_speed_mbps",
+            "for": [
+              "fiber_broadband"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "300",
+              "1000",
+              "2000",
+              "5000"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "download_speed_mbps",
+            "for": [
+              "dsl_broadband"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "25",
+              "50",
+              "100"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "upload_speed_mbps",
+            "for": [
+              "dsl_broadband"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "5",
+              "10",
+              "20"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "download_speed_mbps",
+            "for": [
+              "fixed_wireless"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "100",
+              "300"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "upload_speed_mbps",
+            "for": [
+              "fixed_wireless"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "10",
+              "30"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "committed_bandwidth_mbps",
+            "for": [
+              "dedicated_internet"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "100",
+              "1000",
+              "10000"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "committed_bandwidth_mbps",
+            "for": [
+              "ethernet"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "100",
+              "1000",
+              "10000"
+            ],
+            "ordered": true
+          }
+        ]
+      }
+    },
+    "columns": {
+      "product_spec_characteristic_id": {
+        "role": "identifier"
+      },
+      "product_specification_id": {
+        "role": "foreign_key"
+      },
+      "name": {
+        "role": "name"
+      },
+      "value_type": {
+        "allowed_values": [
+          "string",
+          "number",
+          "boolean",
+          "date"
+        ],
+        "role": "category"
+      },
+      "unit_of_measure": {
+        "role": "other"
+      },
+      "is_configurable": {
+        "role": "flag"
+      },
+      "allowed_values": {
+        "role": "other"
+      }
+    }
+  },
+  "product.product_spec_service_spec": {
+    "table": {
+      "description": "Which service specifications realise a product specification (SID ProductSpecification to ServiceSpecification)."
+    },
+    "columns": {
+      "product_spec_service_spec_id": {
+        "role": "identifier"
+      },
+      "product_specification_id": {
+        "role": "foreign_key"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "reference_data.geographic_address": {
+    "table": {
+      "description": "Postal and service addresses (SID GeographicAddress)."
+    },
+    "columns": {
+      "geographic_address_id": {
+        "role": "identifier"
+      },
+      "street_line1": {
+        "role": "address"
+      },
+      "street_line2": {
+        "role": "address"
+      },
+      "city": {
+        "role": "other"
+      },
+      "state_code": {
+        "role": "other"
+      },
+      "postal_code": {
+        "role": "other"
+      },
+      "country_code": {
+        "allowed_values": [
+          "US"
+        ],
+        "role": "category"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "latitude": {
+        "minimum": -90,
+        "maximum": 90,
+        "role": "geo"
+      },
+      "longitude": {
+        "minimum": -180,
+        "maximum": 180,
+        "role": "geo"
+      }
+    }
+  },
+  "reference_data.tax_jurisdiction": {
+    "table": {
+      "description": "Authorities that tax telecom services: federal, state, county, city."
+    },
+    "columns": {
+      "tax_jurisdiction_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "jurisdiction_level": {
+        "allowed_values": [
+          "federal",
+          "state",
+          "county",
+          "city",
+          "special_district"
+        ],
+        "role": "category"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "resource.access_node": {
+    "table": {
+      "description": "Fixed-network access equipment: OLTs, DSLAMs, Ethernet aggregation (SID PhysicalResource)."
+    },
+    "columns": {
+      "access_node_id": {
+        "role": "identifier"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      },
+      "node_type": {
+        "allowed_values": [
+          "olt",
+          "dslam",
+          "ethernet_aggregation"
+        ],
+        "role": "category"
+      },
+      "technology": {
+        "allowed_values": [
+          "gpon",
+          "xgs_pon",
+          "vdsl2",
+          "ethernet"
+        ],
+        "role": "category"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "port_count": {
+        "minimum": 1,
+        "maximum": 100000,
+        "role": "quantity"
+      },
+      "ports_in_use": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "other"
+      },
+      "administrative_state": {
+        "allowed_values": [
+          "locked",
+          "unlocked",
+          "shutdown"
+        ],
+        "role": "status"
+      },
+      "operational_state": {
+        "allowed_values": [
+          "enable",
+          "disable"
+        ],
+        "role": "status"
+      },
+      "commissioned_date": {
+        "role": "start_time"
+      }
+    }
+  },
+  "resource.cell_site": {
+    "table": {
+      "description": "Mobile cell sites: towers, rooftops, small cells (SID PhysicalResource).",
+      "temporal_order": [
+        [
+          "commissioned_date",
+          "decommissioned_date"
+        ]
+      ]
+    },
+    "columns": {
+      "cell_site_id": {
+        "role": "identifier"
+      },
+      "site_name": {
+        "role": "name"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "latitude": {
+        "minimum": -90,
+        "maximum": 90,
+        "role": "geo"
+      },
+      "longitude": {
+        "minimum": -180,
+        "maximum": 180,
+        "role": "geo"
+      },
+      "site_type": {
+        "allowed_values": [
+          "macro",
+          "small_cell",
+          "indoor_das"
+        ],
+        "role": "category"
+      },
+      "structure_ownership": {
+        "allowed_values": [
+          "owned",
+          "leased_tower",
+          "rooftop_lease"
+        ],
+        "role": "category"
+      },
+      "site_status": {
+        "allowed_values": [
+          "planned",
+          "in_service",
+          "decommissioned"
+        ],
+        "role": "status"
+      },
+      "commissioned_date": {
+        "role": "start_time"
+      },
+      "decommissioned_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "resource.network_incident": {
+    "table": {
+      "description": "Outages and degradations in the network, with cause and scale.",
+      "temporal_order": [
+        [
+          "started_at",
+          "resolved_at"
+        ]
+      ],
+      "durations": {
+        "by": "root_cause_category",
+        "hours": {
+          "power": [
+            1,
+            8
+          ],
+          "fiber_cut": [
+            4,
+            36
+          ],
+          "equipment": [
+            1,
+            12
+          ],
+          "software": [
+            0.5,
+            6
+          ],
+          "weather": [
+            2,
+            24
+          ],
+          "third_party": [
+            2,
+            24
+          ]
+        }
+      }
+    },
+    "columns": {
+      "network_incident_id": {
+        "role": "identifier"
+      },
+      "incident_type": {
+        "allowed_values": [
+          "outage",
+          "degradation",
+          "planned_maintenance"
+        ],
+        "role": "category"
+      },
+      "root_cause_category": {
+        "allowed_values": [
+          "power",
+          "fiber_cut",
+          "equipment",
+          "software",
+          "weather",
+          "third_party"
+        ],
+        "role": "category"
+      },
+      "severity": {
+        "allowed_values": [
+          "sev1",
+          "sev2",
+          "sev3",
+          "sev4"
+        ],
+        "role": "category"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "started_at": {
+        "role": "start_time"
+      },
+      "resolved_at": {
+        "role": "end_time"
+      },
+      "customers_affected": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "other"
+      }
+    }
+  },
+  "resource.phone_number": {
+    "table": {
+      "description": "Telephone numbers, mobile and fixed (SID LogicalResource: TelephoneNumber)."
+    },
+    "columns": {
+      "phone_number_id": {
+        "role": "identifier"
+      },
+      "phone_number": {
+        "role": "phone"
+      },
+      "number_type": {
+        "allowed_values": [
+          "mobile",
+          "geographic",
+          "toll_free"
+        ],
+        "role": "category"
+      },
+      "number_status": {
+        "allowed_values": [
+          "available",
+          "reserved",
+          "assigned",
+          "ported_out",
+          "quarantined"
+        ],
+        "role": "status"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "assigned_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "resource.resource_spec_characteristic": {
+    "table": {
+      "description": "Attributes a resource specification defines, e.g. supported bands, port speed, Wi-Fi standard (SID ResourceSpecCharacteristic).",
+      "characteristics": {
+        "by": "model",
+        "items": [
+          {
+            "name": "storage_gb",
+            "for": [
+              "iPhone 16"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512"
+            ],
+            "default": "128"
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "Galaxy S25"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512"
+            ],
+            "default": "256"
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "Galaxy A35"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512"
+            ],
+            "default": "128"
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "Pixel 9"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512"
+            ],
+            "default": "128"
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "Moto G Power"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512"
+            ],
+            "default": "128"
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "iPad 10th Gen"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512",
+              "64"
+            ],
+            "default": "64"
+          },
+          {
+            "name": "storage_gb",
+            "for": [
+              "Galaxy Tab A9"
+            ],
+            "unit": "GB",
+            "value_type": "number",
+            "values": [
+              "128",
+              "256",
+              "512",
+              "64"
+            ],
+            "default": "64"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "iPhone 16"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Galaxy S25"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Galaxy A35"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Pixel 9"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Moto G Power"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "iPad 10th Gen"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Galaxy Tab A9"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "false"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Inseego MiFi X Pro"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Netgear Nighthawk M6"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "true"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Apple Watch Series 10"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "false"
+          },
+          {
+            "name": "5g_capable",
+            "for": [
+              "Galaxy Watch 7"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "default": "false"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Calix GigaSpire"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Eero Pro 6E"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6e"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Arris SURFboard G36"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Nokia FastMile 5G"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Arcadyan KVD21"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Inseego MiFi X Pro"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6"
+          },
+          {
+            "name": "wifi_standard",
+            "for": [
+              "Netgear Nighthawk M6"
+            ],
+            "values": [
+              "wifi_6",
+              "wifi_6e",
+              "wifi_7"
+            ],
+            "default": "wifi_6e"
+          },
+          {
+            "name": "pon_type",
+            "for": [
+              "Nokia XS-010X-Q ONT"
+            ],
+            "values": [
+              "xgs_pon",
+              "gpon"
+            ],
+            "default": "xgs_pon"
+          },
+          {
+            "name": "pon_type",
+            "for": [
+              "Calix GigaPoint ONT"
+            ],
+            "values": [
+              "xgs_pon",
+              "gpon"
+            ],
+            "default": "gpon"
+          },
+          {
+            "name": "pon_type",
+            "for": [
+              "Nokia Lightspan MF-14"
+            ],
+            "values": [
+              "xgs_pon",
+              "gpon"
+            ],
+            "default": "xgs_pon"
+          },
+          {
+            "name": "pon_type",
+            "for": [
+              "Calix E9-2"
+            ],
+            "values": [
+              "xgs_pon",
+              "gpon"
+            ],
+            "default": "xgs_pon"
+          },
+          {
+            "name": "form_factor",
+            "for": [
+              "Standard SIM"
+            ],
+            "values": [
+              "nano",
+              "micro"
+            ],
+            "default": "nano"
+          },
+          {
+            "name": "profile_type",
+            "for": [
+              "eSIM Profile"
+            ],
+            "values": [
+              "consumer",
+              "m2m"
+            ],
+            "default": "consumer"
+          },
+          {
+            "name": "band_class",
+            "for": [
+              "Ericsson AIR 6449"
+            ],
+            "values": [
+              "low_band",
+              "mid_band"
+            ],
+            "default": "mid_band"
+          },
+          {
+            "name": "band_class",
+            "for": [
+              "Nokia AirScale"
+            ],
+            "values": [
+              "low_band",
+              "mid_band"
+            ],
+            "default": "mid_band"
+          },
+          {
+            "name": "band_class",
+            "for": [
+              "Ericsson Radio 4480"
+            ],
+            "values": [
+              "low_band",
+              "mid_band"
+            ],
+            "default": "low_band"
+          },
+          {
+            "name": "band_class",
+            "for": [
+              "Samsung 5G Massive MIMO"
+            ],
+            "values": [
+              "low_band",
+              "mid_band"
+            ],
+            "default": "mid_band"
+          }
+        ]
+      }
+    },
+    "columns": {
+      "resource_spec_characteristic_id": {
+        "role": "identifier"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      },
+      "name": {
+        "role": "name"
+      },
+      "value_type": {
+        "allowed_values": [
+          "string",
+          "number",
+          "boolean",
+          "date"
+        ],
+        "role": "category"
+      },
+      "unit_of_measure": {
+        "role": "other"
+      },
+      "is_configurable": {
+        "role": "flag"
+      },
+      "characteristic_value": {
+        "role": "other"
+      }
+    }
+  },
+  "risk_security.party_credit_profile": {
+    "table": {
+      "description": "Credit checks and risk ratings for a party (SID PartyCreditProfile)."
+    },
+    "columns": {
+      "party_credit_profile_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "credit_score": {
+        "minimum": 300,
+        "maximum": 850,
+        "role": "amount",
+        "ranges": {
+          "by": "credit_risk_rating",
+          "values": {
+            "low": [
+              700,
+              850
+            ],
+            "medium": [
+              620,
+              699
+            ],
+            "high": [
+              450,
+              619
+            ]
+          }
+        }
+      },
+      "credit_risk_rating": {
+        "allowed_values": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "role": "category",
+        "value_weights": {
+          "low": 0.5,
+          "medium": 0.32,
+          "high": 0.18
+        }
+      },
+      "deposit_required_amount": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount",
+        "ranges": {
+          "by": "credit_risk_rating",
+          "values": {
+            "medium": [
+              100,
+              250
+            ],
+            "high": [
+              200,
+              500
+            ]
+          }
+        },
+        "null_when": {
+          "credit_risk_rating": [
+            "low"
+          ]
+        }
+      },
+      "assessed_at": {
+        "role": "event_time"
+      },
+      "valid_until": {
+        "role": "end_time"
+      }
+    }
+  },
+  "sales_marketing.marketing_campaign": {
+    "table": {
+      "description": "Acquisition, retention and upsell campaigns (SID MarketingCampaign).",
+      "temporal_order": [
+        [
+          "start_date",
+          "end_date"
+        ]
+      ],
+      "end_share": 1,
+      "durations": {
+        "by": "campaign_type",
+        "hours": {
+          "acquisition": [
+            720,
+            2160
+          ],
+          "retention": [
+            720,
+            2160
+          ],
+          "upsell": [
+            720,
+            2160
+          ],
+          "win_back": [
+            720,
+            2160
+          ],
+          "awareness": [
+            720,
+            2160
+          ]
+        }
+      }
+    },
+    "columns": {
+      "marketing_campaign_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "campaign_type": {
+        "allowed_values": [
+          "acquisition",
+          "retention",
+          "upsell",
+          "win_back",
+          "awareness"
+        ],
+        "role": "category",
+        "value_weights": {
+          "acquisition": 0.2,
+          "retention": 0.3,
+          "upsell": 0.3,
+          "win_back": 0.1,
+          "awareness": 0.1
+        }
+      },
+      "campaign_channel": {
+        "allowed_values": [
+          "email",
+          "sms",
+          "direct_mail",
+          "digital",
+          "tv",
+          "retail"
+        ],
+        "role": "category"
+      },
+      "market_segment_id": {
+        "role": "foreign_key"
+      },
+      "budget_amount": {
+        "minimum": 0,
+        "maximum": 1000000000,
+        "role": "amount"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "end_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.resource_facing_service": {
+    "table": {
+      "description": "Network services that customer-facing services run on; one can support several (SID ResourceFacingService).",
+      "temporal_order": [
+        [
+          "start_date",
+          "end_date"
+        ]
+      ]
+    },
+    "columns": {
+      "resource_facing_service_id": {
+        "role": "identifier"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      },
+      "service_status": {
+        "allowed_values": [
+          "feasibility_checked",
+          "designed",
+          "reserved",
+          "inactive",
+          "active",
+          "terminated"
+        ],
+        "role": "status"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "end_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_spec_characteristic": {
+    "table": {
+      "description": "Attributes a service specification defines, e.g. guaranteed speed, latency target, VLAN (SID ServiceSpecCharacteristic).",
+      "characteristics": {
+        "by": "service_type",
+        "items": [
+          {
+            "name": "access_technology",
+            "for": [
+              "fiber_broadband"
+            ],
+            "values": [
+              "xgs_pon",
+              "gpon"
+            ],
+            "weights": [
+              0.4,
+              0.6
+            ]
+          },
+          {
+            "name": "line_profile",
+            "for": [
+              "dsl_broadband"
+            ],
+            "values": [
+              "vdsl2_17a",
+              "adsl2plus"
+            ],
+            "weights": [
+              0.7,
+              0.3
+            ]
+          },
+          {
+            "name": "radio_band",
+            "for": [
+              "fixed_wireless"
+            ],
+            "values": [
+              "n41",
+              "n71",
+              "n77"
+            ],
+            "weights": [
+              0.5,
+              0.2,
+              0.3
+            ]
+          },
+          {
+            "name": "volte_enabled",
+            "for": [
+              "mobile_voice"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "weights": [
+              0.95,
+              0.05
+            ]
+          },
+          {
+            "name": "wifi_calling",
+            "for": [
+              "mobile_voice"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "weights": [
+              0.6,
+              0.4
+            ]
+          },
+          {
+            "name": "qos_class",
+            "for": [
+              "mobile_data"
+            ],
+            "values": [
+              "qci9",
+              "qci8",
+              "qci6"
+            ],
+            "weights": [
+              0.8,
+              0.15,
+              0.05
+            ]
+          },
+          {
+            "name": "rcs_enabled",
+            "for": [
+              "messaging"
+            ],
+            "value_type": "boolean",
+            "values": [
+              "true",
+              "false"
+            ],
+            "weights": [
+              0.7,
+              0.3
+            ]
+          },
+          {
+            "name": "codec",
+            "for": [
+              "voip"
+            ],
+            "values": [
+              "G.711",
+              "G.729",
+              "Opus"
+            ],
+            "weights": [
+              0.6,
+              0.25,
+              0.15
+            ]
+          },
+          {
+            "name": "ip_block",
+            "for": [
+              "dedicated_internet"
+            ],
+            "values": [
+              "/30",
+              "/29",
+              "/28",
+              "/27"
+            ],
+            "weights": [
+              0.3,
+              0.4,
+              0.2,
+              0.1
+            ]
+          },
+          {
+            "name": "evc_type",
+            "for": [
+              "ethernet"
+            ],
+            "values": [
+              "E-Line",
+              "E-LAN",
+              "E-Access"
+            ],
+            "weights": [
+              0.6,
+              0.25,
+              0.15
+            ]
+          },
+          {
+            "name": "download_speed_mbps",
+            "for": [
+              "fiber_broadband"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "50",
+              "100"
+            ],
+            "ordered": true
+          },
+          {
+            "name": "download_speed_mbps",
+            "for": [
+              "fixed_wireless"
+            ],
+            "value_type": "number",
+            "unit": "Mbps",
+            "values": [
+              "50",
+              "100"
+            ],
+            "ordered": true
+          }
+        ]
+      }
+    },
+    "columns": {
+      "service_spec_characteristic_id": {
+        "role": "identifier"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      },
+      "name": {
+        "role": "name"
+      },
+      "value_type": {
+        "allowed_values": [
+          "string",
+          "number",
+          "boolean",
+          "date"
+        ],
+        "role": "category"
+      },
+      "unit_of_measure": {
+        "role": "other"
+      },
+      "is_configurable": {
+        "role": "flag"
+      }
+    }
+  },
+  "service.service_spec_resource_spec": {
+    "table": {
+      "description": "Which resource specifications a service specification needs (SID ServiceSpecification to ResourceSpecification)."
+    },
+    "columns": {
+      "service_spec_resource_spec_id": {
+        "role": "identifier"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "supply_chain.partner": {
+    "table": {
+      "description": "Suppliers and partners: device makers, network vendors, roaming and interconnect carriers, dealers, MVNOs, contractors (SID Partner)."
+    },
+    "columns": {
+      "partner_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "partner_type": {
+        "allowed_values": [
+          "device_manufacturer",
+          "network_vendor",
+          "roaming_operator",
+          "interconnect_carrier",
+          "authorized_dealer",
+          "mvno",
+          "field_contractor"
+        ],
+        "role": "category",
+        "value_weights": {
+          "device_manufacturer": 0.1,
+          "network_vendor": 0.1,
+          "roaming_operator": 0.3,
+          "interconnect_carrier": 0.12,
+          "authorized_dealer": 0.12,
+          "mvno": 0.08,
+          "field_contractor": 0.18
+        }
+      },
+      "partner_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "terminated"
+        ],
+        "role": "status"
+      },
+      "country_code": {
+        "role": "other"
+      },
+      "onboarded_date": {
+        "role": "start_time"
+      }
+    }
+  },
+  "automation.network_intent": {
+    "table": {
+      "description": "Optional desired network outcome attached to an access node.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "network_intent_id": {
+        "role": "identifier"
+      },
+      "access_node_id": {
+        "role": "foreign_key"
+      },
+      "objective": {
+        "allowed_values": [
+          "restore_availability",
+          "reduce_congestion"
+        ],
+        "role": "category"
+      },
+      "target_utilization_pct": {
+        "minimum": 30,
+        "maximum": 80,
+        "role": "rate"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "billing.usage_tariff": {
+    "table": {
+      "description": "Effective-dated allowance and unit price used to calculate usage charges.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "usage_tariff_id": {
+        "role": "identifier"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "usage_kind": {
+        "allowed_values": [
+          "data",
+          "voice",
+          "sms",
+          "roaming_data",
+          "roaming_voice",
+          "broadband"
+        ],
+        "role": "category"
+      },
+      "unit_of_measure": {
+        "allowed_values": [
+          "gb",
+          "minute",
+          "message"
+        ],
+        "role": "category"
+      },
+      "monthly_allowance": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "other"
+      },
+      "unit_rate": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "rate"
+      },
+      "sold_download_mbps": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "measure"
+      },
+      "currency_code": {
+        "allowed_values": [
+          "USD"
+        ],
+        "role": "category"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "customer.customer": {
+    "table": {
+      "description": "A party in the customer role (SID Customer).",
+      "temporal_order": [
+        [
+          "customer_since",
+          "closed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "customer_id": {
+        "role": "identifier"
+      },
+      "party_role_id": {
+        "role": "foreign_key"
+      },
+      "customer_segment": {
+        "allowed_values": [
+          "consumer",
+          "small_business",
+          "enterprise",
+          "government",
+          "wholesale"
+        ],
+        "role": "category",
+        "value_weights": {
+          "consumer": 0.84,
+          "small_business": 0.1,
+          "enterprise": 0.04,
+          "government": 0.02
+        }
+      },
+      "customer_status": {
+        "allowed_values": [
+          "prospect",
+          "active",
+          "suspended",
+          "closed"
+        ],
+        "role": "status"
+      },
+      "customer_since": {
+        "role": "start_time"
+      },
+      "home_geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "closed_at": {
+        "role": "end_time",
+        "description": "Actual closure of the whole customer relationship, not cancellation of one owned product or service"
+      }
+    }
+  },
+  "party.contact_medium": {
+    "table": {
+      "description": "How to reach a party: email, phone, postal address (SID ContactMedium).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "contact_medium_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "medium_type": {
+        "allowed_values": [
+          "email",
+          "mobile_phone",
+          "landline",
+          "postal_address"
+        ],
+        "role": "category"
+      },
+      "contact_value": {
+        "role": "other"
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "is_preferred": {
+        "role": "flag"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.bundled_product_offering": {
+    "table": {
+      "description": "Which offerings a bundle contains (SID BundledProductOffering)."
+    },
+    "columns": {
+      "bundled_product_offering_id": {
+        "role": "identifier"
+      },
+      "bundle_product_offering_id": {
+        "role": "foreign_key"
+      },
+      "component_product_offering_id": {
+        "role": "foreign_key"
+      },
+      "min_quantity": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "quantity"
+      },
+      "max_quantity": {
+        "minimum": 1,
+        "maximum": 100,
+        "role": "quantity"
+      }
+    }
+  },
+  "product.product_offering_price": {
+    "table": {
+      "description": "Prices of an offering: recurring, one-time, usage and installment (SID ProductOfferingPrice).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_offering_price_id": {
+        "role": "identifier"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "price_type": {
+        "allowed_values": [
+          "recurring",
+          "one_time",
+          "usage",
+          "installment"
+        ],
+        "role": "category",
+        "value_weights": {
+          "recurring": 0.85,
+          "one_time": 0.07,
+          "usage": 0.04,
+          "installment": 0.04
+        }
+      },
+      "recurring_period": {
+        "allowed_values": [
+          "month",
+          "year"
+        ],
+        "role": "category",
+        "value_weights": {
+          "month": 0.95,
+          "year": 0.05
+        },
+        "null_when": {
+          "price_type": [
+            "one_time",
+            "usage",
+            "installment"
+          ]
+        }
+      },
+      "unit_of_measure": {
+        "allowed_values": [
+          "gb",
+          "minute",
+          "message",
+          "line"
+        ],
+        "role": "category",
+        "null_when": {
+          "price_type": [
+            "recurring",
+            "one_time",
+            "installment"
+          ]
+        }
+      },
+      "amount": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount"
+      },
+      "currency_code": {
+        "allowed_values": [
+          "USD"
+        ],
+        "role": "category"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "reference_data.geographic_site": {
+    "table": {
+      "description": "Premises: homes, apartment buildings, business sites, and whether fiber passes them (SID GeographicSite)."
+    },
+    "columns": {
+      "geographic_site_id": {
+        "role": "identifier"
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "site_type": {
+        "allowed_values": [
+          "single_family",
+          "multi_dwelling_unit",
+          "business_premises"
+        ],
+        "role": "category"
+      },
+      "living_units": {
+        "minimum": 1,
+        "maximum": 10000,
+        "role": "quantity"
+      },
+      "serviceability_status": {
+        "allowed_values": [
+          "not_passed",
+          "passed_not_serviceable",
+          "serviceable",
+          "connected"
+        ],
+        "role": "status",
+        "value_weights": {
+          "not_passed": 0.22,
+          "passed_not_serviceable": 0.1,
+          "serviceable": 0.28,
+          "connected": 0.4
+        }
+      },
+      "fiber_passed_date": {
+        "role": "event_date",
+        "null_when": {
+          "serviceability_status": [
+            "not_passed"
+          ]
+        }
+      },
+      "fiber_serviceable_date": {
+        "role": "event_date",
+        "offset": {
+          "from": "fiber_passed_date",
+          "days": [
+            14,
+            180
+          ]
+        },
+        "null_when": {
+          "serviceability_status": [
+            "not_passed",
+            "passed_not_serviceable"
+          ]
+        }
+      }
+    }
+  },
+  "resource.access_node_performance_daily": {
+    "table": {
+      "description": "Daily performance of each fixed access node (SID ResourcePerformance)."
+    },
+    "columns": {
+      "access_node_id": {
+        "role": "foreign_key"
+      },
+      "measure_date": {
+        "role": "event_date"
+      },
+      "traffic_gb": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "measure"
+      },
+      "peak_uplink_utilization_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "availability_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "avg_latency_ms": {
+        "minimum": 0,
+        "maximum": 5000,
+        "role": "measure"
+      }
+    }
+  },
+  "resource.customer_premises_equipment": {
+    "table": {
+      "description": "Equipment at the customer's premises: ONTs, routers, 5G gateways (SID PhysicalResource)."
+    },
+    "columns": {
+      "customer_premises_equipment_id": {
+        "role": "identifier"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      },
+      "serial_number": {
+        "role": "other"
+      },
+      "equipment_type": {
+        "allowed_values": [
+          "ont",
+          "router",
+          "fwa_gateway",
+          "voip_adapter"
+        ],
+        "role": "category",
+        "value_weights": {
+          "router": 0.7,
+          "ont": 0.15,
+          "fwa_gateway": 0.12,
+          "voip_adapter": 0.03
+        }
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "equipment_status": {
+        "allowed_values": [
+          "in_warehouse",
+          "shipped",
+          "installed",
+          "returned",
+          "faulty"
+        ],
+        "role": "status"
+      },
+      "installed_at": {
+        "role": "start_time"
+      }
+    }
+  },
+  "resource.radio_cell": {
+    "table": {
+      "description": "Radio cells (sectors) on a site, by technology and band (SID PhysicalResource)."
+    },
+    "columns": {
+      "radio_cell_id": {
+        "role": "identifier"
+      },
+      "cell_site_id": {
+        "role": "foreign_key"
+      },
+      "technology": {
+        "allowed_values": [
+          "lte",
+          "nr"
+        ],
+        "role": "category"
+      },
+      "frequency_band": {
+        "allowed_values": [
+          "low_band",
+          "mid_band",
+          "mmwave"
+        ],
+        "role": "category",
+        "weights_by": {
+          "by": "technology",
+          "values": {
+            "lte": {
+              "low_band": 0.6,
+              "mid_band": 0.4
+            },
+            "nr": {
+              "low_band": 0.35,
+              "mid_band": 0.5,
+              "mmwave": 0.15
+            }
+          }
+        }
+      },
+      "sector": {
+        "minimum": 1,
+        "maximum": 6,
+        "role": "other"
+      },
+      "max_capacity_mbps": {
+        "minimum": 1,
+        "maximum": 100000,
+        "role": "measure",
+        "ranges": {
+          "by": "frequency_band",
+          "values": {
+            "low_band": [
+              75,
+              200
+            ],
+            "mid_band": [
+              400,
+              1200
+            ],
+            "mmwave": [
+              1500,
+              4000
+            ]
+          }
+        }
+      },
+      "administrative_state": {
+        "allowed_values": [
+          "locked",
+          "unlocked",
+          "shutdown"
+        ],
+        "role": "status"
+      },
+      "operational_state": {
+        "allowed_values": [
+          "enable",
+          "disable"
+        ],
+        "role": "status"
+      },
+      "in_service_date": {
+        "role": "start_time"
+      }
+    }
+  },
+  "resource.resource_port": {
+    "table": {
+      "description": "Physical access-node ports used as transport endpoints.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "resource_port_id": {
+        "role": "identifier"
+      },
+      "access_node_id": {
+        "role": "foreign_key"
+      },
+      "port_number": {
+        "minimum": 1,
+        "maximum": 100000,
+        "role": "other"
+      },
+      "capacity_mbps": {
+        "minimum": 1,
+        "maximum": 1000000,
+        "role": "measure"
+      },
+      "operational_state": {
+        "allowed_values": [
+          "enable",
+          "disable"
+        ],
+        "role": "status"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "sales_marketing.promotion": {
+    "table": {
+      "description": "Discounts, device credits, trade-ins and free months (SID Promotion; TMF671).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "promotion_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "promotion_type": {
+        "allowed_values": [
+          "discount",
+          "device_credit",
+          "trade_in",
+          "bundle_discount",
+          "free_months"
+        ],
+        "role": "category"
+      },
+      "marketing_campaign_id": {
+        "role": "foreign_key"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "discount_amount": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "amount"
+      },
+      "discount_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "duration_months": {
+        "minimum": 0,
+        "maximum": 60,
+        "role": "other"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "sales_marketing.sales_channel": {
+    "table": {
+      "description": "Where products are sold: stores, dealers, online, telesales, business sales (SID SalesChannel).",
+      "shared_reference": true
+    },
+    "columns": {
+      "sales_channel_id": {
+        "role": "identifier"
+      },
+      "name": {
+        "role": "name"
+      },
+      "channel_type": {
+        "allowed_values": [
+          "company_store",
+          "authorized_dealer",
+          "national_retail",
+          "online",
+          "telesales",
+          "business_sales"
+        ],
+        "role": "category",
+        "value_weights": {
+          "online": 0.15,
+          "company_store": 0.3,
+          "authorized_dealer": 0.2,
+          "national_retail": 0.15,
+          "telesales": 0.1,
+          "business_sales": 0.1
+        }
+      },
+      "partner_id": {
+        "role": "foreign_key",
+        "null_when": {
+          "channel_type": [
+            "company_store",
+            "online",
+            "telesales",
+            "business_sales"
+          ]
+        }
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "service.resource_access_history": {
+    "table": {
+      "description": "Effective-dated fixed access-node dependency of a resource-facing service.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "resource_access_history_id": {
+        "role": "identifier"
+      },
+      "resource_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "access_node_id": {
+        "role": "foreign_key"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_qualification": {
+    "table": {
+      "description": "Whether an address can get a fixed service, and at what speed (SID ServiceQualification; TMF645)."
+    },
+    "columns": {
+      "service_qualification_id": {
+        "role": "identifier"
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      },
+      "qualification_result": {
+        "allowed_values": [
+          "qualified",
+          "alternate",
+          "unqualified"
+        ],
+        "role": "category"
+      },
+      "max_download_mbps": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "measure",
+        "value_weights": {
+          "25": 0.08,
+          "100": 0.1,
+          "300": 0.2,
+          "500": 0.12,
+          "1000": 0.28,
+          "2000": 0.12,
+          "5000": 0.1
+        },
+        "allowed_values": [
+          25,
+          100,
+          300,
+          500,
+          1000,
+          2000,
+          5000
+        ]
+      },
+      "checked_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "supply_chain.equipment_purchase_order": {
+    "table": {
+      "description": "Orders for devices and network equipment from vendors.",
+      "temporal_order": [
+        [
+          "ordered_at",
+          "delivered_at"
+        ]
+      ]
+    },
+    "columns": {
+      "equipment_purchase_order_id": {
+        "role": "identifier"
+      },
+      "partner_id": {
+        "role": "foreign_key"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      },
+      "quantity": {
+        "minimum": 1,
+        "maximum": 10000000,
+        "role": "quantity",
+        "ranges": {
+          "by": "resource_specification_id.resource_type",
+          "values": {
+            "handset": [
+              5,
+              35
+            ],
+            "tablet": [
+              5,
+              35
+            ],
+            "wearable": [
+              5,
+              35
+            ],
+            "hotspot": [
+              5,
+              35
+            ],
+            "sim": [
+              50,
+              300
+            ],
+            "esim_profile": [
+              50,
+              300
+            ],
+            "ont": [
+              5,
+              35
+            ],
+            "router": [
+              5,
+              35
+            ],
+            "fwa_gateway": [
+              5,
+              35
+            ],
+            "voip_adapter": [
+              5,
+              35
+            ],
+            "cell_site": [
+              1,
+              4
+            ],
+            "radio_cell": [
+              1,
+              4
+            ],
+            "olt": [
+              1,
+              4
+            ],
+            "dslam": [
+              1,
+              4
+            ],
+            "iot_module": [
+              5,
+              35
+            ],
+            "ethernet_aggregation": [
+              1,
+              4
+            ]
+          }
+        }
+      },
+      "unit_cost": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "amount",
+        "ranges": {
+          "by": "resource_specification_id.resource_type",
+          "values": {
+            "handset": [
+              180,
+              850
+            ],
+            "tablet": [
+              140,
+              650
+            ],
+            "wearable": [
+              80,
+              400
+            ],
+            "hotspot": [
+              70,
+              300
+            ],
+            "sim": [
+              0.5,
+              3
+            ],
+            "esim_profile": [
+              0.1,
+              1.5
+            ],
+            "ont": [
+              40,
+              150
+            ],
+            "router": [
+              45,
+              180
+            ],
+            "fwa_gateway": [
+              120,
+              350
+            ],
+            "voip_adapter": [
+              20,
+              80
+            ],
+            "cell_site": [
+              18000,
+              80000
+            ],
+            "radio_cell": [
+              3500,
+              18000
+            ],
+            "olt": [
+              8000,
+              40000
+            ],
+            "dslam": [
+              2500,
+              15000
+            ],
+            "iot_module": [
+              85,
+              300
+            ],
+            "ethernet_aggregation": [
+              2500,
+              18000
+            ]
+          }
+        }
+      },
+      "order_status": {
+        "allowed_values": [
+          "open",
+          "partially_received",
+          "received",
+          "cancelled"
+        ],
+        "role": "status"
+      },
+      "ordered_at": {
+        "role": "created_at"
+      },
+      "expected_delivery_date": {
+        "role": "event_date",
+        "offset": {
+          "from": "ordered_at",
+          "days": [
+            3,
+            21
+          ]
+        }
+      },
+      "delivered_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "supply_chain.partner_agreement": {
+    "table": {
+      "description": "Agreements with partners: roaming, interconnect, dealer commission, supply, MVNO (SID PartnershipAgreement).",
+      "temporal_order": [
+        [
+          "start_date",
+          "end_date"
+        ]
+      ]
+    },
+    "columns": {
+      "partner_agreement_id": {
+        "role": "identifier"
+      },
+      "partner_id": {
+        "role": "foreign_key"
+      },
+      "agreement_type": {
+        "allowed_values": [
+          "roaming",
+          "interconnect",
+          "dealer_commission",
+          "supply",
+          "wholesale_mvno",
+          "field_services"
+        ],
+        "role": "category"
+      },
+      "settlement_currency": {
+        "allowed_values": [
+          "USD",
+          "EUR",
+          "SDR"
+        ],
+        "role": "category"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "end_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "supply_chain.settlement_account": {
+    "table": {
+      "description": "Accounts partners are settled through: roaming, interconnect, dealer commissions (SID PartyAccount: SettlementAccount; TMF666)."
+    },
+    "columns": {
+      "settlement_account_id": {
+        "role": "identifier"
+      },
+      "partner_id": {
+        "role": "foreign_key"
+      },
+      "account_name": {
+        "role": "name"
+      },
+      "settlement_currency": {
+        "allowed_values": [
+          "USD",
+          "EUR",
+          "SDR"
+        ],
+        "role": "category"
+      },
+      "payment_terms_days": {
+        "minimum": 0,
+        "maximum": 180,
+        "role": "other"
+      },
+      "account_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "closed"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "workforce.technician": {
+    "table": {
+      "description": "Field technicians, employees or contractors (SID WorkforceEmployee)."
+    },
+    "columns": {
+      "technician_id": {
+        "role": "identifier"
+      },
+      "party_role_id": {
+        "role": "foreign_key"
+      },
+      "employment_type": {
+        "allowed_values": [
+          "employee",
+          "contractor"
+        ],
+        "role": "category",
+        "value_weights": {
+          "employee": 0.8,
+          "contractor": 0.2
+        }
+      },
+      "contractor_partner_id": {
+        "role": "foreign_key",
+        "null_when": {
+          "employment_type": [
+            "employee"
+          ]
+        }
+      },
+      "home_geographic_area_id": {
+        "role": "foreign_key"
+      },
+      "primary_skill": {
+        "allowed_values": [
+          "fiber_install",
+          "copper",
+          "wireless_site",
+          "business_ethernet",
+          "cpe"
+        ],
+        "role": "category"
+      },
+      "technician_status": {
+        "allowed_values": [
+          "active",
+          "inactive"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "agreement.agreement": {
+    "table": {
+      "description": "Contracts with customers: consumer terms, business master agreements, government contracts (SID Agreement).",
+      "temporal_order": [
+        [
+          "signed_date",
+          "start_date"
+        ],
+        [
+          "signed_date",
+          "end_date"
+        ],
+        [
+          "start_date",
+          "end_date"
+        ]
+      ]
+    },
+    "columns": {
+      "agreement_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "agreement_type": {
+        "allowed_values": [
+          "consumer_terms",
+          "business_master_agreement",
+          "government_contract"
+        ],
+        "role": "category"
+      },
+      "agreement_status": {
+        "allowed_values": [
+          "draft",
+          "active",
+          "expired",
+          "terminated"
+        ],
+        "role": "status"
+      },
+      "signed_date": {
+        "role": "created_at"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "end_date": {
+        "role": "end_time"
+      },
+      "term_months": {
+        "minimum": 0,
+        "maximum": 120,
+        "role": "other",
+        "weights_by": {
+          "by": "agreement_type",
+          "values": {
+            "consumer_terms": {
+              "12": 0.3,
+              "24": 0.55,
+              "36": 0.15
+            },
+            "business_master_agreement": {
+              "12": 0.2,
+              "24": 0.3,
+              "36": 0.5
+            },
+            "government_contract": {
+              "12": 0.1,
+              "24": 0.3,
+              "36": 0.6
+            }
+          }
+        },
+        "allowed_values": [
+          12,
+          24,
+          36
+        ]
+      },
+      "auto_renew": {
+        "role": "flag",
+        "value_weights": {
+          "true": 0.75,
+          "false": 0.25
+        }
+      }
+    }
+  },
+  "automation.automation_policy": {
+    "table": {
+      "description": "Policy authorizing a class of simulated remediation for an intent.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "automation_policy_id": {
+        "role": "identifier"
+      },
+      "network_intent_id": {
+        "role": "foreign_key"
+      },
+      "policy_mode": {
+        "allowed_values": [
+          "observe",
+          "recommend",
+          "execute"
+        ],
+        "role": "category"
+      },
+      "allowed_action": {
+        "allowed_values": [
+          "rebalance_traffic",
+          "restart_interface"
+        ],
+        "role": "category"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "business_performance.customer_month_summary": {
+    "table": {
+      "description": "One row per customer per month: lines, revenue, payments, contacts."
+    },
+    "columns": {
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "month_start": {
+        "role": "start_time"
+      },
+      "mobile_lines": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "other"
+      },
+      "fixed_services": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "other"
+      },
+      "billed_amount": {
+        "minimum": -100000,
+        "maximum": 100000000,
+        "role": "amount"
+      },
+      "paid_amount": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "amount"
+      },
+      "interactions": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "other"
+      },
+      "latest_nps": {
+        "minimum": 0,
+        "maximum": 10,
+        "role": "other"
+      }
+    }
+  },
+  "customer.customer_account": {
+    "table": {
+      "description": "An account a customer holds products under (SID CustomerAccount).",
+      "temporal_order": [
+        [
+          "opened_at",
+          "closed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "customer_account_id": {
+        "role": "identifier"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "account_name": {
+        "role": "name"
+      },
+      "account_type": {
+        "allowed_values": [
+          "consumer",
+          "business",
+          "government"
+        ],
+        "role": "category"
+      },
+      "account_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "closed"
+        ],
+        "role": "status"
+      },
+      "opened_at": {
+        "role": "created_at"
+      },
+      "closed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "resource.radio_cell_performance_daily": {
+    "table": {
+      "description": "Daily performance of each radio cell (SID ResourcePerformance)."
+    },
+    "columns": {
+      "radio_cell_id": {
+        "role": "foreign_key"
+      },
+      "measure_date": {
+        "role": "event_date"
+      },
+      "traffic_gb": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "measure"
+      },
+      "voice_minutes": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "duration"
+      },
+      "peak_prb_utilization_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "availability_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "dropped_call_rate": {
+        "minimum": 0,
+        "maximum": 1,
+        "role": "rate"
+      },
+      "avg_user_throughput_mbps": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "measure"
+      }
+    }
+  },
+  "resource.resource_alarm": {
+    "table": {
+      "description": "Alarms raised by network equipment (SID Alarm; TMF642).",
+      "temporal_order": [
+        [
+          "raised_at",
+          "cleared_at"
+        ]
+      ],
+      "one_of": [
+        {
+          "columns": [
+            "radio_cell_id",
+            "access_node_id"
+          ],
+          "weights": [
+            0.65,
+            0.35
+          ]
+        }
+      ]
+    },
+    "columns": {
+      "resource_alarm_id": {
+        "role": "identifier"
+      },
+      "radio_cell_id": {
+        "role": "foreign_key"
+      },
+      "access_node_id": {
+        "role": "foreign_key"
+      },
+      "alarm_type": {
+        "allowed_values": [
+          "communications_alarm",
+          "processing_error_alarm",
+          "environmental_alarm",
+          "quality_of_service_alarm",
+          "equipment_alarm"
+        ],
+        "role": "category"
+      },
+      "probable_cause": {
+        "allowed_values": [
+          "power_problem",
+          "loss_of_signal",
+          "equipment_malfunction",
+          "high_temperature",
+          "threshold_crossed",
+          "software_error"
+        ],
+        "role": "category"
+      },
+      "perceived_severity": {
+        "allowed_values": [
+          "critical",
+          "major",
+          "minor",
+          "warning",
+          "indeterminate",
+          "cleared"
+        ],
+        "role": "category"
+      },
+      "network_incident_id": {
+        "role": "foreign_key"
+      },
+      "raised_at": {
+        "role": "created_at"
+      },
+      "cleared_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "resource.transport_link": {
+    "table": {
+      "description": "Dated physical connectivity between ports on different access nodes.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "transport_link_id": {
+        "role": "identifier"
+      },
+      "a_resource_port_id": {
+        "role": "foreign_key"
+      },
+      "z_resource_port_id": {
+        "role": "foreign_key"
+      },
+      "capacity_mbps": {
+        "minimum": 1,
+        "maximum": 1000000,
+        "role": "measure"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "sales_marketing.quote": {
+    "table": {
+      "description": "Quotes for business and consumer sales (SID Quote; TMF648).",
+      "temporal_order": [
+        [
+          "created_at",
+          "valid_until"
+        ]
+      ],
+      "expiry": {
+        "at": "valid_until",
+        "status": "quote_status",
+        "expired": "expired",
+        "open_values": [
+          "in_progress",
+          "pending",
+          "approved"
+        ]
+      }
+    },
+    "columns": {
+      "quote_id": {
+        "role": "identifier"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "sales_channel_id": {
+        "role": "foreign_key"
+      },
+      "quote_status": {
+        "allowed_values": [
+          "in_progress",
+          "pending",
+          "approved",
+          "cancelled",
+          "accepted",
+          "rejected",
+          "expired"
+        ],
+        "role": "status",
+        "value_weights": {
+          "in_progress": 0.12,
+          "pending": 0.1,
+          "approved": 0.08,
+          "accepted": 0.35,
+          "rejected": 0.22,
+          "cancelled": 0.13
+        }
+      },
+      "total_monthly_amount": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "amount"
+      },
+      "total_one_time_amount": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "amount"
+      },
+      "created_at": {
+        "role": "created_at"
+      },
+      "valid_until": {
+        "role": "planned_end",
+        "offset": {
+          "from": "created_at",
+          "days": [
+            14,
+            45
+          ]
+        }
+      }
+    }
+  },
+  "supply_chain.partner_settlement": {
+    "table": {
+      "description": "Amounts settled with partners per period (SID Settlement).",
+      "temporal_order": [
+        [
+          "period_start",
+          "period_end"
+        ]
+      ]
+    },
+    "columns": {
+      "partner_settlement_id": {
+        "role": "identifier"
+      },
+      "partner_agreement_id": {
+        "role": "foreign_key"
+      },
+      "settlement_account_id": {
+        "role": "foreign_key"
+      },
+      "period_start": {
+        "role": "event_date"
+      },
+      "period_end": {
+        "role": "event_date"
+      },
+      "direction": {
+        "allowed_values": [
+          "payable",
+          "receivable"
+        ],
+        "role": "category"
+      },
+      "amount": {
+        "minimum": 0,
+        "maximum": 1000000000,
+        "role": "amount",
+        "ranges": {
+          "by": "direction",
+          "values": {
+            "payable": [
+              100,
+              1400
+            ],
+            "receivable": [
+              50,
+              700
+            ]
+          }
+        }
+      },
+      "settlement_status": {
+        "allowed_values": [
+          "calculated",
+          "invoiced",
+          "disputed",
+          "paid"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "agreement.agreement_item": {
+    "table": {
+      "description": "What an agreement commits to: offerings, quantities, discounts (SID AgreementItem)."
+    },
+    "columns": {
+      "agreement_item_id": {
+        "role": "identifier"
+      },
+      "agreement_id": {
+        "role": "foreign_key"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "promotion_id": {
+        "role": "foreign_key"
+      },
+      "committed_quantity": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "quantity"
+      },
+      "committed_monthly_amount": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "amount"
+      },
+      "discount_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate",
+        "ranges": {
+          "by": "agreement_id.agreement_type",
+          "values": {
+            "consumer_terms": [
+              0,
+              10
+            ],
+            "business_master_agreement": [
+              4,
+              25
+            ],
+            "government_contract": [
+              6,
+              22
+            ]
+          }
+        }
+      }
+    }
+  },
+  "agreement.service_level_agreement": {
+    "table": {
+      "description": "Service levels promised to business customers (SID ServiceLevelAgreement).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "service_level_agreement_id": {
+        "role": "identifier"
+      },
+      "agreement_id": {
+        "role": "foreign_key"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      },
+      "metric": {
+        "allowed_values": [
+          "availability_pct",
+          "mean_time_to_repair_hours",
+          "latency_ms",
+          "packet_loss_pct"
+        ],
+        "role": "category",
+        "value_weights": {
+          "availability_pct": 0.4,
+          "mean_time_to_repair_hours": 0.3,
+          "latency_ms": 0.2,
+          "packet_loss_pct": 0.1
+        }
+      },
+      "target_value": {
+        "role": "amount",
+        "ranges": {
+          "by": "metric",
+          "values": {
+            "availability_pct": [
+              99.5,
+              99.99
+            ],
+            "mean_time_to_repair_hours": [
+              4,
+              24
+            ],
+            "latency_ms": [
+              10,
+              50
+            ],
+            "packet_loss_pct": [
+              0.1,
+              1.0
+            ]
+          }
+        }
+      },
+      "credit_pct_per_breach": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "other",
+        "ranges": {
+          "by": "metric",
+          "values": {
+            "availability_pct": [
+              5,
+              15
+            ],
+            "mean_time_to_repair_hours": [
+              5,
+              15
+            ],
+            "latency_ms": [
+              5,
+              15
+            ],
+            "packet_loss_pct": [
+              5,
+              15
+            ]
+          }
+        }
+      },
+      "max_credit_pct_per_month": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "other",
+        "ranges": {
+          "by": "metric",
+          "values": {
+            "availability_pct": [
+              20,
+              50
+            ],
+            "mean_time_to_repair_hours": [
+              20,
+              50
+            ],
+            "latency_ms": [
+              20,
+              50
+            ],
+            "packet_loss_pct": [
+              20,
+              50
+            ]
+          }
+        }
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "automation.remediation_recommendation": {
+    "table": {
+      "description": "A recommendation for a specific network incident under an applicable policy."
+    },
+    "columns": {
+      "remediation_recommendation_id": {
+        "role": "identifier"
+      },
+      "network_incident_id": {
+        "role": "foreign_key"
+      },
+      "automation_policy_id": {
+        "role": "foreign_key"
+      },
+      "confidence": {
+        "minimum": 0,
+        "maximum": 1,
+        "role": "other"
+      },
+      "recommended_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "customer.account_relationship": {
+    "table": {
+      "description": "Hierarchies between business accounts: parent, bill-to, pays-for.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "account_relationship_id": {
+        "role": "identifier"
+      },
+      "parent_customer_account_id": {
+        "role": "foreign_key"
+      },
+      "child_customer_account_id": {
+        "role": "foreign_key"
+      },
+      "relationship_type": {
+        "allowed_values": [
+          "parent_child",
+          "bill_to",
+          "pays_for"
+        ],
+        "role": "category",
+        "value_weights": {
+          "parent_child": 0.6,
+          "bill_to": 0.25,
+          "pays_for": 0.15
+        }
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "customer.billing_account": {
+    "table": {
+      "description": "The account bills are issued to and paid from (SID BillingAccount).",
+      "temporal_order": [
+        [
+          "opened_at",
+          "closed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "billing_account_id": {
+        "role": "identifier"
+      },
+      "customer_account_id": {
+        "role": "foreign_key"
+      },
+      "bill_cycle_id": {
+        "role": "foreign_key"
+      },
+      "billing_address_id": {
+        "role": "foreign_key"
+      },
+      "payment_method": {
+        "allowed_values": [
+          "autopay_card",
+          "autopay_bank",
+          "card",
+          "bank_transfer",
+          "check",
+          "cash_retail"
+        ],
+        "role": "category"
+      },
+      "bill_delivery_method": {
+        "allowed_values": [
+          "paper",
+          "electronic"
+        ],
+        "role": "category"
+      },
+      "credit_limit": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "currency_code": {
+        "allowed_values": [
+          "USD"
+        ],
+        "role": "category"
+      },
+      "account_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "in_collections",
+          "closed"
+        ],
+        "role": "status"
+      },
+      "opened_at": {
+        "role": "created_at"
+      },
+      "closed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "customer.customer_account_status_history": {
+    "table": {
+      "description": "Every status change of a customer account, with its reason."
+    },
+    "columns": {
+      "status_change_id": {
+        "role": "identifier"
+      },
+      "customer_account_id": {
+        "role": "foreign_key"
+      },
+      "previous_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "closed"
+        ],
+        "role": "status"
+      },
+      "new_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "closed"
+        ],
+        "role": "status"
+      },
+      "reason_code": {
+        "allowed_values": [
+          "new_account",
+          "non_payment",
+          "voluntary_cancel",
+          "port_out",
+          "fraud",
+          "reactivation",
+          "other"
+        ],
+        "role": "category"
+      },
+      "changed_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "automation.remediation_execution": {
+    "table": {
+      "description": "A simulated action taken under a policy. No external network changes are made."
+    },
+    "columns": {
+      "remediation_execution_id": {
+        "role": "identifier"
+      },
+      "remediation_recommendation_id": {
+        "role": "foreign_key"
+      },
+      "action_type": {
+        "allowed_values": [
+          "rebalance_traffic",
+          "restart_interface"
+        ],
+        "role": "category"
+      },
+      "execution_status": {
+        "allowed_values": [
+          "succeeded",
+          "failed"
+        ],
+        "role": "status"
+      },
+      "executed_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "billing.collection_case": {
+    "table": {
+      "description": "Overdue billing accounts in collections, by stage.",
+      "temporal_order": [
+        [
+          "opened_at",
+          "closed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "collection_case_id": {
+        "role": "identifier"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "overdue_amount": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "collection_stage": {
+        "allowed_values": [
+          "reminder",
+          "soft_suspend",
+          "hard_suspend",
+          "agency",
+          "written_off",
+          "resolved"
+        ],
+        "role": "category",
+        "value_weights": {
+          "reminder": 0.4,
+          "soft_suspend": 0.2,
+          "hard_suspend": 0.12,
+          "agency": 0.06,
+          "written_off": 0.04,
+          "resolved": 0.18
+        }
+      },
+      "case_outcome": {
+        "allowed_values": [
+          "paid",
+          "payment_arrangement",
+          "written_off",
+          "open"
+        ],
+        "role": "category",
+        "value_weights": {
+          "paid": 0.55,
+          "payment_arrangement": 0.2,
+          "written_off": 0.07,
+          "open": 0.18
+        }
+      },
+      "opened_at": {
+        "role": "created_at"
+      },
+      "closed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "billing.customer_bill": {
+    "table": {
+      "description": "A bill issued to a billing account (SID CustomerBill; TMF678).",
+      "temporal_order": [
+        [
+          "billing_period_start",
+          "billing_period_end"
+        ]
+      ]
+    },
+    "columns": {
+      "customer_bill_id": {
+        "role": "identifier"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "bill_cycle_id": {
+        "role": "foreign_key"
+      },
+      "bill_number": {
+        "role": "other"
+      },
+      "bill_date": {
+        "role": "created_at"
+      },
+      "billing_period_start": {
+        "role": "event_date"
+      },
+      "billing_period_end": {
+        "role": "event_date"
+      },
+      "payment_due_date": {
+        "role": "event_date"
+      },
+      "amount_due": {
+        "minimum": -100000,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "tax_amount": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "previous_balance": {
+        "minimum": -100000,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "bill_status": {
+        "allowed_values": [
+          "new",
+          "on_hold",
+          "validated",
+          "sent",
+          "partially_paid",
+          "settled"
+        ],
+        "role": "status"
+      },
+      "in_dispute": {
+        "role": "flag",
+        "value_weights": {
+          "true": 0.03,
+          "false": 0.97
+        }
+      },
+      "currency_code": {
+        "allowed_values": [
+          "USD"
+        ],
+        "role": "category"
+      }
+    }
+  },
+  "billing.customer_payment": {
+    "table": {
+      "description": "Payments received from customers (SID CustomerPayment; TMF676)."
+    },
+    "columns": {
+      "customer_payment_id": {
+        "role": "identifier"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "payment_method": {
+        "allowed_values": [
+          "autopay_card",
+          "autopay_bank",
+          "card",
+          "bank_transfer",
+          "check",
+          "cash_retail",
+          "digital_wallet"
+        ],
+        "role": "category"
+      },
+      "payment_channel": {
+        "allowed_values": [
+          "autopay",
+          "online",
+          "app",
+          "store",
+          "phone",
+          "mail"
+        ],
+        "role": "category"
+      },
+      "amount": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "payment_date": {
+        "role": "created_at"
+      },
+      "payment_status": {
+        "allowed_values": [
+          "pending",
+          "succeeded",
+          "failed",
+          "reversed"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "product.product": {
+    "table": {
+      "description": "A product a customer holds: a line, a fiber plan, a financed phone (SID Product).",
+      "temporal_order": [
+        [
+          "start_date",
+          "termination_date"
+        ]
+      ]
+    },
+    "columns": {
+      "product_id": {
+        "role": "identifier"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "parent_product_id": {
+        "role": "foreign_key",
+        "target_when": {
+          "product_offering_id.offering_type": [
+            "plan"
+          ]
+        },
+        "set_when": {
+          "product_offering_id.offering_type": [
+            "add_on",
+            "device"
+          ]
+        }
+      },
+      "product_status": {
+        "allowed_values": [
+          "created",
+          "pending_active",
+          "active",
+          "suspended",
+          "pending_terminate",
+          "terminated",
+          "cancelled",
+          "aborted"
+        ],
+        "role": "status"
+      },
+      "service_address_id": {
+        "role": "foreign_key"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "termination_date": {
+        "role": "end_time"
+      },
+      "termination_reason": {
+        "allowed_values": [
+          "voluntary",
+          "non_payment",
+          "port_out",
+          "upgrade",
+          "migration",
+          "fraud"
+        ],
+        "role": "category",
+        "value_weights": {
+          "voluntary": 0.48,
+          "port_out": 0.27,
+          "non_payment": 0.12,
+          "upgrade": 0.08,
+          "migration": 0.04,
+          "fraud": 0.01
+        }
+      }
+    }
+  },
+  "product.product_order": {
+    "table": {
+      "description": "A customer's order to add, change or remove products (SID ProductOrder; TMF622).",
+      "temporal_order": [
+        [
+          "order_date",
+          "requested_completion_date"
+        ],
+        [
+          "order_date",
+          "completion_date"
+        ]
+      ]
+    },
+    "columns": {
+      "product_order_id": {
+        "role": "identifier"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "sales_channel_id": {
+        "role": "foreign_key"
+      },
+      "quote_id": {
+        "role": "foreign_key"
+      },
+      "order_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "completed",
+          "failed",
+          "partial",
+          "assessing_cancellation",
+          "pending_cancellation"
+        ],
+        "role": "status"
+      },
+      "order_date": {
+        "role": "created_at"
+      },
+      "requested_completion_date": {
+        "role": "planned_end"
+      },
+      "completion_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "automation.remediation_outcome": {
+    "table": {
+      "description": "Observed before/after metric for a simulated action, including unsuccessful actions."
+    },
+    "columns": {
+      "remediation_outcome_id": {
+        "role": "identifier"
+      },
+      "remediation_execution_id": {
+        "role": "foreign_key"
+      },
+      "before_utilization_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "after_utilization_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "objective_met": {
+        "role": "flag"
+      },
+      "measured_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "billing.payment_allocation": {
+    "table": {
+      "description": "How a payment is split across bills (SID PaymentAllocation)."
+    },
+    "columns": {
+      "payment_allocation_id": {
+        "role": "identifier"
+      },
+      "customer_payment_id": {
+        "role": "foreign_key"
+      },
+      "customer_bill_id": {
+        "role": "foreign_key"
+      },
+      "allocated_amount": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "allocated_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "billing.prepay_balance": {
+    "table": {
+      "description": "Prepaid balances and allowance buckets on a prepaid line: money, data, minutes (SID Bucket; TMF654).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "prepay_balance_id": {
+        "role": "identifier"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "balance_type": {
+        "allowed_values": [
+          "monetary",
+          "data",
+          "voice",
+          "messaging"
+        ],
+        "role": "category",
+        "value_weights": {
+          "monetary": 0.88,
+          "data": 0.08,
+          "voice": 0.02,
+          "messaging": 0.02
+        }
+      },
+      "remaining_amount": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "unit_of_measure": {
+        "allowed_values": [
+          "usd",
+          "gb",
+          "minute",
+          "message"
+        ],
+        "role": "category"
+      },
+      "balance_status": {
+        "allowed_values": [
+          "active",
+          "suspended",
+          "expired"
+        ],
+        "role": "status"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.product_characteristic": {
+    "table": {
+      "description": "The values a customer's product has, e.g. 256 GB, 1 Gbps, unlimited (SID ProductCharacteristic).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_characteristic_id": {
+        "role": "identifier"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "product_spec_characteristic_id": {
+        "role": "foreign_key"
+      },
+      "characteristic_value": {
+        "role": "other"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.product_offering_history": {
+    "table": {
+      "description": "Effective-dated offering held by a product, including plan changes.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_offering_history_id": {
+        "role": "identifier"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.product_order_item": {
+    "table": {
+      "description": "One line of a product order (SID ProductOrderItem)."
+    },
+    "columns": {
+      "product_order_item_id": {
+        "role": "identifier"
+      },
+      "product_order_id": {
+        "role": "foreign_key"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "action": {
+        "allowed_values": [
+          "add",
+          "modify",
+          "delete",
+          "suspend",
+          "resume"
+        ],
+        "role": "category"
+      },
+      "quantity": {
+        "minimum": 1,
+        "maximum": 1000,
+        "role": "quantity"
+      },
+      "item_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "completed",
+          "failed",
+          "assessing_cancellation",
+          "pending_cancellation"
+        ],
+        "role": "status"
+      },
+      "item_price": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount"
+      }
+    }
+  },
+  "product.product_price": {
+    "table": {
+      "description": "The price a product is actually charged, from its offering price (SID ProductPrice).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_price_id": {
+        "role": "identifier"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "product_offering_price_id": {
+        "role": "foreign_key"
+      },
+      "amount": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "product.product_price_alteration": {
+    "table": {
+      "description": "Discounts and credits applied to a product's price (SID PriceAlteration).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "product_price_alteration_id": {
+        "role": "identifier"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "promotion_id": {
+        "role": "foreign_key"
+      },
+      "alteration_type": {
+        "allowed_values": [
+          "discount",
+          "credit",
+          "waiver"
+        ],
+        "role": "category"
+      },
+      "amount": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "amount"
+      },
+      "percentage": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "other"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "resource.device": {
+    "table": {
+      "description": "Customer devices: phones, tablets, wearables, hotspots (SID PhysicalResource)."
+    },
+    "columns": {
+      "device_id": {
+        "role": "identifier"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      },
+      "imei": {
+        "role": "other"
+      },
+      "eid": {
+        "role": "other"
+      },
+      "device_category": {
+        "allowed_values": [
+          "smartphone",
+          "tablet",
+          "wearable",
+          "hotspot",
+          "iot_module"
+        ],
+        "role": "category",
+        "value_weights": {
+          "smartphone": 0.72,
+          "tablet": 0.12,
+          "wearable": 0.05,
+          "hotspot": 0.07,
+          "iot_module": 0.04
+        }
+      },
+      "ownership_type": {
+        "allowed_values": [
+          "purchased",
+          "financed",
+          "leased",
+          "customer_owned"
+        ],
+        "role": "category",
+        "value_weights": {
+          "purchased": 0.2,
+          "financed": 0.45,
+          "leased": 0.05,
+          "customer_owned": 0.3
+        }
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "device_status": {
+        "allowed_values": [
+          "in_stock",
+          "in_use",
+          "returned",
+          "lost_stolen",
+          "retired"
+        ],
+        "role": "status"
+      },
+      "acquired_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "sales_marketing.campaign_response": {
+    "table": {
+      "description": "How each targeted party responded to a campaign."
+    },
+    "columns": {
+      "campaign_response_id": {
+        "role": "identifier"
+      },
+      "marketing_campaign_id": {
+        "role": "foreign_key"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "response_type": {
+        "allowed_values": [
+          "sent",
+          "opened",
+          "clicked",
+          "offer_accepted",
+          "offer_declined",
+          "converted"
+        ],
+        "role": "category",
+        "value_weights": {
+          "sent": 0.74,
+          "opened": 0.16,
+          "clicked": 0.06,
+          "offer_declined": 0.03,
+          "offer_accepted": 0.01,
+          "converted": 0
+        },
+        "weights_by": {
+          "by": "marketing_campaign_id.campaign_type",
+          "values": {
+            "retention": {
+              "sent": 0.63,
+              "opened": 0.16,
+              "clicked": 0.06,
+              "offer_declined": 0.03,
+              "offer_accepted": 0.12,
+              "converted": 0
+            },
+            "upsell": {
+              "sent": 0.69,
+              "opened": 0.16,
+              "clicked": 0.06,
+              "offer_declined": 0.03,
+              "offer_accepted": 0.06,
+              "converted": 0
+            },
+            "acquisition": {
+              "sent": 0.71,
+              "opened": 0.16,
+              "clicked": 0.06,
+              "offer_declined": 0.03,
+              "offer_accepted": 0.04,
+              "converted": 0
+            },
+            "win_back": {
+              "sent": 0.7,
+              "opened": 0.16,
+              "clicked": 0.06,
+              "offer_declined": 0.03,
+              "offer_accepted": 0.05,
+              "converted": 0
+            },
+            "awareness": {
+              "sent": 0.74,
+              "opened": 0.16,
+              "clicked": 0.06,
+              "offer_declined": 0.03,
+              "offer_accepted": 0.01,
+              "converted": 0
+            }
+          }
+        }
+      },
+      "product_order_id": {
+        "role": "foreign_key",
+        "null_when": {
+          "response_type": [
+            "sent",
+            "opened",
+            "clicked",
+            "offer_declined",
+            "offer_accepted"
+          ]
+        }
+      },
+      "responded_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "service.customer_facing_service": {
+    "table": {
+      "description": "A service as the customer sees it: a mobile line, an internet connection (SID CustomerFacingService).",
+      "temporal_order": [
+        [
+          "start_date",
+          "end_date"
+        ]
+      ]
+    },
+    "columns": {
+      "customer_facing_service_id": {
+        "role": "identifier"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "service_specification_id": {
+        "role": "foreign_key"
+      },
+      "phone_number_id": {
+        "role": "foreign_key"
+      },
+      "service_address_id": {
+        "role": "foreign_key"
+      },
+      "service_status": {
+        "allowed_values": [
+          "feasibility_checked",
+          "designed",
+          "reserved",
+          "inactive",
+          "active",
+          "terminated"
+        ],
+        "role": "status"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "end_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_order": {
+    "table": {
+      "description": "Fulfilment of a product order in the network (SID ServiceOrder; TMF641).",
+      "temporal_order": [
+        [
+          "requested_at",
+          "completed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "service_order_id": {
+        "role": "identifier"
+      },
+      "product_order_id": {
+        "role": "foreign_key"
+      },
+      "order_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "completed",
+          "failed",
+          "partial",
+          "assessing_cancellation",
+          "pending_cancellation"
+        ],
+        "role": "status"
+      },
+      "requested_at": {
+        "role": "created_at"
+      },
+      "completed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "billing.balance_top_up": {
+    "table": {
+      "description": "Top-ups of a prepaid balance: card, retail voucher, automatic refill (SID BalanceTopup; TMF654)."
+    },
+    "columns": {
+      "balance_top_up_id": {
+        "role": "identifier"
+      },
+      "prepay_balance_id": {
+        "role": "foreign_key"
+      },
+      "top_up_channel": {
+        "allowed_values": [
+          "retail_voucher",
+          "card_online",
+          "app",
+          "auto_refill",
+          "store",
+          "partner_retailer"
+        ],
+        "role": "category",
+        "value_weights": {
+          "retail_voucher": 0.22,
+          "card_online": 0.25,
+          "app": 0.2,
+          "auto_refill": 0.2,
+          "store": 0.08,
+          "partner_retailer": 0.05
+        }
+      },
+      "amount": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "amount",
+        "ranges": {
+          "by": "top_up_channel",
+          "values": {
+            "retail_voucher": [
+              15,
+              60
+            ],
+            "card_online": [
+              15,
+              60
+            ],
+            "app": [
+              15,
+              60
+            ],
+            "auto_refill": [
+              15,
+              60
+            ],
+            "store": [
+              15,
+              60
+            ],
+            "partner_retailer": [
+              15,
+              60
+            ]
+          }
+        }
+      },
+      "voucher_serial_masked": {
+        "role": "other"
+      },
+      "top_up_status": {
+        "allowed_values": [
+          "requested",
+          "confirmed",
+          "failed",
+          "cancelled"
+        ],
+        "role": "status"
+      },
+      "requested_at": {
+        "role": "created_at"
+      }
+    }
+  },
+  "billing.payment_plan": {
+    "table": {
+      "description": "Device installment plans and payment arrangements (SID PaymentPlan).",
+      "temporal_order": [
+        [
+          "start_date",
+          "end_date"
+        ]
+      ]
+    },
+    "columns": {
+      "payment_plan_id": {
+        "role": "identifier"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "device_id": {
+        "role": "foreign_key",
+        "null_when": {
+          "plan_type": [
+            "payment_arrangement"
+          ]
+        }
+      },
+      "trade_in_device_id": {
+        "role": "foreign_key",
+        "null_share": 0.65,
+        "null_when": {
+          "plan_type": [
+            "payment_arrangement"
+          ]
+        }
+      },
+      "trade_in_credit_amount": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "amount"
+      },
+      "plan_type": {
+        "allowed_values": [
+          "device_installment",
+          "payment_arrangement"
+        ],
+        "role": "category",
+        "value_weights": {
+          "device_installment": 0.88,
+          "payment_arrangement": 0.12
+        }
+      },
+      "principal_amount": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount"
+      },
+      "installment_amount": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount"
+      },
+      "number_of_installments": {
+        "minimum": 1,
+        "maximum": 60,
+        "role": "other"
+      },
+      "installments_remaining": {
+        "minimum": 0,
+        "maximum": 60,
+        "role": "other"
+      },
+      "plan_status": {
+        "allowed_values": [
+          "active",
+          "paid_off",
+          "accelerated",
+          "defaulted",
+          "cancelled"
+        ],
+        "role": "status"
+      },
+      "start_date": {
+        "role": "start_time"
+      },
+      "end_date": {
+        "role": "end_time"
+      }
+    }
+  },
+  "business_performance.churn_event": {
+    "table": {
+      "description": "One cancellation event per terminated core commercial product in the reporting period. Upgrade replacements are excluded. The customer may retain other services and remain active."
+    },
+    "columns": {
+      "churn_event_id": {
+        "role": "identifier",
+        "description": "Event identifier derived from the terminated product"
+      },
+      "customer_id": {
+        "role": "foreign_key",
+        "description": "Owner of the terminated product. This does not imply whole-customer closure"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key",
+        "description": "Earliest associated representative service. The event grain remains the terminated product"
+      },
+      "churn_type": {
+        "allowed_values": [
+          "voluntary",
+          "involuntary",
+          "port_out",
+          "migration"
+        ],
+        "role": "category"
+      },
+      "product_line": {
+        "allowed_values": [
+          "mobility",
+          "home_internet",
+          "voice",
+          "business_connectivity"
+        ],
+        "role": "category"
+      },
+      "reason_code": {
+        "allowed_values": [
+          "price",
+          "coverage",
+          "service_quality",
+          "moved",
+          "competitor_offer",
+          "non_payment",
+          "other"
+        ],
+        "role": "category"
+      },
+      "churn_date": {
+        "role": "event_date",
+        "description": "Product termination date"
+      }
+    }
+  },
+  "business_performance.service_daily_snapshot": {
+    "table": {
+      "description": "State of every customer-facing service each day."
+    },
+    "columns": {
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "snapshot_date": {
+        "role": "ingested_at"
+      },
+      "service_status": {
+        "allowed_values": [
+          "active",
+          "inactive",
+          "terminated"
+        ],
+        "role": "status"
+      },
+      "product_offering_id": {
+        "role": "foreign_key"
+      },
+      "geographic_area_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "resource.network_incident_impact": {
+    "table": {
+      "description": "Which services a network incident hit, and for how long.",
+      "temporal_order": [
+        [
+          "impact_start",
+          "impact_end"
+        ]
+      ]
+    },
+    "columns": {
+      "network_incident_impact_id": {
+        "role": "identifier"
+      },
+      "network_incident_id": {
+        "role": "foreign_key"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "impact_type": {
+        "allowed_values": [
+          "outage",
+          "degradation"
+        ],
+        "role": "category"
+      },
+      "impact_start": {
+        "role": "start_time"
+      },
+      "impact_end": {
+        "role": "end_time"
+      }
+    }
+  },
+  "resource.number_portability_request": {
+    "table": {
+      "description": "Numbers ported in from or out to other carriers.",
+      "temporal_order": [
+        [
+          "requested_at",
+          "completed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "number_portability_request_id": {
+        "role": "identifier"
+      },
+      "phone_number_id": {
+        "role": "foreign_key"
+      },
+      "direction": {
+        "allowed_values": [
+          "port_in",
+          "port_out"
+        ],
+        "role": "category"
+      },
+      "other_carrier_partner_id": {
+        "role": "foreign_key"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "request_status": {
+        "allowed_values": [
+          "submitted",
+          "confirmed",
+          "completed",
+          "rejected",
+          "cancelled"
+        ],
+        "role": "status"
+      },
+      "requested_at": {
+        "role": "created_at"
+      },
+      "completed_at": {
+        "role": "end_time"
+      },
+      "rejection_reason": {
+        "allowed_values": [
+          "account_mismatch",
+          "pin_mismatch",
+          "number_not_found",
+          "other"
+        ],
+        "role": "category"
+      }
+    }
+  },
+  "resource.sim_card": {
+    "table": {
+      "description": "Physical SIMs and eSIM profiles (SID LogicalResource / PhysicalResource)."
+    },
+    "columns": {
+      "sim_card_id": {
+        "role": "identifier"
+      },
+      "resource_specification_id": {
+        "role": "foreign_key"
+      },
+      "sim_type": {
+        "allowed_values": [
+          "physical",
+          "esim"
+        ],
+        "role": "category"
+      },
+      "imsi": {
+        "role": "other"
+      },
+      "device_id": {
+        "role": "foreign_key"
+      },
+      "sim_status": {
+        "allowed_values": [
+          "in_stock",
+          "active",
+          "suspended",
+          "swapped",
+          "retired"
+        ],
+        "role": "status"
+      },
+      "activated_at": {
+        "role": "start_time"
+      }
+    }
+  },
+  "risk_security.fraud_case": {
+    "table": {
+      "description": "Suspected and confirmed fraud: subscription, SIM swap, account takeover, device, revenue share.",
+      "temporal_order": [
+        [
+          "detected_at",
+          "closed_at"
+        ]
+      ],
+      "end_share": 0.6
+    },
+    "columns": {
+      "fraud_case_id": {
+        "role": "identifier"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "fraud_type": {
+        "allowed_values": [
+          "subscription_fraud",
+          "sim_swap",
+          "account_takeover",
+          "device_fraud",
+          "international_revenue_share",
+          "payment_fraud"
+        ],
+        "role": "category"
+      },
+      "detection_source": {
+        "allowed_values": [
+          "rule",
+          "model",
+          "customer_report",
+          "partner"
+        ],
+        "role": "category"
+      },
+      "case_status": {
+        "allowed_values": [
+          "open",
+          "investigating",
+          "confirmed",
+          "false_positive",
+          "closed"
+        ],
+        "role": "status",
+        "value_weights": {
+          "open": 0.12,
+          "investigating": 0.18,
+          "confirmed": 0.3,
+          "false_positive": 0.3,
+          "closed": 0.1
+        }
+      },
+      "loss_amount": {
+        "minimum": 0,
+        "maximum": 100000000,
+        "role": "amount"
+      },
+      "detected_at": {
+        "role": "start_time"
+      },
+      "closed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.cfs_rfs_relationship": {
+    "table": {
+      "description": "Which resource-facing services each customer-facing service requires; many to many (SID CustomerFacingService requires ResourceFacingService).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "cfs_rfs_relationship_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "resource_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.mobile_serving_association": {
+    "table": {
+      "description": "Time-bounded observed serving-cell associations. A mobile line may move several times per day.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "mobile_serving_association_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "radio_cell_id": {
+        "role": "foreign_key"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_characteristic": {
+    "table": {
+      "description": "The values a service has, e.g. provisioned speed, static IP, APN (SID ServiceCharacteristic).",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "service_characteristic_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "service_spec_characteristic_id": {
+        "role": "foreign_key"
+      },
+      "characteristic_value": {
+        "role": "other"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_equipment_history": {
+    "table": {
+      "description": "Customer equipment installed on a service during each effective interval.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "service_equipment_history_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "customer_premises_equipment_id": {
+        "role": "foreign_key"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_location_history": {
+    "table": {
+      "description": "Where a service was delivered during each effective interval.",
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    "columns": {
+      "service_location_history_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "valid_from": {
+        "role": "start_time"
+      },
+      "valid_to": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_order_item": {
+    "table": {
+      "description": "One service action in a service order; several can fulfil one product order item (SID ServiceOrderItem)."
+    },
+    "columns": {
+      "service_order_item_id": {
+        "role": "identifier"
+      },
+      "service_order_id": {
+        "role": "foreign_key"
+      },
+      "product_order_item_id": {
+        "role": "foreign_key"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "action": {
+        "allowed_values": [
+          "add",
+          "modify",
+          "delete",
+          "no_change"
+        ],
+        "role": "category"
+      },
+      "item_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "completed",
+          "failed",
+          "assessing_cancellation",
+          "pending_cancellation"
+        ],
+        "role": "status"
+      },
+      "completed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "service.service_performance_daily": {
+    "table": {
+      "description": "Daily quality of each service: speed, latency, availability."
+    },
+    "columns": {
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "measure_date": {
+        "role": "event_date"
+      },
+      "customer_premises_equipment_id": {
+        "role": "foreign_key"
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "avg_download_mbps": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "measure"
+      },
+      "sold_download_mbps": {
+        "minimum": 0,
+        "maximum": 10000,
+        "role": "measure"
+      },
+      "avg_latency_ms": {
+        "minimum": 0,
+        "maximum": 5000,
+        "role": "measure"
+      },
+      "availability_pct": {
+        "minimum": 0,
+        "maximum": 100,
+        "role": "rate"
+      },
+      "dropped_call_rate": {
+        "minimum": 0,
+        "maximum": 1,
+        "role": "rate"
+      }
+    }
+  },
+  "service.service_problem": {
+    "table": {
+      "description": "A problem affecting services, from customer reports or the network (SID ServiceProblem; TMF656).",
+      "temporal_order": [
+        [
+          "detected_at",
+          "resolved_at"
+        ]
+      ]
+    },
+    "columns": {
+      "service_problem_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "network_incident_id": {
+        "role": "foreign_key"
+      },
+      "problem_category": {
+        "allowed_values": [
+          "no_service",
+          "slow_speed",
+          "dropped_calls",
+          "intermittent",
+          "configuration"
+        ],
+        "role": "category"
+      },
+      "impact_level": {
+        "allowed_values": [
+          "critical",
+          "major",
+          "minor"
+        ],
+        "role": "category"
+      },
+      "problem_status": {
+        "allowed_values": [
+          "submitted",
+          "rejected",
+          "acknowledged",
+          "in_progress",
+          "held",
+          "pending",
+          "resolved",
+          "closed",
+          "cancelled"
+        ],
+        "role": "status"
+      },
+      "detected_at": {
+        "role": "start_time"
+      },
+      "resolved_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "usage.broadband_usage_daily": {
+    "table": {
+      "description": "Daily traffic on each home or business internet connection (SID Usage)."
+    },
+    "columns": {
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "usage_date": {
+        "role": "event_date"
+      },
+      "download_gb": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "measure",
+        "ranges": {
+          "by": "customer_facing_service_id.service_specification_id.service_type",
+          "values": {
+            "fiber_broadband": [
+              1,
+              60
+            ],
+            "dsl_broadband": [
+              0.2,
+              15
+            ],
+            "fixed_wireless": [
+              0.5,
+              35
+            ],
+            "dedicated_internet": [
+              5,
+              150
+            ],
+            "ethernet": [
+              10,
+              300
+            ]
+          }
+        }
+      },
+      "upload_gb": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "measure",
+        "ranges": {
+          "by": "customer_facing_service_id.service_specification_id.service_type",
+          "values": {
+            "fiber_broadband": [
+              0.05,
+              8
+            ],
+            "dsl_broadband": [
+              0.02,
+              1.5
+            ],
+            "fixed_wireless": [
+              0.05,
+              5
+            ],
+            "dedicated_internet": [
+              1,
+              50
+            ],
+            "ethernet": [
+              2,
+              120
+            ]
+          }
+        }
+      },
+      "peak_download_mbps": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "measure"
+      }
+    }
+  },
+  "usage.fixed_voice_usage_record": {
+    "table": {
+      "description": "Home and business phone calls (SID Usage)."
+    },
+    "columns": {
+      "usage_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "call_type": {
+        "allowed_values": [
+          "local",
+          "long_distance",
+          "international",
+          "toll_free",
+          "emergency"
+        ],
+        "role": "category"
+      },
+      "usage_start": {
+        "role": "start_time"
+      },
+      "duration_seconds": {
+        "minimum": 0,
+        "maximum": 86400,
+        "role": "duration"
+      },
+      "called_country_code": {
+        "role": "other"
+      }
+    }
+  },
+  "usage.roaming_usage_record": {
+    "table": {
+      "description": "Usage on partner networks while roaming (SID Usage)."
+    },
+    "columns": {
+      "usage_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "visited_partner_id": {
+        "role": "foreign_key"
+      },
+      "visited_country_code": {
+        "role": "other"
+      },
+      "usage_type": {
+        "allowed_values": [
+          "voice",
+          "sms",
+          "data"
+        ],
+        "role": "category"
+      },
+      "usage_start": {
+        "role": "start_time"
+      },
+      "duration_seconds": {
+        "minimum": 0,
+        "maximum": 86400,
+        "role": "duration"
+      },
+      "data_volume_mb": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "measure"
+      },
+      "wholesale_charge": {
+        "minimum": 0,
+        "maximum": 100000,
+        "role": "amount"
+      }
+    }
+  },
+  "billing.applied_customer_billing_rate": {
+    "table": {
+      "description": "Each charge on a billing account: plan fees, usage, installments, discounts, taxes (SID AppliedCustomerBillingRate).",
+      "temporal_order": [
+        [
+          "period_start",
+          "period_end"
+        ]
+      ]
+    },
+    "columns": {
+      "applied_customer_billing_rate_id": {
+        "role": "identifier"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "customer_bill_id": {
+        "role": "foreign_key"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "rate_type": {
+        "allowed_values": [
+          "recurring",
+          "usage",
+          "one_time",
+          "installment",
+          "discount",
+          "tax",
+          "fee",
+          "adjustment"
+        ],
+        "role": "category"
+      },
+      "payment_plan_id": {
+        "role": "foreign_key",
+        "null_share": 1
+      },
+      "charge_subtype": {
+        "allowed_values": [
+          "plan_fee",
+          "overage",
+          "roaming",
+          "international",
+          "device_installment",
+          "equipment_fee",
+          "activation_fee",
+          "upgrade_fee",
+          "late_fee",
+          "autopay_discount",
+          "promotional_discount",
+          "federal_usf",
+          "e911",
+          "state_sales_tax",
+          "local_sales_tax",
+          "regulatory_recovery_fee",
+          "administrative_fee"
+        ],
+        "role": "category",
+        "weights_by": {
+          "by": "rate_type",
+          "values": {
+            "recurring": {
+              "plan_fee": 0.85,
+              "equipment_fee": 0.15
+            },
+            "usage": {
+              "international": 0.75,
+              "roaming": 0.25
+            },
+            "one_time": {
+              "activation_fee": 0.6,
+              "upgrade_fee": 0.4
+            },
+            "installment": {
+              "device_installment": 1.0
+            },
+            "discount": {
+              "autopay_discount": 0.55,
+              "promotional_discount": 0.45
+            },
+            "tax": {
+              "federal_usf": 0.3,
+              "e911": 0.15,
+              "state_sales_tax": 0.35,
+              "local_sales_tax": 0.2
+            },
+            "fee": {
+              "late_fee": 0.3,
+              "regulatory_recovery_fee": 0.45,
+              "administrative_fee": 0.25
+            },
+            "adjustment": {
+              "administrative_fee": 1.0
+            }
+          }
+        }
+      },
+      "description": {
+        "role": "other"
+      },
+      "charge_date": {
+        "role": "event_date"
+      },
+      "period_start": {
+        "role": "event_date"
+      },
+      "period_end": {
+        "role": "event_date"
+      },
+      "amount": {
+        "minimum": -100000,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "tax_jurisdiction_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "customer_care.customer_interaction": {
+    "table": {
+      "description": "Every contact with a customer or prospect, any channel (SID CustomerInteraction; TMF683).",
+      "temporal_order": [
+        [
+          "started_at",
+          "ended_at"
+        ]
+      ]
+    },
+    "columns": {
+      "customer_interaction_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "service_problem_id": {
+        "role": "foreign_key"
+      },
+      "party_id": {
+        "role": "foreign_key"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "agent_party_role_id": {
+        "role": "foreign_key"
+      },
+      "channel": {
+        "allowed_values": [
+          "call_center",
+          "chat",
+          "app",
+          "store",
+          "social",
+          "email",
+          "ivr"
+        ],
+        "role": "category",
+        "value_weights": {
+          "call_center": 0.42,
+          "chat": 0.21,
+          "app": 0.18,
+          "store": 0.1,
+          "social": 0.03,
+          "email": 0.04,
+          "ivr": 0.02
+        }
+      },
+      "direction": {
+        "allowed_values": [
+          "inbound",
+          "outbound"
+        ],
+        "role": "category",
+        "value_weights": {
+          "inbound": 0.93,
+          "outbound": 0.07
+        }
+      },
+      "interaction_reason": {
+        "allowed_values": [
+          "billing",
+          "technical",
+          "sales",
+          "plan_change",
+          "device",
+          "moving",
+          "cancellation",
+          "other"
+        ],
+        "role": "category",
+        "value_weights": {
+          "billing": 0.31,
+          "technical": 0.26,
+          "sales": 0.06,
+          "plan_change": 0.13,
+          "device": 0.09,
+          "moving": 0.04,
+          "cancellation": 0.06,
+          "other": 0.05
+        },
+        "weights_by": {
+          "by": "channel",
+          "values": {
+            "store": {
+              "billing": 0.1,
+              "technical": 0.1,
+              "sales": 0.15,
+              "plan_change": 0.2,
+              "device": 0.35,
+              "moving": 0.03,
+              "cancellation": 0.02,
+              "other": 0.05
+            }
+          }
+        }
+      },
+      "interaction_outcome": {
+        "allowed_values": [
+          "resolved",
+          "transferred",
+          "ticket_created",
+          "abandoned"
+        ],
+        "role": "category",
+        "value_weights": {
+          "resolved": 0.7,
+          "transferred": 0.11,
+          "ticket_created": 0.13,
+          "abandoned": 0.06
+        }
+      },
+      "started_at": {
+        "role": "start_time"
+      },
+      "ended_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "risk_security.sim_swap_event": {
+    "table": {
+      "description": "SIM changes on a line and how the request was verified."
+    },
+    "columns": {
+      "sim_swap_event_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "old_sim_card_id": {
+        "role": "foreign_key",
+        "null_share": 0
+      },
+      "new_sim_card_id": {
+        "role": "foreign_key",
+        "different_from": "old_sim_card_id"
+      },
+      "request_channel": {
+        "allowed_values": [
+          "store",
+          "call_center",
+          "online",
+          "app"
+        ],
+        "role": "category"
+      },
+      "verification_method": {
+        "allowed_values": [
+          "pin",
+          "one_time_code",
+          "id_check",
+          "none"
+        ],
+        "role": "category",
+        "value_weights": {
+          "one_time_code": 0.45,
+          "id_check": 0.3,
+          "pin": 0.2,
+          "none": 0.05
+        }
+      },
+      "occurred_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "service.service_resource_assignment": {
+    "table": {
+      "description": "Which resources a resource-facing service uses."
+    },
+    "columns": {
+      "service_resource_assignment_id": {
+        "role": "identifier"
+      },
+      "resource_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "sim_card_id": {
+        "role": "foreign_key"
+      },
+      "customer_premises_equipment_id": {
+        "role": "foreign_key"
+      },
+      "access_node_id": {
+        "role": "foreign_key"
+      },
+      "assigned_at": {
+        "role": "event_time"
+      },
+      "released_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "usage.mobile_usage_record": {
+    "table": {
+      "description": "Rated mobile calls, texts and data sessions in the home network, after mediation (SID Usage; TMF635)."
+    },
+    "columns": {
+      "usage_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "sim_card_id": {
+        "role": "foreign_key"
+      },
+      "radio_cell_id": {
+        "role": "foreign_key"
+      },
+      "usage_type": {
+        "allowed_values": [
+          "voice",
+          "sms",
+          "mms",
+          "data"
+        ],
+        "role": "category"
+      },
+      "usage_start": {
+        "role": "start_time"
+      },
+      "duration_seconds": {
+        "minimum": 0,
+        "maximum": 86400,
+        "role": "duration"
+      },
+      "data_volume_mb": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "measure"
+      },
+      "destination_type": {
+        "allowed_values": [
+          "on_net",
+          "off_net",
+          "international",
+          "toll_free"
+        ],
+        "role": "category"
+      },
+      "usage_status": {
+        "allowed_values": [
+          "received",
+          "rejected",
+          "recycled",
+          "guided",
+          "rated",
+          "rerated",
+          "billed"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "billing.rated_usage": {
+    "table": {
+      "description": "One calculation per canonical usage record. Source references retain record-level provenance.",
+      "temporal_order": []
+    },
+    "columns": {
+      "rated_usage_id": {
+        "role": "identifier"
+      },
+      "mobile_usage_id": {
+        "role": "foreign_key"
+      },
+      "roaming_usage_id": {
+        "role": "foreign_key"
+      },
+      "fixed_voice_usage_id": {
+        "role": "foreign_key"
+      },
+      "broadband_service_id": {
+        "role": "foreign_key"
+      },
+      "broadband_usage_date": {
+        "role": "other"
+      },
+      "source_kind": {
+        "allowed_values": [
+          "mobile",
+          "roaming",
+          "fixed_voice",
+          "broadband"
+        ],
+        "role": "category"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "product_id": {
+        "role": "foreign_key"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "usage_tariff_id": {
+        "role": "foreign_key"
+      },
+      "usage_start": {
+        "role": "start_time"
+      },
+      "rated_at": {
+        "role": "other"
+      },
+      "quantity": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "quantity"
+      },
+      "included_quantity": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "quantity"
+      },
+      "chargeable_quantity": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "quantity"
+      },
+      "expected_amount": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "rating_reason": {
+        "allowed_values": [
+          "included",
+          "zero_usage",
+          "zero_price",
+          "rejected",
+          "chargeable"
+        ],
+        "role": "category"
+      },
+      "allowance_month": {
+        "role": "other"
+      },
+      "billing_deadline": {
+        "role": "other"
+      }
+    }
+  },
+  "customer_care.customer_survey_response": {
+    "table": {
+      "description": "Survey answers: NPS, CSAT and effort scores."
+    },
+    "columns": {
+      "customer_survey_response_id": {
+        "role": "identifier"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "customer_interaction_id": {
+        "role": "foreign_key"
+      },
+      "survey_type": {
+        "allowed_values": [
+          "nps",
+          "csat",
+          "ces"
+        ],
+        "role": "category"
+      },
+      "score": {
+        "minimum": 0,
+        "maximum": 10,
+        "role": "other",
+        "weights_by": {
+          "by": "survey_type",
+          "values": {
+            "nps": {
+              "0": 0.01,
+              "1": 0.01,
+              "2": 0.02,
+              "3": 0.03,
+              "4": 0.04,
+              "5": 0.08,
+              "6": 0.1,
+              "7": 0.13,
+              "8": 0.18,
+              "9": 0.2,
+              "10": 0.2
+            },
+            "csat": {
+              "1": 0.06,
+              "2": 0.08,
+              "3": 0.16,
+              "4": 0.35,
+              "5": 0.35
+            },
+            "ces": {
+              "1": 0.03,
+              "2": 0.04,
+              "3": 0.08,
+              "4": 0.15,
+              "5": 0.2,
+              "6": 0.25,
+              "7": 0.25
+            }
+          }
+        }
+      },
+      "responded_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "customer_care.trouble_ticket": {
+    "table": {
+      "description": "A customer-reported problem tracked to resolution (SID TroubleTicket; TMF621).",
+      "temporal_order": [
+        [
+          "created_at",
+          "resolved_at"
+        ],
+        [
+          "created_at",
+          "closed_at"
+        ]
+      ],
+      "durations": {
+        "by": "ticket_type",
+        "hours": {
+          "technical": [
+            4,
+            240
+          ],
+          "billing": [
+            2,
+            120
+          ],
+          "order": [
+            4,
+            168
+          ],
+          "device": [
+            4,
+            240
+          ],
+          "general": [
+            1,
+            72
+          ]
+        },
+        "scale": {
+          "by": "resolution_code",
+          "factors": {
+            "fixed_remotely": 0.35,
+            "customer_education": 0.25,
+            "credit_issued": 0.4,
+            "no_fault_found": 0.5,
+            "device_replaced": 1.0,
+            "technician_dispatched": 1.0
+          }
+        }
+      },
+      "completion_independent_of": [
+        "customer_care.customer_interaction",
+        "service.service_problem"
+      ]
+    },
+    "columns": {
+      "trouble_ticket_id": {
+        "role": "identifier"
+      },
+      "customer_id": {
+        "role": "foreign_key"
+      },
+      "customer_interaction_id": {
+        "role": "foreign_key"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "service_problem_id": {
+        "role": "foreign_key"
+      },
+      "ticket_type": {
+        "allowed_values": [
+          "technical",
+          "billing",
+          "order",
+          "device",
+          "general"
+        ],
+        "role": "category"
+      },
+      "priority": {
+        "allowed_values": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "role": "category"
+      },
+      "ticket_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "closed",
+          "resolved"
+        ],
+        "role": "status"
+      },
+      "resolution_code": {
+        "allowed_values": [
+          "fixed_remotely",
+          "technician_dispatched",
+          "device_replaced",
+          "credit_issued",
+          "no_fault_found",
+          "customer_education"
+        ],
+        "role": "category",
+        "null_when": {
+          "ticket_status": [
+            "acknowledged",
+            "pending",
+            "held",
+            "in_progress"
+          ]
+        },
+        "weights_by": {
+          "by": [
+            "ticket_type",
+            "customer_facing_service_id.service_specification_id.service_type"
+          ],
+          "values": {
+            "billing": {
+              "credit_issued": 0.65,
+              "fixed_remotely": 0.25,
+              "customer_education": 0.1
+            },
+            "general": {
+              "customer_education": 0.55,
+              "fixed_remotely": 0.3,
+              "no_fault_found": 0.15
+            },
+            "order": {
+              "fixed_remotely": 0.7,
+              "customer_education": 0.2,
+              "no_fault_found": 0.1
+            },
+            "device": {
+              "device_replaced": 0.5,
+              "fixed_remotely": 0.35,
+              "no_fault_found": 0.15
+            },
+            "technical": {
+              "technician_dispatched": 0.65,
+              "fixed_remotely": 0.25,
+              "no_fault_found": 0.1
+            },
+            "technical|mobile_voice": {
+              "fixed_remotely": 0.75,
+              "no_fault_found": 0.15,
+              "customer_education": 0.1
+            },
+            "technical|mobile_data": {
+              "fixed_remotely": 0.75,
+              "no_fault_found": 0.15,
+              "customer_education": 0.1
+            },
+            "technical|messaging": {
+              "fixed_remotely": 0.75,
+              "no_fault_found": 0.15,
+              "customer_education": 0.1
+            }
+          }
+        }
+      },
+      "created_at": {
+        "role": "created_at"
+      },
+      "resolved_at": {
+        "role": "end_time"
+      },
+      "closed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "usage.source_observation": {
+    "table": {
+      "description": "Optional raw-delivery envelope for canonical mobile usage. Duplicate deliveries keep the same source identity.",
+      "temporal_order": []
+    },
+    "columns": {
+      "source_observation_id": {
+        "role": "identifier"
+      },
+      "usage_id": {
+        "role": "foreign_key"
+      },
+      "source_record_key": {
+        "role": "other"
+      },
+      "event_time": {
+        "role": "event_time"
+      },
+      "arrival_time": {
+        "role": "other"
+      },
+      "processed_time": {
+        "role": "other"
+      },
+      "delivery_sequence": {
+        "minimum": 1,
+        "maximum": 10,
+        "role": "other"
+      },
+      "is_duplicate": {
+        "role": "flag"
+      }
+    }
+  },
+  "billing.customer_bill_adjustment": {
+    "table": {
+      "description": "Credits and debits after a bill: disputes, goodwill, outage credits."
+    },
+    "columns": {
+      "customer_bill_adjustment_id": {
+        "role": "identifier"
+      },
+      "billing_account_id": {
+        "role": "foreign_key"
+      },
+      "customer_bill_id": {
+        "role": "foreign_key"
+      },
+      "trouble_ticket_id": {
+        "role": "foreign_key"
+      },
+      "adjustment_type": {
+        "allowed_values": [
+          "credit",
+          "debit",
+          "dispute_credit",
+          "goodwill_credit",
+          "outage_credit",
+          "sla_credit"
+        ],
+        "role": "category",
+        "value_weights": {
+          "credit": 0.15,
+          "debit": 0.08,
+          "dispute_credit": 0.3,
+          "goodwill_credit": 0.27,
+          "outage_credit": 0.2,
+          "sla_credit": 0
+        },
+        "weights_by": {
+          "by": "billing_account_id.customer_account_id.customer_id.customer_segment",
+          "values": {
+            "consumer": {
+              "credit": 0.15,
+              "debit": 0.08,
+              "dispute_credit": 0.3,
+              "goodwill_credit": 0.27,
+              "outage_credit": 0.2,
+              "sla_credit": 0
+            },
+            "small_business": {
+              "credit": 0.15,
+              "debit": 0.08,
+              "dispute_credit": 0.3,
+              "goodwill_credit": 0.27,
+              "outage_credit": 0.17,
+              "sla_credit": 0.03
+            },
+            "enterprise": {
+              "credit": 0.15,
+              "debit": 0.08,
+              "dispute_credit": 0.3,
+              "goodwill_credit": 0.17,
+              "outage_credit": 0.15,
+              "sla_credit": 0.15
+            },
+            "government": {
+              "credit": 0.15,
+              "debit": 0.08,
+              "dispute_credit": 0.3,
+              "goodwill_credit": 0.17,
+              "outage_credit": 0.15,
+              "sla_credit": 0.15
+            },
+            "wholesale": {
+              "credit": 0.15,
+              "debit": 0.08,
+              "dispute_credit": 0.3,
+              "goodwill_credit": 0.17,
+              "outage_credit": 0.2,
+              "sla_credit": 0.1
+            }
+          }
+        }
+      },
+      "amount": {
+        "minimum": -1000000,
+        "maximum": 1000000,
+        "role": "amount",
+        "ranges": {
+          "by": "adjustment_type",
+          "values": {
+            "goodwill_credit": [
+              5,
+              40
+            ],
+            "outage_credit": [
+              2,
+              30
+            ],
+            "sla_credit": [
+              50,
+              600
+            ],
+            "dispute_credit": [
+              10,
+              180
+            ],
+            "credit": [
+              5,
+              80
+            ],
+            "debit": [
+              5,
+              60
+            ]
+          }
+        }
+      },
+      "created_at": {
+        "role": "created_at"
+      }
+    }
+  },
+  "billing.usage_charge_allocation": {
+    "table": {
+      "description": "Allocation of many rated usage records to one aggregated customer bill item.",
+      "temporal_order": []
+    },
+    "columns": {
+      "usage_charge_allocation_id": {
+        "role": "identifier"
+      },
+      "rated_usage_id": {
+        "role": "foreign_key"
+      },
+      "applied_customer_billing_rate_id": {
+        "role": "foreign_key"
+      },
+      "allocated_amount": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "allocated_at": {
+        "role": "other"
+      }
+    }
+  },
+  "billing.usage_reconciliation": {
+    "table": {
+      "description": "Snapshot reconciliation against actual allocated bill items. Pending usage is distinguished from leakage.",
+      "temporal_order": []
+    },
+    "columns": {
+      "usage_reconciliation_id": {
+        "role": "identifier"
+      },
+      "rated_usage_id": {
+        "role": "foreign_key"
+      },
+      "as_of": {
+        "role": "other"
+      },
+      "expected_amount": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "billed_amount": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "unbilled_amount": {
+        "minimum": 0,
+        "maximum": 1000000,
+        "role": "amount"
+      },
+      "reconciliation_status": {
+        "allowed_values": [
+          "included",
+          "zero_charge",
+          "pending",
+          "billed",
+          "missing_charge"
+        ],
+        "role": "status"
+      }
+    }
+  },
+  "customer_care.trouble_ticket_status_history": {
+    "table": {
+      "description": "Every status change of a trouble ticket.",
+      "reopen_share": 0.05
+    },
+    "columns": {
+      "trouble_ticket_status_change_id": {
+        "role": "identifier"
+      },
+      "trouble_ticket_id": {
+        "role": "foreign_key"
+      },
+      "ticket_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "closed",
+          "resolved"
+        ],
+        "role": "status"
+      },
+      "changed_at": {
+        "role": "event_time"
+      }
+    }
+  },
+  "workforce.work_order": {
+    "table": {
+      "description": "Field work: installs, repairs, disconnects, site maintenance (SID WorkOrder).",
+      "temporal_order": [
+        [
+          "created_at",
+          "completed_at"
+        ]
+      ]
+    },
+    "columns": {
+      "work_order_id": {
+        "role": "identifier"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "customer_premises_equipment_id": {
+        "role": "foreign_key"
+      },
+      "work_order_type": {
+        "allowed_values": [
+          "install",
+          "repair",
+          "disconnect",
+          "equipment_swap",
+          "site_maintenance"
+        ],
+        "role": "category"
+      },
+      "service_order_id": {
+        "role": "foreign_key"
+      },
+      "trouble_ticket_id": {
+        "role": "foreign_key"
+      },
+      "geographic_address_id": {
+        "role": "foreign_key"
+      },
+      "cell_site_id": {
+        "role": "foreign_key"
+      },
+      "work_order_status": {
+        "allowed_values": [
+          "acknowledged",
+          "rejected",
+          "pending",
+          "held",
+          "in_progress",
+          "cancelled",
+          "completed",
+          "failed",
+          "partial"
+        ],
+        "role": "status"
+      },
+      "outcome_code": {
+        "allowed_values": [
+          "completed_first_visit",
+          "repeat_visit_needed",
+          "customer_not_home",
+          "access_denied",
+          "parts_missing"
+        ],
+        "role": "category"
+      },
+      "created_at": {
+        "role": "created_at"
+      },
+      "completed_at": {
+        "role": "end_time"
+      }
+    }
+  },
+  "agreement.sla_violation": {
+    "table": {
+      "description": "Measured breaches of a service level, with the credit given.",
+      "temporal_order": [
+        [
+          "period_start",
+          "period_end"
+        ]
+      ]
+    },
+    "columns": {
+      "sla_violation_id": {
+        "role": "identifier"
+      },
+      "service_level_agreement_id": {
+        "role": "foreign_key"
+      },
+      "customer_facing_service_id": {
+        "role": "foreign_key"
+      },
+      "period_start": {
+        "role": "event_date"
+      },
+      "period_end": {
+        "role": "event_date"
+      },
+      "measured_value": {
+        "role": "amount"
+      },
+      "credit_amount": {
+        "minimum": 0,
+        "maximum": 10000000,
+        "role": "amount"
+      },
+      "customer_bill_adjustment_id": {
+        "role": "foreign_key"
+      }
+    }
+  },
+  "workforce.appointment": {
+    "table": {
+      "description": "Appointment slots booked for work orders (SID Appointment; TMF646).",
+      "temporal_order": [
+        [
+          "slot_start",
+          "slot_end"
+        ]
+      ]
+    },
+    "columns": {
+      "appointment_id": {
+        "role": "identifier"
+      },
+      "work_order_id": {
+        "role": "foreign_key"
+      },
+      "technician_id": {
+        "role": "foreign_key"
+      },
+      "slot_start": {
+        "role": "start_time"
+      },
+      "slot_end": {
+        "role": "planned_end"
+      },
+      "appointment_status": {
+        "allowed_values": [
+          "initialized",
+          "confirmed",
+          "cancelled",
+          "completed",
+          "failed"
+        ],
+        "role": "status"
+      },
+      "arrived_at": {
+        "role": "event_time"
+      }
+    }
+  }
+}

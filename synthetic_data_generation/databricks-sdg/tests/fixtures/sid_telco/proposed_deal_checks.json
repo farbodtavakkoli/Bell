@@ -1,0 +1,72 @@
+[
+  {
+    "check_id": "range:commercial.quote.proposed_quantity",
+    "kind": "range",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": false,
+    "description": "commercial.quote.proposed_quantity stays within 1..1000000",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` WHERE `proposed_quantity` < 1 OR `proposed_quantity` > 1000000",
+    "sample_sql": null
+  },
+  {
+    "check_id": "allowed_values:commercial.quote.proposed_quantity_unit",
+    "kind": "allowed_values",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": false,
+    "description": "commercial.quote.proposed_quantity_unit is one of ['line', 'site', 'circuit']",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` WHERE `proposed_quantity_unit` IS NOT NULL AND `proposed_quantity_unit` NOT IN ('line', 'site', 'circuit')",
+    "sample_sql": "SELECT DISTINCT `proposed_quantity_unit` FROM `commercial.quote` WHERE `proposed_quantity_unit` IS NOT NULL AND `proposed_quantity_unit` NOT IN ('line', 'site', 'circuit') LIMIT 5"
+  },
+  {
+    "check_id": "range:commercial.quote.proposed_unit_monthly_amount",
+    "kind": "range",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": false,
+    "description": "commercial.quote.proposed_unit_monthly_amount stays within 0..100000000",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` WHERE `proposed_unit_monthly_amount` < 0 OR `proposed_unit_monthly_amount` > 100000000",
+    "sample_sql": null
+  },
+  {
+    "check_id": "range:commercial.quote.proposed_unit_one_time_amount",
+    "kind": "range",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": false,
+    "description": "commercial.quote.proposed_unit_one_time_amount stays within 0..100000000",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` WHERE `proposed_unit_one_time_amount` < 0 OR `proposed_unit_one_time_amount` > 100000000",
+    "sample_sql": null
+  },
+  {
+    "check_id": "fk:commercial.quote.proposed_product_offering_id->commercial.product_offering",
+    "kind": "foreign_key",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": false,
+    "description": "every commercial.quote.proposed_product_offering_id exists in commercial.product_offering",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` c WHERE c.`proposed_product_offering_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.product_offering` p WHERE p.`product_offering_id` = c.`proposed_product_offering_id`)",
+    "sample_sql": "SELECT c.`proposed_product_offering_id` FROM `commercial.quote` c WHERE c.`proposed_product_offering_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.product_offering` p WHERE p.`product_offering_id` = c.`proposed_product_offering_id`) LIMIT 5"
+  },
+  {
+    "check_id": "after_parent:commercial.quote.created_at>=commercial.product_offering.valid_from",
+    "kind": "lifecycle",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": true,
+    "description": "commercial.quote.created_at is not before its commercial.product_offering.valid_from",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` c JOIN `commercial.product_offering` p ON p.`product_offering_id` = c.`proposed_product_offering_id` WHERE c.`created_at` < p.`valid_from`",
+    "sample_sql": null
+  },
+  {
+    "check_id": "before_parent_end:commercial.quote.created_at<=commercial.product_offering.valid_to",
+    "kind": "lifecycle",
+    "table": "commercial.quote",
+    "severity": "hard",
+    "inferred": true,
+    "description": "no commercial.quote after its commercial.product_offering.valid_to",
+    "sql": "SELECT count(*) AS violations FROM `commercial.quote` c JOIN `commercial.product_offering` p ON p.`product_offering_id` = c.`proposed_product_offering_id` WHERE p.`valid_to` IS NOT NULL AND c.`created_at` > p.`valid_to`",
+    "sample_sql": null
+  }
+]

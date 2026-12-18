@@ -1,0 +1,825 @@
+{
+  "spec_version": "1.0",
+  "name": "satellite_operator",
+  "description": "A satellite broadband provider serving rural homes, farms, remote businesses and government sites in three countries. It operates two satellites with Ka and Ku spot beams and six ground gateways. Plans range from 25 to 150 Mbps with 50 to 1,000 GB of priority data a month; traffic is slowed once priority data runs out. Speeds drop with rain fade and with beam congestion in the evening peak. Partner companies install the terminals; some installs fail for lack of line of sight. Customers pay monthly by card, direct debit, or cash through agents in some regions.",
+  "source": {
+    "kind": "ddl",
+    "reference": "13 CREATE TABLE statements"
+  },
+  "tables": [
+    {
+      "name": "core.client",
+      "columns": [
+        {
+          "name": "client_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "display_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "client_class",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "residential",
+            "farm",
+            "business",
+            "government"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "first_contract_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "closed_on",
+          "type": "date",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "client_ref"
+      ],
+      "temporal_order": [
+        [
+          "first_contract_at",
+          "closed_on"
+        ]
+      ]
+    },
+    {
+      "name": "core.client_location",
+      "columns": [
+        {
+          "name": "location_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "client_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "latitude",
+          "type": "double",
+          "nullable": false,
+          "role": "geo"
+        },
+        {
+          "name": "longitude",
+          "type": "double",
+          "nullable": false,
+          "role": "geo"
+        },
+        {
+          "name": "terrain",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "plains",
+            "hills",
+            "mountains",
+            "coastal"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "location_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "client_ref"
+          ],
+          "references_table": "core.client",
+          "references_columns": [
+            "client_ref"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "network.gateway",
+      "columns": [
+        {
+          "name": "gateway_code",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "built_year",
+          "type": "int",
+          "nullable": false,
+          "role": "other"
+        }
+      ],
+      "primary_key": [
+        "gateway_code"
+      ]
+    },
+    {
+      "name": "network.beam",
+      "columns": [
+        {
+          "name": "beam_code",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "gateway_code",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "capacity_gbps",
+          "type": "double",
+          "nullable": false,
+          "minimum": 0,
+          "role": "measure"
+        },
+        {
+          "name": "band",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "Ka",
+            "Ku"
+          ],
+          "role": "category"
+        }
+      ],
+      "description": "A satellite spot beam; terminals in its footprint share its capacity",
+      "primary_key": [
+        "beam_code"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "gateway_code"
+          ],
+          "references_table": "network.gateway",
+          "references_columns": [
+            "gateway_code"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plans.service_plan",
+      "columns": [
+        {
+          "name": "plan_code",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "plan_label",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "monthly_fee",
+          "type": "decimal(9,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "priority_data_gb",
+          "type": "int",
+          "nullable": false,
+          "allowed_values": [
+            50,
+            100,
+            200,
+            500,
+            1000
+          ],
+          "role": "measure"
+        },
+        {
+          "name": "download_mbps",
+          "type": "int",
+          "nullable": false,
+          "role": "measure"
+        },
+        {
+          "name": "for_business",
+          "type": "boolean",
+          "nullable": false,
+          "role": "flag"
+        },
+        {
+          "name": "sold_from",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "sold_until",
+          "type": "date",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "plan_code"
+      ],
+      "temporal_order": [
+        [
+          "sold_from",
+          "sold_until"
+        ]
+      ]
+    },
+    {
+      "name": "services.terminal_service",
+      "columns": [
+        {
+          "name": "service_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "client_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "location_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "plan_code",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        },
+        {
+          "name": "beam_code",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "terminal_serial",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "went_live_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "disconnected_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "service_status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "live",
+            "paused",
+            "disconnected"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "service_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "client_ref"
+          ],
+          "references_table": "core.client",
+          "references_columns": [
+            "client_ref"
+          ]
+        },
+        {
+          "columns": [
+            "location_ref"
+          ],
+          "references_table": "core.client_location",
+          "references_columns": [
+            "location_ref"
+          ]
+        },
+        {
+          "columns": [
+            "plan_code"
+          ],
+          "references_table": "plans.service_plan",
+          "references_columns": [
+            "plan_code"
+          ]
+        },
+        {
+          "columns": [
+            "beam_code"
+          ],
+          "references_table": "network.beam",
+          "references_columns": [
+            "beam_code"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "went_live_at",
+          "disconnected_at"
+        ]
+      ]
+    },
+    {
+      "name": "services.data_usage_daily",
+      "columns": [
+        {
+          "name": "service_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "usage_day",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "priority_gb",
+          "type": "double",
+          "nullable": false,
+          "minimum": 0,
+          "role": "measure"
+        },
+        {
+          "name": "standard_gb",
+          "type": "double",
+          "nullable": false,
+          "minimum": 0,
+          "role": "measure"
+        }
+      ],
+      "primary_key": [
+        "service_ref",
+        "usage_day"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "service_ref"
+          ],
+          "references_table": "services.terminal_service",
+          "references_columns": [
+            "service_ref"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "network.beam_degradation",
+      "columns": [
+        {
+          "name": "degradation_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "beam_code",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "cause",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "rain_fade",
+            "congestion",
+            "gateway_fault",
+            "maintenance"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "began_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "degradation_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "beam_code"
+          ],
+          "references_table": "network.beam",
+          "references_columns": [
+            "beam_code"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "began_at",
+          "ended_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.install_job",
+      "columns": [
+        {
+          "name": "job_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "service_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "installer_company",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "booked_for",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "attended_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "event_time"
+        },
+        {
+          "name": "job_result",
+          "type": "string",
+          "nullable": true,
+          "allowed_values": [
+            "installed",
+            "no_line_of_sight",
+            "customer_absent",
+            "rebooked"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "job_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "service_ref"
+          ],
+          "references_table": "services.terminal_service",
+          "references_columns": [
+            "service_ref"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "support.case_record",
+      "columns": [
+        {
+          "name": "case_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "client_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "service_ref",
+          "type": "string",
+          "nullable": true,
+          "role": "other"
+        },
+        {
+          "name": "topic",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "slow_speed",
+            "no_connection",
+            "billing",
+            "data_cap",
+            "relocation",
+            "cancel_request"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "logged_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "case_status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "open",
+            "pending",
+            "solved"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "case_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "client_ref"
+          ],
+          "references_table": "core.client",
+          "references_columns": [
+            "client_ref"
+          ]
+        },
+        {
+          "columns": [
+            "service_ref"
+          ],
+          "references_table": "services.terminal_service",
+          "references_columns": [
+            "service_ref"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "logged_at",
+          "closed_at"
+        ]
+      ]
+    },
+    {
+      "name": "finance.charge_statement",
+      "columns": [
+        {
+          "name": "statement_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "client_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "cycle_start",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "cycle_end",
+          "type": "date",
+          "nullable": false,
+          "role": "planned_end"
+        },
+        {
+          "name": "produced_on",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "pay_by",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "amount_total",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "role": "amount"
+        }
+      ],
+      "primary_key": [
+        "statement_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "client_ref"
+          ],
+          "references_table": "core.client",
+          "references_columns": [
+            "client_ref"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "cycle_start",
+          "cycle_end"
+        ]
+      ]
+    },
+    {
+      "name": "finance.statement_entry",
+      "columns": [
+        {
+          "name": "entry_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "statement_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "service_ref",
+          "type": "string",
+          "nullable": true,
+          "role": "other"
+        },
+        {
+          "name": "entry_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "plan_fee",
+            "data_top_up",
+            "equipment_rental",
+            "install_fee",
+            "credit",
+            "vat"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "role": "amount"
+        }
+      ],
+      "primary_key": [
+        "entry_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "statement_ref"
+          ],
+          "references_table": "finance.charge_statement",
+          "references_columns": [
+            "statement_ref"
+          ]
+        },
+        {
+          "columns": [
+            "service_ref"
+          ],
+          "references_table": "services.terminal_service",
+          "references_columns": [
+            "service_ref"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "finance.settlement",
+      "columns": [
+        {
+          "name": "settlement_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "statement_ref",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "settled_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "event_time"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "card",
+            "direct_debit",
+            "bank",
+            "cash_agent"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "settlement_ref"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "statement_ref"
+          ],
+          "references_table": "finance.charge_statement",
+          "references_columns": [
+            "statement_ref"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

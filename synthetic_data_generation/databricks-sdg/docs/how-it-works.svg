@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>telco-synthetic-data-framework: process overview</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="900" rx="14" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="20" y="40" font-size="24" font-weight="700" fill="#0f172a">telco-synthetic-data-framework: process overview</text>
+  <text x="20" y="64" font-size="14" fill="#475569">Synthetic telecom data generated in a target schema, validated for consistency and evaluated for realism each round.</text>
+
+  <!-- Column headings -->
+  <text x="20" y="104" font-size="13" font-weight="700" fill="#64748b" letter-spacing="1.5">INPUTS</text>
+  <text x="345" y="104" font-size="13" font-weight="700" fill="#64748b" letter-spacing="1.5">PROCESS (command-line tool)</text>
+  <text x="925" y="104" font-size="13" font-weight="700" fill="#64748b" letter-spacing="1.5">OUTPUTS</text>
+
+  <!-- Inputs -->
+  <g font-size="12.5" fill="#334155">
+    <rect x="20" y="120" width="280" height="84" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="36" y="146" font-size="14" font-weight="700" fill="#0f172a">Schema</text>
+    <text x="36" y="168">CREATE TABLE statements, existing</text>
+    <text x="36" y="186">tables, or a description in words</text>
+
+    <rect x="20" y="218" width="280" height="84" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="36" y="244" font-size="14" font-weight="700" fill="#0f172a">Operator description</text>
+    <text x="36" y="266">A few sentences: market, products,</text>
+    <text x="36" y="284">size, how customers pay</text>
+
+    <rect x="20" y="316" width="280" height="84" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="36" y="342" font-size="14" font-weight="700" fill="#0f172a">Scale and period</text>
+    <text x="36" y="364">Number of customers, start and end</text>
+    <text x="36" y="382">date, a seed (same seed, same data)</text>
+
+    <rect x="20" y="414" width="280" height="84" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="36" y="440" font-size="14" font-weight="700" fill="#0f172a">LLM endpoints and a coding agent</text>
+    <text x="36" y="462">LLMs write and judge the business</text>
+    <text x="36" y="480">questions; a coding agent runs the loop</text>
+  </g>
+
+  <!-- Arrow inputs -> process -->
+  <line x1="304" y1="214" x2="338" y2="214" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Process steps -->
+  <g font-size="12.5" fill="#334155">
+    <!-- step 1 -->
+    <rect x="345" y="120" width="480" height="56" rx="8" fill="#ecfeff" stroke="#67e8f9"/>
+    <circle cx="370" cy="148" r="13" fill="#0e7490"/>
+    <text x="370" y="153" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="394" y="142" font-size="14" font-weight="700" fill="#0f172a">Read the schema</text>
+    <text x="394" y="162">tables, keys, relationships, what each column means</text>
+
+    <!-- step 2 -->
+    <rect x="345" y="186" width="480" height="56" rx="8" fill="#ecfeff" stroke="#67e8f9"/>
+    <circle cx="370" cy="214" r="13" fill="#0e7490"/>
+    <text x="370" y="219" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="394" y="208" font-size="14" font-weight="700" fill="#0f172a">Compile consistency checks</text>
+    <text x="394" y="228">keys, references, allowed values, dates in order, as SQL</text>
+
+    <!-- step 3 -->
+    <rect x="345" y="252" width="480" height="56" rx="8" fill="#ecfeff" stroke="#67e8f9"/>
+    <circle cx="370" cy="280" r="13" fill="#0e7490"/>
+    <text x="370" y="285" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="394" y="274" font-size="14" font-weight="700" fill="#0f172a">Draft the settings</text>
+    <text x="394" y="294">which table is the customer, the bill, the usage; volumes; rates</text>
+
+    <!-- loop panel -->
+    <rect x="335" y="320" width="560" height="198" rx="12" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="345" y="338" font-size="11.5" font-weight="700" fill="#0f766e" letter-spacing="1">IMPROVEMENT LOOP</text>
+
+    <!-- step 4 -->
+    <rect x="345" y="346" width="480" height="50" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+    <circle cx="370" cy="371" r="13" fill="#0f766e"/>
+    <text x="370" y="376" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+    <text x="394" y="366" font-size="14" font-weight="700" fill="#0f172a">Generate</text>
+    <text x="394" y="385">every table, with telco behaviour; the checks hold by construction</text>
+
+    <!-- step 5 -->
+    <rect x="345" y="404" width="480" height="50" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+    <circle cx="370" cy="429" r="13" fill="#0f766e"/>
+    <text x="370" y="434" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+    <text x="394" y="424" font-size="14" font-weight="700" fill="#0f172a">Evaluate</text>
+    <text x="394" y="443">checks, realism profile, benchmarks, questions judged by 2 LLMs</text>
+
+    <!-- step 6 -->
+    <rect x="345" y="462" width="480" height="50" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+    <circle cx="370" cy="487" r="13" fill="#0f766e"/>
+    <text x="370" y="492" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+    <text x="394" y="482" font-size="14" font-weight="700" fill="#0f172a">Improve</text>
+    <text x="394" y="501">a coding agent reviews the brief and changes one setting or code</text>
+
+    <!-- loop arrow 6 -> 4 -->
+    <path d="M825,487 C862,487 862,371 832,371" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#loop)"/>
+    <text x="878" y="430" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle" transform="rotate(-90 878 430)">until released</text>
+  </g>
+
+  <!-- Arrow process -> outputs -->
+  <line x1="897" y1="419" x2="920" y2="419" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Outputs -->
+  <g font-size="12.5" fill="#334155">
+    <rect x="925" y="120" width="255" height="66" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="941" y="144" font-size="14" font-weight="700" fill="#0f172a">Populated tables</text>
+    <text x="941" y="166">Delta tables for every table in the schema</text>
+
+    <rect x="925" y="196" width="255" height="66" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="941" y="220" font-size="14" font-weight="700" fill="#0f172a">Consistency checks</text>
+    <text x="941" y="242">checks.json: SQL you can rerun</text>
+
+    <rect x="925" y="272" width="255" height="66" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="941" y="296" font-size="14" font-weight="700" fill="#0f172a">Generation settings</text>
+    <text x="941" y="318">world.json, binding.json</text>
+
+    <rect x="925" y="348" width="255" height="78" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="941" y="372" font-size="14" font-weight="700" fill="#0f172a">Round reports</text>
+    <text x="941" y="394">report.json and brief.md: each finding,</text>
+    <text x="941" y="412">its evidence, the setting behind it</text>
+
+    <rect x="925" y="436" width="255" height="76" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="941" y="460" font-size="14" font-weight="700" fill="#0f172a">Change history</text>
+    <text x="941" y="482">an MLflow run per round,</text>
+    <text x="941" y="500">review_log.md</text>
+  </g>
+
+  <!-- Where it runs -->
+  <text x="20" y="568" font-size="13" font-weight="700" fill="#64748b" letter-spacing="1.5">EXECUTION PATHS · same commands and same data for the same seed</text>
+
+  <g font-size="12.5" fill="#334155">
+    <!-- Databricks lane -->
+    <rect x="20" y="584" width="570" height="296" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+    <rect x="20" y="584" width="570" height="42" rx="10" fill="#ea580c"/>
+    <rect x="20" y="610" width="570" height="16" fill="#ea580c"/>
+    <text x="38" y="611" font-size="16" font-weight="700" fill="#ffffff">Databricks</text>
+    <text x="572" y="611" font-size="12.5" fill="#ffffff" text-anchor="end">--engine databricks --catalog C</text>
+
+    <text x="38" y="656" font-weight="700" fill="#9a3412">Spark</text>
+    <text x="150" y="656">Serverless, through Databricks Connect or a job</text>
+    <text x="38" y="694" font-weight="700" fill="#9a3412">Tables</text>
+    <text x="150" y="694">Delta tables in Unity Catalog</text>
+    <text x="38" y="732" font-weight="700" fill="#9a3412">LLMs</text>
+    <text x="150" y="732">Databricks Model Serving endpoints</text>
+    <text x="38" y="770" font-weight="700" fill="#9a3412">History</text>
+    <text x="150" y="770">Databricks MLflow experiment</text>
+    <text x="38" y="808" font-weight="700" fill="#9a3412">Runs on</text>
+    <text x="150" y="808">a workstation, or an Asset Bundle job (init-project)</text>
+    <text x="38" y="846" font-weight="700" fill="#9a3412">Install</text>
+    <text x="150" y="846" font-family="Menlo, Consolas, monospace" font-size="12">pip install -e ".[databricks]"</text>
+
+    <!-- OSS lane -->
+    <rect x="610" y="584" width="570" height="296" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+    <rect x="610" y="584" width="570" height="42" rx="10" fill="#1d4ed8"/>
+    <rect x="610" y="610" width="570" height="16" fill="#1d4ed8"/>
+    <text x="628" y="611" font-size="16" font-weight="700" fill="#ffffff">Open source</text>
+    <text x="1162" y="611" font-size="12.5" fill="#ffffff" text-anchor="end">--engine oss --warehouse PATH</text>
+
+    <text x="628" y="656" font-weight="700" fill="#1e3a8a">Spark</text>
+    <text x="740" y="656">PySpark 4 with Delta Lake 4, local or any cluster</text>
+    <text x="628" y="694" font-weight="700" fill="#1e3a8a">Tables</text>
+    <text x="740" y="694">Delta folders under ./warehouse</text>
+    <text x="628" y="732" font-weight="700" fill="#1e3a8a">LLMs</text>
+    <text x="740" y="732">any OpenAI-compatible API (OpenAI, vLLM, Ollama)</text>
+    <text x="628" y="770" font-weight="700" fill="#1e3a8a">History</text>
+    <text x="740" y="770">MLflow, stored in mlflow.db</text>
+    <text x="628" y="808" font-weight="700" fill="#1e3a8a">Runs on</text>
+    <text x="740" y="808">any machine with Java 17, or an external scheduler</text>
+    <text x="628" y="846" font-weight="700" fill="#1e3a8a">Install</text>
+    <text x="740" y="846" font-family="Menlo, Consolas, monospace" font-size="12">pip install -e ".[oss]"</text>
+  </g>
+</svg>

@@ -1,0 +1,1253 @@
+{
+  "spec_version": "1.0",
+  "name": "sid_convergent_operator",
+  "description": "A convergent operator selling mobile, fixed broadband, TV and business connectivity to consumers, small businesses and enterprises in one country, with about 400,000 customers. Customers are parties with one or more customer accounts; accounts hold products bought from a catalog of product offerings, each realised as services on network resources (cell sites and access nodes). Bills are monthly per account with recurring, usage, one-time, discount and tax lines. Orders, field work orders and trouble tickets follow SID business interactions.",
+  "source": {
+    "kind": "ddl",
+    "reference": "17 CREATE TABLE statements"
+  },
+  "tables": [
+    {
+      "name": "party.party",
+      "columns": [
+        {
+          "name": "party_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "party_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "individual",
+            "organization"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true,
+          "role": "email"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        }
+      ],
+      "primary_key": [
+        "party_id"
+      ]
+    },
+    {
+      "name": "party.geographic_address",
+      "columns": [
+        {
+          "name": "address_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "street",
+          "type": "string",
+          "nullable": false,
+          "role": "address"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "postcode",
+          "type": "string",
+          "nullable": false,
+          "role": "address"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "address_id"
+      ]
+    },
+    {
+      "name": "customer.customer",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "party_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "segment",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "consumer",
+            "small_business",
+            "enterprise"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "active",
+            "suspended",
+            "terminated"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "valid_from",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "valid_to",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "customer_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "party_id"
+          ],
+          "references_table": "party.party",
+          "references_columns": [
+            "party_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    {
+      "name": "customer.customer_account",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "customer_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "billing_address_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "bill_cycle_day",
+          "type": "int",
+          "nullable": false,
+          "minimum": 1,
+          "maximum": 28,
+          "role": "other"
+        },
+        {
+          "name": "payment_method",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "direct_debit",
+            "card",
+            "invoice"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "account_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "references_table": "customer.customer",
+          "references_columns": [
+            "customer_id"
+          ]
+        },
+        {
+          "columns": [
+            "billing_address_id"
+          ],
+          "references_table": "party.geographic_address",
+          "references_columns": [
+            "address_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "opened_at",
+          "closed_at"
+        ]
+      ]
+    },
+    {
+      "name": "product.product_offering",
+      "columns": [
+        {
+          "name": "offering_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "product_line",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "mobile",
+            "broadband",
+            "business_connectivity",
+            "tv"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "is_bundle",
+          "type": "boolean",
+          "nullable": false,
+          "role": "flag"
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "offering_id"
+      ],
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    {
+      "name": "product.product_offering_price",
+      "columns": [
+        {
+          "name": "price_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "offering_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "price_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "recurring",
+            "one_time",
+            "usage"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "valid_to",
+          "type": "date",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "price_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "offering_id"
+          ],
+          "references_table": "product.product_offering",
+          "references_columns": [
+            "offering_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "valid_from",
+          "valid_to"
+        ]
+      ]
+    },
+    {
+      "name": "product.product",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "offering_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "install_address_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "pending",
+            "active",
+            "suspended",
+            "terminated"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "start_date",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "termination_date",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "description": "Product inventory: what each account holds",
+      "primary_key": [
+        "product_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "customer.customer_account",
+          "references_columns": [
+            "account_id"
+          ]
+        },
+        {
+          "columns": [
+            "offering_id"
+          ],
+          "references_table": "product.product_offering",
+          "references_columns": [
+            "offering_id"
+          ]
+        },
+        {
+          "columns": [
+            "install_address_id"
+          ],
+          "references_table": "party.geographic_address",
+          "references_columns": [
+            "address_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "start_date",
+          "termination_date"
+        ]
+      ]
+    },
+    {
+      "name": "resource.resource",
+      "columns": [
+        {
+          "name": "resource_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "resource_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "cell_site",
+            "access_node",
+            "core_router"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        },
+        {
+          "name": "operational_state",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "enabled",
+            "disabled"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "commissioned_date",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        }
+      ],
+      "description": "Network resources that services run on",
+      "primary_key": [
+        "resource_id"
+      ]
+    },
+    {
+      "name": "service.service",
+      "columns": [
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "resource_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "mobile_voice_data",
+            "fixed_access",
+            "ethernet",
+            "iptv"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "designed",
+            "active",
+            "inactive",
+            "terminated"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "deactivated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "description": "Customer-facing service instance",
+      "primary_key": [
+        "service_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references_table": "product.product",
+          "references_columns": [
+            "product_id"
+          ]
+        },
+        {
+          "columns": [
+            "resource_id"
+          ],
+          "references_table": "resource.resource",
+          "references_columns": [
+            "resource_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "activated_at",
+          "deactivated_at"
+        ]
+      ]
+    },
+    {
+      "name": "product.product_order",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "order_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "add",
+            "modify",
+            "delete"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "web",
+            "retail",
+            "call_center",
+            "partner"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "acknowledged",
+            "in_progress",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "order_date",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "completion_date",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "order_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "customer.customer_account",
+          "references_columns": [
+            "account_id"
+          ]
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references_table": "product.product",
+          "references_columns": [
+            "product_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "order_date",
+          "completion_date"
+        ]
+      ]
+    },
+    {
+      "name": "resource.service_problem",
+      "columns": [
+        {
+          "name": "problem_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "resource_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "impact",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "degraded",
+            "outage"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "raised_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "cleared_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "description": "Network problems affecting the services on a resource",
+      "primary_key": [
+        "problem_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "resource_id"
+          ],
+          "references_table": "resource.resource",
+          "references_columns": [
+            "resource_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "raised_at",
+          "cleared_at"
+        ]
+      ]
+    },
+    {
+      "name": "assurance.trouble_ticket",
+      "columns": [
+        {
+          "name": "ticket_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "customer_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "ticket_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "fault",
+            "billing",
+            "information",
+            "complaint"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "minor",
+            "major",
+            "critical"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "phone",
+            "chat",
+            "email",
+            "app"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "acknowledged",
+            "in_progress",
+            "resolved",
+            "closed"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "creation_date",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "resolution_date",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "ticket_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "references_table": "customer.customer",
+          "references_columns": [
+            "customer_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "service.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "creation_date",
+          "resolution_date"
+        ]
+      ]
+    },
+    {
+      "name": "workforce.work_order",
+      "columns": [
+        {
+          "name": "work_order_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "ticket_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "address_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "work_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "install",
+            "repair",
+            "survey"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "scheduled",
+            "completed",
+            "cancelled"
+          ],
+          "role": "status"
+        },
+        {
+          "name": "scheduled_start",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "description": "Field work for an order or a trouble ticket",
+      "primary_key": [
+        "work_order_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "order_id"
+          ],
+          "references_table": "product.product_order",
+          "references_columns": [
+            "order_id"
+          ]
+        },
+        {
+          "columns": [
+            "ticket_id"
+          ],
+          "references_table": "assurance.trouble_ticket",
+          "references_columns": [
+            "ticket_id"
+          ]
+        },
+        {
+          "columns": [
+            "address_id"
+          ],
+          "references_table": "party.geographic_address",
+          "references_columns": [
+            "address_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "scheduled_start",
+          "completed_at"
+        ]
+      ]
+    },
+    {
+      "name": "usage.usage",
+      "columns": [
+        {
+          "name": "usage_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "usage_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "voice",
+            "sms",
+            "data"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "usage_date",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "quantity",
+          "type": "double",
+          "nullable": false,
+          "minimum": 0,
+          "role": "quantity"
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "seconds",
+            "messages",
+            "mb"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "usage_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "service.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "billing.customer_bill",
+      "columns": [
+        {
+          "name": "bill_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "bill_date",
+          "type": "date",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "payment_due_date",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "amount_due",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "role": "amount"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "new",
+            "sent",
+            "settled",
+            "partially_paid",
+            "overdue"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "bill_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "customer.customer_account",
+          "references_columns": [
+            "account_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "period_start",
+          "period_end"
+        ]
+      ]
+    },
+    {
+      "name": "billing.applied_billing_rate",
+      "columns": [
+        {
+          "name": "rate_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "bill_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "product_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "rate_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "recurring",
+            "usage",
+            "one_time",
+            "discount",
+            "tax"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "role": "amount"
+        }
+      ],
+      "description": "Applied customer billing rates: the lines of a bill",
+      "primary_key": [
+        "rate_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "bill_id"
+          ],
+          "references_table": "billing.customer_bill",
+          "references_columns": [
+            "bill_id"
+          ]
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references_table": "product.product",
+          "references_columns": [
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "billing.payment",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "bill_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "payment_date",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "payment_method",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "direct_debit",
+            "card",
+            "bank_transfer"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "payment_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "references_table": "customer.customer_account",
+          "references_columns": [
+            "account_id"
+          ]
+        },
+        {
+          "columns": [
+            "bill_id"
+          ],
+          "references_table": "billing.customer_bill",
+          "references_columns": [
+            "bill_id"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

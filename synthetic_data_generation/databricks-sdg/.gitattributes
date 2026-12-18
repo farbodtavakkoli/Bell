@@ -1,0 +1,2 @@
+# Preserve the supplied semantic exports byte for byte.
+examples/tmf_oda_multidomain_v13/ossie/*.yaml -whitespace

@@ -1,0 +1,28 @@
+[project]
+name = "telco-synthetic-data-framework"
+version = "0.4.0.dev0"
+description = "Agentic framework for generating and iteratively improving realistic, consistent synthetic telco data in a user-provided schema"
+requires-python = ">=3.10,<3.14"
+dependencies = ["sqlglot>=25", "jsonschema>=4"]
+
+[project.optional-dependencies]
+# Two paths; install one per environment (Databricks Connect and PySpark cannot share one).
+databricks = ["databricks-sdk>=0.40", "databricks-connect>=16.1", "mlflow-skinny>=2.15"]
+oss = ["pyspark>=4.0,<4.1", "delta-spark>=4.0,<4.1", "mlflow>=3.0,<4"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+telco-synthetic-data-framework = "telco_synthetic_data_framework.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+telco_synthetic_data_framework = ["schema_spec.schema.json", "templates/databricks/*.yml", "templates/databricks/jobs/*.py"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

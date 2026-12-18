@@ -1,0 +1,204 @@
+{
+  "name": "sid_operational_v1",
+  "description": "SQL answer correctness on a fingerprinted synthetic dataset. Independent Python answers are required.",
+  "questions": [
+    {
+      "id": "affected_services",
+      "question": "How many distinct services did each incident affect?",
+      "paraphrases": [
+        "Count impacted lines by incident."
+      ],
+      "definition": "Count each incident/service pair once, regardless of alarms.",
+      "reference_sql": "SELECT network_incident_id, count(DISTINCT customer_facing_service_id) AS services FROM {table:operations.incident_impact} GROUP BY network_incident_id"
+    },
+    {
+      "id": "affected_customers",
+      "question": "How many customers were affected by each incident?",
+      "paraphrases": [
+        "What is each incident\u2019s customer reach?"
+      ],
+      "definition": "Deduplicate customers across all affected services.",
+      "reference_sql": "SELECT i.network_incident_id, count(DISTINCT p.customer_id) AS customers FROM {table:operations.incident_impact} i JOIN {table:service.customer_facing_service} s ON s.customer_facing_service_id=i.customer_facing_service_id JOIN {table:commercial.product} p ON p.product_id=s.product_id GROUP BY i.network_incident_id"
+    },
+    {
+      "id": "revenue_exposure",
+      "question": "What monthly recurring revenue is exposed per incident?",
+      "paraphrases": [
+        "How much monthly subscription revenue belongs to impacted products?"
+      ],
+      "definition": "Count each affected product once. Use its offering at snapshot and the latest monthly recurring price effective then. Exposure is not recognized revenue or lost revenue.",
+      "reference_sql": "WITH affected AS (SELECT DISTINCT i.network_incident_id, s.product_id FROM {table:operations.incident_impact} i JOIN {table:service.customer_facing_service} s ON s.customer_facing_service_id=i.customer_facing_service_id), price AS (SELECT product_offering_id, amount, row_number() OVER (PARTITION BY product_offering_id ORDER BY valid_from DESC, product_offering_price_id DESC) AS rn FROM {table:commercial.product_offering_price} WHERE price_type='recurring' AND recurring_period='month' AND valid_from <= TIMESTAMP '{as_of}' AND (valid_to IS NULL OR valid_to > TIMESTAMP '{as_of}')) SELECT a.network_incident_id, round(sum(coalesce(p.amount,0)),2) AS monthly_exposure FROM affected a LEFT JOIN {table:commercial.product_offering_history} h ON h.product_id=a.product_id AND h.valid_from <= TIMESTAMP '{as_of}' AND (h.valid_to IS NULL OR h.valid_to > TIMESTAMP '{as_of}') LEFT JOIN price p ON p.product_offering_id=h.product_offering_id AND p.rn=1 GROUP BY a.network_incident_id"
+    },
+    {
+      "id": "degradation_contacts",
+      "question": "How many customers contacted care within seven days of a degradation?",
+      "paraphrases": [
+        "Count customers who called after a slow-speed problem."
+      ],
+      "definition": "Use the linked service problem and contact, count each customer once.",
+      "reference_sql": "SELECT count(DISTINCT c.customer_id) AS customers FROM {table:operations.customer_interaction} c JOIN {table:service.service_problem} p ON p.service_problem_id=c.service_problem_id WHERE p.problem_category='slow_speed' AND c.started_at >= p.detected_at AND c.started_at <= p.detected_at + INTERVAL 7 DAYS"
+    },
+    {
+      "id": "linked_tickets",
+      "question": "How many technical tickets have an initiating care contact?",
+      "paraphrases": [
+        "How many technical cases can we trace to a contact?"
+      ],
+      "definition": "Require a matching contact foreign key.",
+      "reference_sql": "SELECT count(*) AS tickets FROM {table:operations.trouble_ticket} t JOIN {table:operations.customer_interaction} c ON c.customer_interaction_id=t.customer_interaction_id WHERE t.ticket_type='technical'"
+    },
+    {
+      "id": "installation_visits",
+      "question": "How many actual technician visits were made for installations?",
+      "paraphrases": [
+        "Count attended installation appointments."
+      ],
+      "definition": "An arrival is an actual visit, exclude cancelled slots.",
+      "reference_sql": "SELECT count(*) AS visits FROM {table:operations.appointment} a JOIN {table:operations.work_order} w ON w.work_order_id=a.work_order_id WHERE w.work_order_type='install' AND a.arrived_at IS NOT NULL AND a.appointment_status <> 'cancelled'"
+    },
+    {
+      "id": "repeat_installs",
+      "question": "How many install orders needed another actual visit within 30 days?",
+      "paraphrases": [
+        "Count installations with repeat attended visits in a month."
+      ],
+      "definition": "Count each work order once when at least two arrivals occur within 30 days of the first. Cancelled slots do not count.",
+      "reference_sql": "WITH actual AS (SELECT a.work_order_id, a.arrived_at, min(a.arrived_at) OVER (PARTITION BY a.work_order_id) AS first_at FROM {table:operations.appointment} a JOIN {table:operations.work_order} w ON w.work_order_id=a.work_order_id WHERE w.work_order_type='install' AND a.arrived_at IS NOT NULL AND a.appointment_status <> 'cancelled'), repeated AS (SELECT work_order_id FROM actual WHERE arrived_at <= first_at + INTERVAL 30 DAYS GROUP BY work_order_id HAVING count(*) > 1) SELECT count(*) AS orders FROM repeated"
+    },
+    {
+      "id": "cancelled_slots",
+      "question": "How many appointments were cancelled before any technician arrived?",
+      "paraphrases": [
+        "How many cancelled bookings had no visit?"
+      ],
+      "definition": "Count cancelled rows with no arrival timestamp.",
+      "reference_sql": "SELECT count(*) AS appointments FROM {table:operations.appointment} WHERE appointment_status='cancelled' AND arrived_at IS NULL"
+    },
+    {
+      "id": "missing_charges",
+      "question": "How many usage charges are missing after their billing deadline?",
+      "paraphrases": [
+        "How many overdue rating records remain underbilled?"
+      ],
+      "definition": "Compute from rated usage and actual allocations, independently of the reconciliation label.",
+      "reference_sql": "SELECT count(*) AS records FROM {table:charging.rating_event} r LEFT JOIN (SELECT rated_usage_id, sum(allocated_amount) AS billed FROM {table:revenue_assurance.usage_charge_allocation} GROUP BY rated_usage_id) a ON a.rated_usage_id=r.rated_usage_id WHERE r.expected_amount > coalesce(a.billed,0)+0.005 AND r.billing_deadline <= TIMESTAMP '{as_of}'"
+    },
+    {
+      "id": "missing_amount",
+      "question": "What is the overdue unbilled usage amount?",
+      "paraphrases": [
+        "How much usage revenue is overdue for billing?"
+      ],
+      "definition": "Sum positive expected minus actual allocations only after deadline.",
+      "reference_sql": "SELECT round(coalesce(sum(r.expected_amount-coalesce(a.billed,0)),0),2) AS amount FROM {table:charging.rating_event} r LEFT JOIN (SELECT rated_usage_id, sum(allocated_amount) AS billed FROM {table:revenue_assurance.usage_charge_allocation} GROUP BY rated_usage_id) a ON a.rated_usage_id=r.rated_usage_id WHERE r.expected_amount > coalesce(a.billed,0)+0.005 AND r.billing_deadline <= TIMESTAMP '{as_of}'"
+    },
+    {
+      "id": "pending_charges",
+      "question": "How many unbilled usage charges are still within the allowed billing delay?",
+      "paraphrases": [
+        "How many unbilled usage charges are still within the deadline?"
+      ],
+      "definition": "Positive unallocated amount and deadline after snapshot.",
+      "reference_sql": "SELECT count(*) AS records FROM {table:charging.rating_event} r LEFT JOIN (SELECT rated_usage_id, sum(allocated_amount) AS billed FROM {table:revenue_assurance.usage_charge_allocation} GROUP BY rated_usage_id) a ON a.rated_usage_id=r.rated_usage_id WHERE r.expected_amount > coalesce(a.billed,0)+0.005 AND r.billing_deadline > TIMESTAMP '{as_of}'"
+    },
+    {
+      "id": "included_usage",
+      "question": "How many usage records are covered by an allowance or zero-priced tariff?",
+      "paraphrases": [
+        "Count usage that legitimately needs no additional charge."
+      ],
+      "definition": "Count rating_reason included. Rejected and zero-quantity events are separate.",
+      "reference_sql": "SELECT count(*) AS records FROM {table:charging.rating_event} WHERE rating_reason='included'"
+    },
+    {
+      "id": "billed_usage",
+      "question": "How much rated usage was allocated to bill items?",
+      "paraphrases": [
+        "What is the billed metered usage amount?"
+      ],
+      "definition": "Sum allocation amounts once per allocation.",
+      "reference_sql": "SELECT round(coalesce(sum(allocated_amount),0),2) AS amount FROM {table:revenue_assurance.usage_charge_allocation}"
+    },
+    {
+      "id": "aggregated_items",
+      "question": "How many bill items aggregate more than one usage record?",
+      "paraphrases": [
+        "Count bill items containing multiple rated events."
+      ],
+      "definition": "Group by actual bill-item identity, not by amount.",
+      "reference_sql": "SELECT count(*) AS items FROM (SELECT applied_customer_billing_rate_id FROM {table:revenue_assurance.usage_charge_allocation} GROUP BY applied_customer_billing_rate_id HAVING count(DISTINCT rated_usage_id)>1) x"
+    },
+    {
+      "id": "monthly_allowance",
+      "question": "How much included quantity was consumed by rating month and usage kind?",
+      "paraphrases": [
+        "Show allowance consumption by calendar month and category."
+      ],
+      "definition": "Use tariff units and do not mix kinds or months.",
+      "reference_sql": "SELECT r.allowance_month, t.usage_kind, round(sum(r.included_quantity),4) AS included_quantity FROM {table:charging.rating_event} r JOIN {table:charging.usage_tariff} t ON t.usage_tariff_id=r.usage_tariff_id GROUP BY r.allowance_month, t.usage_kind"
+    },
+    {
+      "id": "slow_broadband",
+      "question": "How many broadband service-days delivered less than 80% of sold speed?",
+      "paraphrases": [
+        "Count days where measured throughput fell below four fifths of the plan."
+      ],
+      "definition": "Use the sold tier effective on the measured day.",
+      "reference_sql": "SELECT count(*) AS service_days FROM {table:service.service_performance_daily} WHERE avg_download_mbps < sold_download_mbps*0.8"
+    },
+    {
+      "id": "location_changes",
+      "question": "How many services changed premises in this period?",
+      "paraphrases": [
+        "Count services with an address change in their history."
+      ],
+      "definition": "Count distinct services with more than one distinct dated premises value.",
+      "reference_sql": "SELECT count(*) AS services FROM (SELECT customer_facing_service_id FROM {table:service.service_location_history} GROUP BY customer_facing_service_id HAVING count(DISTINCT geographic_address_id)>1) x"
+    },
+    {
+      "id": "mobile_movement",
+      "question": "How many mobile services used more than one serving cell?",
+      "paraphrases": [
+        "Count mobile lines that moved between cells."
+      ],
+      "definition": "Count distinct services, using dated observed associations.",
+      "reference_sql": "SELECT count(*) AS services FROM (SELECT customer_facing_service_id FROM {table:service.mobile_serving_association} GROUP BY customer_facing_service_id HAVING count(DISTINCT radio_cell_id)>1) x"
+    },
+    {
+      "id": "duplicate_deliveries",
+      "question": "How many extra source deliveries refer to an already observed canonical event?",
+      "paraphrases": [
+        "Count duplicate raw deliveries after deduplicating by canonical event."
+      ],
+      "definition": "For each canonical usage ID, count envelopes minus one. Never count them as new usage.",
+      "reference_sql": "SELECT coalesce(sum(n-1),0) AS deliveries FROM (SELECT usage_id,count(*) AS n FROM {table:usage.source_observation} GROUP BY usage_id) x"
+    },
+    {
+      "id": "authorized_actions",
+      "question": "How many simulated actions were authorized by their policy?",
+      "paraphrases": [
+        "Count policy-permitted remediation executions."
+      ],
+      "definition": "Require execute mode and action equal to allowed_action.",
+      "reference_sql": "SELECT count(*) AS actions FROM {table:automation.automation_action} e JOIN {table:ai.recommendation} r ON r.remediation_recommendation_id=e.remediation_recommendation_id JOIN {table:policy.policy} p ON p.automation_policy_id=r.automation_policy_id WHERE p.policy_mode='execute' AND e.action_type=p.allowed_action"
+    },
+    {
+      "id": "achieved_objectives",
+      "question": "How many simulated actions met the intent utilization target?",
+      "paraphrases": [
+        "Count remediations whose measured utilization reached the target."
+      ],
+      "definition": "Compute from the observed metric and target, require execution success.",
+      "reference_sql": "SELECT count(*) AS actions FROM {table:intent.intent_outcome} o JOIN {table:automation.automation_action} e ON e.remediation_execution_id=o.remediation_execution_id JOIN {table:ai.recommendation} r ON r.remediation_recommendation_id=e.remediation_recommendation_id JOIN {table:policy.policy} p ON p.automation_policy_id=r.automation_policy_id JOIN {table:intent.intent} i ON i.network_intent_id=p.network_intent_id WHERE e.execution_status='succeeded' AND o.after_utilization_pct <= i.target_utilization_pct"
+    },
+    {
+      "id": "transport_links",
+      "question": "How many transport links connect separate physical equipment?",
+      "paraphrases": [
+        "How many physical links have endpoints on separate equipment?"
+      ],
+      "definition": "Join both physical ports to their mandatory equipment references and exclude endpoints on the same chassis.",
+      "reference_sql": "SELECT count(*) AS links FROM {table:network.link} l JOIN {table:network.port} a ON a.resource_port_id=l.a_resource_port_id JOIN {table:network.port} z ON z.resource_port_id=l.z_resource_port_id WHERE a.equipment_id <> z.equipment_id"
+    }
+  ]
+}
