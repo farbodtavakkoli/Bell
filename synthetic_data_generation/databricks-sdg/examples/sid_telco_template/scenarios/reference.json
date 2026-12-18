@@ -1,0 +1,180 @@
+{
+  "recipe_version": "1.0",
+  "title": "Convergent US telco reference scenario",
+  "world": {
+    "seed": 5,
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "customers": 1000,
+    "churn_share": 0.035,
+    "history_years": 6.0,
+    "net_growth_share": 0.015
+  },
+  "activations": [
+    "consumer_fiber_monthly_pricing",
+    "declared_care_channels",
+    "actual_field_execution",
+    "joint_field_completion",
+    "admitted_subscription_exposure",
+    "sla_credit_posting",
+    "physical_business_setup_fees",
+    "preferred_topup_channels"
+  ],
+  "parameter_overrides": [
+    {
+      "path": [
+        "segment_profiles",
+        "enterprise",
+        "subscriptions"
+      ],
+      "expected": 20.0,
+      "value": 18.0
+    },
+    {
+      "path": [
+        "payment_method_channels"
+      ],
+      "value": {
+        "autopay_card": [
+          "autopay"
+        ],
+        "autopay_bank": [
+          "autopay"
+        ],
+        "card": [
+          "online",
+          "app",
+          "store",
+          "phone"
+        ],
+        "bank_transfer": [
+          "online",
+          "app"
+        ],
+        "cash_retail": [
+          "store"
+        ],
+        "check": [
+          "mail",
+          "store"
+        ],
+        "digital_wallet": [
+          "online",
+          "app",
+          "store"
+        ]
+      }
+    },
+    {
+      "path": [
+        "payment_method_words"
+      ],
+      "value": {
+        "autopay": [
+          "direct_debit",
+          "bank_draft",
+          "ach",
+          "autopay",
+          "debit"
+        ],
+        "prompt": [
+          "card",
+          "credit",
+          "online",
+          "app",
+          "portal",
+          "wallet"
+        ],
+        "late": [
+          "transfer",
+          "voucher",
+          "cash",
+          "check",
+          "cheque",
+          "money_order",
+          "store",
+          "retail",
+          "mail",
+          "call",
+          "phone"
+        ]
+      }
+    }
+  ],
+  "effect_overrides": [
+    {
+      "selector": {
+        "type": "scale",
+        "table": "commercial.product_offering_price",
+        "column": "amount",
+        "by": "commercial.product_specification.product_line"
+      },
+      "path": [
+        "factors",
+        "business_connectivity"
+      ],
+      "expected": 24.0,
+      "value": 16.0
+    }
+  ],
+  "volume_overrides": [
+    {
+      "table": "commercial.quote",
+      "expected": {
+        "mean": 0
+      },
+      "values": {
+        "mean": 0.65,
+        "spread": 1.1,
+        "scale_by": {
+          "by": "party_type",
+          "factors": {
+            "organization": 3,
+            "individual": 0.35
+          }
+        }
+      }
+    },
+    {
+      "table": "commercial.campaign_response",
+      "expected": {
+        "mean": 0
+      },
+      "values": {
+        "mean": 2.0,
+        "spread": 1.0
+      }
+    },
+    {
+      "table": "network.number_portability_request",
+      "expected": {
+        "where": {
+          "service_specification_id.service_type": [
+            "mobile_voice",
+            "mobile_data",
+            "messaging",
+            "voip"
+          ]
+        }
+      },
+      "values": {
+        "where": {
+          "service_specification_id.service_type": [
+            "mobile_voice",
+            "mobile_data",
+            "voip"
+          ]
+        }
+      }
+    },
+    {
+      "table": "agentic.agent_decision",
+      "expected": {
+        "per": "policy.policy_decision"
+      },
+      "values": {
+        "per": "agentic.agent_task"
+      }
+    }
+  ]
+}

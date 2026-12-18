@@ -1,0 +1,13 @@
+.venv*/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+dist/
+build/
+.databricks/
+warehouse/
+spark-warehouse/
+metastore_db/
+mlflow.db
+mlruns/
+rounds/

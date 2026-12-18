@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "check_id": "fk:operations.nps_survey.trouble_ticket_id->operations.trouble_ticket",
+      "kind": "foreign_key",
+      "table": "operations.nps_survey",
+      "severity": "hard",
+      "inferred": false,
+      "description": "every operations.nps_survey.trouble_ticket_id exists in operations.trouble_ticket",
+      "sql": "SELECT count(*) AS violations FROM `operations.nps_survey` c WHERE c.`trouble_ticket_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `operations.trouble_ticket` p WHERE p.`trouble_ticket_id` = c.`trouble_ticket_id`)",
+      "sample_sql": "SELECT c.`trouble_ticket_id` FROM `operations.nps_survey` c WHERE c.`trouble_ticket_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `operations.trouble_ticket` p WHERE p.`trouble_ticket_id` = c.`trouble_ticket_id`) LIMIT 5"
+    },
+    {
+      "check_id": "after_parent:operations.nps_survey.responded_at>=operations.trouble_ticket.created_at",
+      "kind": "lifecycle",
+      "table": "operations.nps_survey",
+      "severity": "hard",
+      "inferred": true,
+      "description": "operations.nps_survey.responded_at is not before its operations.trouble_ticket.created_at",
+      "sql": "SELECT count(*) AS violations FROM `operations.nps_survey` c JOIN `operations.trouble_ticket` p ON p.`trouble_ticket_id` = c.`trouble_ticket_id` WHERE c.`responded_at` < p.`created_at`",
+      "sample_sql": null
+    },
+    {
+      "check_id": "repair_feedback:post_completion:operations.nps_survey",
+      "kind": "repair_feedback",
+      "table": "operations.nps_survey",
+      "severity": "hard",
+      "inferred": false,
+      "description": "Ticket-linked CSAT follows known resolution, matches customer ownership and excludes contact linkage.",
+      "sql": "SELECT count(*) AS violations FROM `operations.nps_survey` c JOIN `operations.trouble_ticket` p ON p.`trouble_ticket_id` = c.`trouble_ticket_id` WHERE c.`trouble_ticket_id` IS NOT NULL AND (p.`created_at` IS NULL OR p.`resolved_at` IS NULL OR p.`resolved_at` < p.`created_at` OR p.`resolution_code` IS NULL OR c.`responded_at` IS NULL OR c.`responded_at` <= p.`resolved_at` OR c.`customer_id` <> p.`customer_id` OR p.`customer_id` IS NULL OR c.`customer_id` IS NULL OR p.`ticket_status` IS NULL OR c.`customer_interaction_id` IS NOT NULL OR c.`survey_type` <> 'csat' OR c.`survey_type` IS NULL OR c.`score` IS NULL OR c.`score` NOT BETWEEN 1 AND 5 OR p.`ticket_status` NOT IN ('resolved', 'closed'))",
+      "sample_sql": null
+    },
+    {
+      "check_id": "repair_feedback:repair_evidence:operations.nps_survey",
+      "kind": "repair_feedback",
+      "table": "operations.nps_survey",
+      "severity": "hard",
+      "inferred": false,
+      "description": "Dispatched repair feedback requires a completed native repair and observed attendance before response.",
+      "sql": "SELECT count(*) AS violations FROM `operations.nps_survey` c JOIN `operations.trouble_ticket` p ON p.`trouble_ticket_id` = c.`trouble_ticket_id` WHERE c.`trouble_ticket_id` IS NOT NULL AND p.`resolution_code` IN ('technician_dispatched') AND NOT EXISTS (SELECT 1 FROM `operations.work_order` w JOIN `operations.appointment` a ON a.`work_order_id` = w.`work_order_id` WHERE w.`trouble_ticket_id` = p.`trouble_ticket_id` AND w.`work_order_type` IN ('repair') AND w.`customer_facing_service_id` = p.`customer_facing_service_id` AND w.`completed_at` <= p.`resolved_at` AND w.`work_order_status` IN ('completed') AND w.`completed_at` IS NOT NULL AND w.`completed_at` < c.`responded_at` AND a.`arrived_at` IS NOT NULL AND a.`arrived_at` <= w.`completed_at` AND a.`arrived_at` < c.`responded_at`)",
+      "sample_sql": null
+    }
+  ]
+}

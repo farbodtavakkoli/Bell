@@ -1,0 +1,214 @@
+{
+  "checks": [
+    {
+      "check_id": "range:commercial.billing_account.available_credit_balance",
+      "description": "commercial.billing_account.available_credit_balance stays within 0..10000000",
+      "inferred": false,
+      "kind": "range",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `commercial.billing_account` WHERE `available_credit_balance` < 0 OR `available_credit_balance` > 10000000",
+      "table": "commercial.billing_account"
+    },
+    {
+      "check_id": "allowed_values:billing.collection_case.closure_method",
+      "description": "billing.collection_case.closure_method is one of ['cash', 'credit', 'mixed']",
+      "inferred": false,
+      "kind": "allowed_values",
+      "sample_sql": "SELECT DISTINCT `closure_method` FROM `billing.collection_case` WHERE `closure_method` IS NOT NULL AND `closure_method` NOT IN ('cash', 'credit', 'mixed') LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.collection_case` WHERE `closure_method` IS NOT NULL AND `closure_method` NOT IN ('cash', 'credit', 'mixed')",
+      "table": "billing.collection_case"
+    },
+    {
+      "check_id": "range:billing.customer_bill.applied_credit_amount",
+      "description": "billing.customer_bill.applied_credit_amount stays within 0..10000000",
+      "inferred": false,
+      "kind": "range",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.customer_bill` WHERE `applied_credit_amount` < 0 OR `applied_credit_amount` > 10000000",
+      "table": "billing.customer_bill"
+    },
+    {
+      "check_id": "range:billing.customer_bill.allocated_cash_amount",
+      "description": "billing.customer_bill.allocated_cash_amount stays within 0..10000000",
+      "inferred": false,
+      "kind": "range",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.customer_bill` WHERE `allocated_cash_amount` < 0 OR `allocated_cash_amount` > 10000000",
+      "table": "billing.customer_bill"
+    },
+    {
+      "check_id": "range:billing.customer_bill.outstanding_amount",
+      "description": "billing.customer_bill.outstanding_amount stays within 0..10000000",
+      "inferred": false,
+      "kind": "range",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.customer_bill` WHERE `outstanding_amount` < 0 OR `outstanding_amount` > 10000000",
+      "table": "billing.customer_bill"
+    },
+    {
+      "check_id": "allowed_values:commercial.sla_violation.posting_status",
+      "description": "commercial.sla_violation.posting_status is one of ['unposted', 'posted']",
+      "inferred": false,
+      "kind": "allowed_values",
+      "sample_sql": "SELECT DISTINCT `posting_status` FROM `commercial.sla_violation` WHERE `posting_status` IS NOT NULL AND `posting_status` NOT IN ('unposted', 'posted') LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `commercial.sla_violation` WHERE `posting_status` IS NOT NULL AND `posting_status` NOT IN ('unposted', 'posted')",
+      "table": "commercial.sla_violation"
+    },
+    {
+      "check_id": "pk_unique:billing.account_credit_event",
+      "description": "billing.account_credit_event: account_credit_event_id is present and unique",
+      "inferred": false,
+      "kind": "primary_key",
+      "sample_sql": "SELECT `account_credit_event_id`, count(*) AS copies FROM `billing.account_credit_event` GROUP BY `account_credit_event_id` HAVING count(*) > 1 LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT (SELECT count(*) FROM (SELECT `account_credit_event_id` FROM `billing.account_credit_event` GROUP BY `account_credit_event_id` HAVING count(*) > 1) d) + (SELECT count(*) FROM `billing.account_credit_event` WHERE `account_credit_event_id` IS NULL) AS violations",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "not_null:billing.account_credit_event.billing_account_id",
+      "description": "billing.account_credit_event.billing_account_id is always filled",
+      "inferred": false,
+      "kind": "required",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `billing_account_id` IS NULL",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "not_null:billing.account_credit_event.customer_bill_adjustment_id",
+      "description": "billing.account_credit_event.customer_bill_adjustment_id is always filled",
+      "inferred": false,
+      "kind": "required",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `customer_bill_adjustment_id` IS NULL",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "not_null:billing.account_credit_event.event_type",
+      "description": "billing.account_credit_event.event_type is always filled",
+      "inferred": false,
+      "kind": "required",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `event_type` IS NULL",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "allowed_values:billing.account_credit_event.event_type",
+      "description": "billing.account_credit_event.event_type is one of ['credit', 'allocation', 'release', 'reversal']",
+      "inferred": false,
+      "kind": "allowed_values",
+      "sample_sql": "SELECT DISTINCT `event_type` FROM `billing.account_credit_event` WHERE `event_type` IS NOT NULL AND `event_type` NOT IN ('credit', 'allocation', 'release', 'reversal') LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `event_type` IS NOT NULL AND `event_type` NOT IN ('credit', 'allocation', 'release', 'reversal')",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "not_null:billing.account_credit_event.amount",
+      "description": "billing.account_credit_event.amount is always filled",
+      "inferred": false,
+      "kind": "required",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `amount` IS NULL",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "range:billing.account_credit_event.amount",
+      "description": "billing.account_credit_event.amount stays within -10000000..10000000",
+      "inferred": false,
+      "kind": "range",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `amount` < -10000000 OR `amount` > 10000000",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "not_null:billing.account_credit_event.posted_at",
+      "description": "billing.account_credit_event.posted_at is always filled",
+      "inferred": false,
+      "kind": "required",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` WHERE `posted_at` IS NULL",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "fk:billing.account_credit_event.billing_account_id->commercial.billing_account",
+      "description": "every billing.account_credit_event.billing_account_id exists in commercial.billing_account",
+      "inferred": false,
+      "kind": "foreign_key",
+      "sample_sql": "SELECT c.`billing_account_id` FROM `billing.account_credit_event` c WHERE c.`billing_account_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.billing_account` p WHERE p.`billing_account_id` = c.`billing_account_id`) LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c WHERE c.`billing_account_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.billing_account` p WHERE p.`billing_account_id` = c.`billing_account_id`)",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "after_parent:billing.account_credit_event.posted_at>=commercial.billing_account.opened_at",
+      "description": "billing.account_credit_event.posted_at is not before its commercial.billing_account.opened_at",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c JOIN `commercial.billing_account` p ON p.`billing_account_id` = c.`billing_account_id` WHERE c.`posted_at` < p.`opened_at`",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "before_parent_end:billing.account_credit_event.posted_at<=commercial.billing_account.closed_at",
+      "description": "no billing.account_credit_event after its commercial.billing_account.closed_at",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c JOIN `commercial.billing_account` p ON p.`billing_account_id` = c.`billing_account_id` WHERE p.`closed_at` IS NOT NULL AND c.`posted_at` > p.`closed_at`",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "fk:billing.account_credit_event.customer_bill_adjustment_id->billing.adjustment",
+      "description": "every billing.account_credit_event.customer_bill_adjustment_id exists in billing.adjustment",
+      "inferred": false,
+      "kind": "foreign_key",
+      "sample_sql": "SELECT c.`customer_bill_adjustment_id` FROM `billing.account_credit_event` c WHERE c.`customer_bill_adjustment_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `billing.adjustment` p WHERE p.`customer_bill_adjustment_id` = c.`customer_bill_adjustment_id`) LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c WHERE c.`customer_bill_adjustment_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `billing.adjustment` p WHERE p.`customer_bill_adjustment_id` = c.`customer_bill_adjustment_id`)",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "after_parent:billing.account_credit_event.posted_at>=billing.adjustment.created_at",
+      "description": "billing.account_credit_event.posted_at is not before its billing.adjustment.created_at",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c JOIN `billing.adjustment` p ON p.`customer_bill_adjustment_id` = c.`customer_bill_adjustment_id` WHERE c.`posted_at` < p.`created_at`",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "fk:billing.account_credit_event.customer_bill_id->billing.customer_bill",
+      "description": "every billing.account_credit_event.customer_bill_id exists in billing.customer_bill",
+      "inferred": false,
+      "kind": "foreign_key",
+      "sample_sql": "SELECT c.`customer_bill_id` FROM `billing.account_credit_event` c WHERE c.`customer_bill_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `billing.customer_bill` p WHERE p.`customer_bill_id` = c.`customer_bill_id`) LIMIT 5",
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c WHERE c.`customer_bill_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `billing.customer_bill` p WHERE p.`customer_bill_id` = c.`customer_bill_id`)",
+      "table": "billing.account_credit_event"
+    },
+    {
+      "check_id": "after_parent:billing.account_credit_event.posted_at>=billing.customer_bill.bill_date",
+      "description": "billing.account_credit_event.posted_at is not before its billing.customer_bill.bill_date",
+      "inferred": true,
+      "kind": "lifecycle",
+      "sample_sql": null,
+      "severity": "hard",
+      "sql": "SELECT count(*) AS violations FROM `billing.account_credit_event` c JOIN `billing.customer_bill` p ON p.`customer_bill_id` = c.`customer_bill_id` WHERE CAST(c.`posted_at` AS DATE) < CAST(p.`bill_date` AS DATE)",
+      "table": "billing.account_credit_event"
+    }
+  ]
+}

@@ -1,0 +1,3809 @@
+{
+  "binding": {
+    "binding_version": "1.0",
+    "concepts": {
+      "customer": {
+        "table": "customer.customer",
+        "columns": {
+          "id": "customer_id",
+          "start": "customer_since",
+          "end": "closed_at",
+          "status": "customer_status",
+          "segment": "customer_segment"
+        }
+      },
+      "billing_account": {
+        "table": "customer.billing_account",
+        "columns": {
+          "id": "billing_account_id"
+        }
+      },
+      "offering": {
+        "table": "product.product_offering",
+        "columns": {
+          "id": "product_offering_id",
+          "payment_type": "payment_type",
+          "name": "name",
+          "end": "valid_to"
+        }
+      },
+      "offering_rate": {
+        "table": "product.product_offering_price",
+        "columns": {
+          "id": "product_offering_price_id",
+          "offering": "product_offering_id",
+          "amount": "amount",
+          "start": "valid_from",
+          "end": "valid_to"
+        }
+      },
+      "subscription": {
+        "table": "product.product",
+        "columns": {
+          "id": "product_id",
+          "customer": "customer_id",
+          "offering": "product_offering_id",
+          "start": "start_date",
+          "end": "termination_date",
+          "status": "product_status"
+        }
+      },
+      "invoice": {
+        "table": "billing.customer_bill",
+        "columns": {
+          "id": "customer_bill_id",
+          "account": "billing_account_id",
+          "issued": "bill_date",
+          "due": "payment_due_date",
+          "period_start": "billing_period_start",
+          "period_end": "billing_period_end",
+          "tax": "tax_amount",
+          "total": "amount_due",
+          "previous_balance": "previous_balance",
+          "status": "bill_status"
+        }
+      },
+      "invoice_line": {
+        "table": "billing.applied_customer_billing_rate",
+        "columns": {
+          "id": "applied_customer_billing_rate_id",
+          "invoice": "customer_bill_id",
+          "subscription": "product_id",
+          "type": "rate_type",
+          "amount": "amount",
+          "period_start": "period_start",
+          "period_end": "period_end"
+        }
+      },
+      "payment": {
+        "table": "billing.customer_payment",
+        "columns": {
+          "id": "customer_payment_id",
+          "account": "billing_account_id",
+          "paid_at": "payment_date",
+          "amount": "amount",
+          "status": "payment_status",
+          "method": "payment_method",
+          "channel": "payment_channel"
+        }
+      },
+      "payment_allocation": {
+        "table": "billing.payment_allocation",
+        "columns": {
+          "payment": "customer_payment_id",
+          "invoice": "customer_bill_id",
+          "amount": "allocated_amount"
+        }
+      },
+      "usage_event": {
+        "table": "usage.mobile_usage_record",
+        "columns": {
+          "id": "usage_id",
+          "subscription": "customer_facing_service_id",
+          "time": "usage_start",
+          "type": "usage_type",
+          "duration": "duration_seconds",
+          "volume": "data_volume_mb",
+          "element": "radio_cell_id"
+        },
+        "through": "service.customer_facing_service"
+      },
+      "ticket": {
+        "table": "customer_care.trouble_ticket",
+        "columns": {
+          "id": "trouble_ticket_id",
+          "customer": "customer_id",
+          "opened": "created_at",
+          "resolved": "resolved_at",
+          "reason": "ticket_type",
+          "status": "ticket_status"
+        }
+      }
+    },
+    "parameters": {
+      "subscriptions_per_customer": 1.8,
+      "prepaid_offering_share": 0.25,
+      "prepaid_preference": {
+        "consumer": 0.6,
+        "business": 0.05,
+        "enterprise": 0.0
+      },
+      "payer_mix": {
+        "autopay": [
+          0.6,
+          0.97,
+          5,
+          14,
+          24,
+          35
+        ],
+        "prompt": [
+          0.28,
+          0.88,
+          2,
+          20,
+          22,
+          38
+        ],
+        "late": [
+          0.09,
+          0.45,
+          12,
+          21,
+          24,
+          55
+        ],
+        "non_payer": [
+          0.03,
+          0.0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "tax_rate": 0.11,
+      "offering_price_tiers": [
+        25.0,
+        35.0,
+        45.0,
+        55.0,
+        70.0,
+        85.0,
+        110.0,
+        150.0
+      ],
+      "newest_technology_capable_share": {
+        "postpaid": 0.85,
+        "prepaid": 0.55
+      },
+      "newest_technology_share_of_new_sites": 0.8,
+      "segment_mix": {
+        "enterprise": 0.08,
+        "business": 0.17,
+        "consumer": 0.75
+      },
+      "usage_lines": {
+        "by": "product.product_specification.product_line",
+        "values": [
+          "mobility"
+        ]
+      },
+      "outages_per_element_month": 0.3,
+      "offering_mix": {
+        "by": "product.product_specification.product_line",
+        "shares": {
+          "mobility": 0.55,
+          "home_internet": 0.2,
+          "device": 0.1,
+          "add_on": 0.08,
+          "voice": 0.05,
+          "business_connectivity": 0.02
+        },
+        "by_segment": {
+          "business": {
+            "mobility": 0.5,
+            "business_connectivity": 0.15,
+            "voice": 0.12,
+            "home_internet": 0.08,
+            "device": 0.1,
+            "add_on": 0.05
+          },
+          "enterprise": {
+            "mobility": 0.45,
+            "business_connectivity": 0.3,
+            "voice": 0.1,
+            "device": 0.1,
+            "add_on": 0.05
+          },
+          "consumer": {
+            "mobility": 0.58,
+            "home_internet": 0.24,
+            "device": 0.1,
+            "add_on": 0.05,
+            "voice": 0.03,
+            "business_connectivity": 0.0
+          }
+        }
+      },
+      "extra_line_cancel_share": 0.04,
+      "payer_risk": {
+        "table": "risk_security.party_credit_profile",
+        "column": "credit_risk_rating",
+        "factors": {
+          "high": {
+            "late": 2.5,
+            "non_payer": 3.0,
+            "autopay": 0.65
+          },
+          "medium": {
+            "late": 1.2,
+            "non_payer": 1.2
+          },
+          "low": {
+            "late": 0.45,
+            "non_payer": 0.3,
+            "autopay": 1.2
+          }
+        }
+      },
+      "tickets_per_customer_month": 0.04,
+      "prepaid_churn_multiplier": 7.0,
+      "segment_profiles": {
+        "enterprise": {
+          "subscriptions": 20.0,
+          "plan_tier_preference": 1.5,
+          "churn": 0.35,
+          "autopay": 1.8,
+          "discount_share": 0.45,
+          "closure": 0.05
+        },
+        "business": {
+          "subscriptions": 2.4,
+          "plan_tier_preference": 0.8,
+          "churn": 0.9,
+          "autopay": 1.4,
+          "discount_share": 0.3
+        },
+        "consumer": {
+          "subscriptions": 1.0,
+          "plan_tier_preference": -0.3,
+          "churn": 1.0,
+          "autopay": 1.0,
+          "discount_share": 0.12
+        }
+      },
+      "usage_events_per_day": {
+        "data": 0.8,
+        "voice": 0.3,
+        "sms": 0.4
+      },
+      "plan_change_share_per_quarter": 0.08,
+      "extra_line_probability": 0,
+      "plan_change_group": "product.product_specification.product_family",
+      "single_line_offering_where": {
+        "is_bundle": [
+          false
+        ]
+      },
+      "roaming_trips": {
+        "table": "usage.roaming_usage_record",
+        "parent": "service.customer_facing_service",
+        "customer_path": "product_id.customer_id",
+        "time": "usage_start",
+        "traveller_share": 0.08,
+        "duration_days": [
+          3,
+          12
+        ],
+        "segment_column": "customer_segment",
+        "segment_factors": {
+          "consumer": 1.0,
+          "small_business": 1.5,
+          "enterprise": 2.0,
+          "government": 1.5,
+          "wholesale": 1.5
+        },
+        "duration_columns": {
+          "duration_seconds": "seconds"
+        }
+      },
+      "subscriber_resources": {
+        "owner": {
+          "table": "commercial.product",
+          "start": "start_date",
+          "end": "termination_date",
+          "customer": "customer_id"
+        },
+        "component": {
+          "table": "service.customer_facing_service",
+          "owner": "product_id",
+          "start": "start_date",
+          "end": "end_date",
+          "kind": "service_specification_id.service_type"
+        },
+        "resource": {
+          "table": "network.sim",
+          "owner": "allocation_product_id",
+          "start": "activated_at",
+          "kind": "sim_type",
+          "status": "sim_status",
+          "specification": "resource_specification_id",
+          "device": "device_id"
+        },
+        "resource_specification": {
+          "table": "network.resource_specification",
+          "kind": "resource_type"
+        },
+        "realization": {
+          "table": "service.resource_facing_service",
+          "component": "realization_customer_facing_service_id",
+          "specification": "service_specification_id",
+          "start": "start_date",
+          "end": "end_date",
+          "status": "service_status",
+          "access": "access_node_id"
+        },
+        "specification": {
+          "table": "service.service_specification",
+          "kind": "service_type",
+          "role": "specification_type"
+        },
+        "bridge": {
+          "table": "service.cfs_rfs_relationship",
+          "component": "customer_facing_service_id",
+          "realization": "resource_facing_service_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "assignment": {
+          "table": "service.service_resource_assignment",
+          "realization": "resource_facing_service_id",
+          "resource": "sim_card_id",
+          "equipment": "customer_premises_equipment_id",
+          "access": "access_node_id",
+          "start": "assigned_at",
+          "end": "released_at"
+        },
+        "swap": {
+          "table": "operations.sim_swap_event",
+          "component": "customer_facing_service_id",
+          "old": "old_sim_card_id",
+          "new": "new_sim_card_id",
+          "time": "occurred_at"
+        },
+        "usage": {
+          "table": "usage.mobile_usage_record",
+          "component": "customer_facing_service_id",
+          "resource": "sim_card_id",
+          "time": "usage_start"
+        },
+        "equipment_history": {
+          "table": "service.service_equipment_history",
+          "component": "customer_facing_service_id",
+          "value": "customer_premises_equipment_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "equipment": {
+          "table": "network.customer_premises_equipment",
+          "kind": "equipment_type"
+        },
+        "location_history": {
+          "table": "service.service_location_history",
+          "component": "customer_facing_service_id",
+          "start": "valid_from",
+          "end": "valid_to",
+          "area": "geographic_address_id.geographic_area_id"
+        },
+        "access": {
+          "table": "network.access_node",
+          "technology": "technology",
+          "area": "geographic_area_id",
+          "start": "commissioned_date"
+        },
+        "access_history": {
+          "table": "service.resource_access_history",
+          "realization": "resource_facing_service_id",
+          "value": "access_node_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "resource_kinds": {
+          "physical": [
+            "sim"
+          ],
+          "esim": [
+            "esim_profile"
+          ]
+        },
+        "stock": 8,
+        "swap_share": 0.02,
+        "swap_max": 1,
+        "rules": [
+          {
+            "kind": "mobile_voice",
+            "mobile": true,
+            "access": [],
+            "equipment": []
+          },
+          {
+            "kind": "mobile_data",
+            "mobile": true,
+            "access": [],
+            "equipment": []
+          },
+          {
+            "kind": "messaging",
+            "mobile": true,
+            "access": [],
+            "equipment": []
+          },
+          {
+            "kind": "fiber_broadband",
+            "mobile": false,
+            "access": [
+              "gpon",
+              "xgs_pon"
+            ],
+            "equipment": [
+              "ont"
+            ]
+          },
+          {
+            "kind": "dsl_broadband",
+            "mobile": false,
+            "access": [
+              "vdsl2"
+            ],
+            "equipment": [
+              "router"
+            ]
+          },
+          {
+            "kind": "fixed_wireless",
+            "mobile": false,
+            "access": [
+              "ethernet"
+            ],
+            "equipment": [
+              "fwa_gateway"
+            ]
+          },
+          {
+            "kind": "dedicated_internet",
+            "mobile": false,
+            "access": [
+              "ethernet"
+            ],
+            "equipment": [
+              "router"
+            ]
+          },
+          {
+            "kind": "ethernet",
+            "mobile": false,
+            "access": [
+              "ethernet"
+            ],
+            "equipment": [
+              "router"
+            ]
+          },
+          {
+            "kind": "voip",
+            "mobile": false,
+            "access": [],
+            "equipment": []
+          }
+        ]
+      },
+      "commercial_promotions": {
+        "source": {
+          "table": "commercial.product",
+          "customer": "customer_id",
+          "offering": "product_offering_id",
+          "start": "start_date",
+          "end": "termination_date"
+        },
+        "history": {
+          "table": "commercial.product_offering_history",
+          "source": "product_id",
+          "offering": "product_offering_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "order": {
+          "table": "commercial.product_order",
+          "customer": "customer_id",
+          "created": "order_date",
+          "completed": "completion_date",
+          "status": "order_status"
+        },
+        "item": {
+          "table": "commercial.product_order_item",
+          "order": "product_order_id",
+          "source": "product_id",
+          "offering": "product_offering_id",
+          "action": "action",
+          "status": "item_status",
+          "preset": {
+            "quantity": 1
+          }
+        },
+        "promotion": {
+          "table": "commercial.promotion",
+          "offering": "product_offering_id",
+          "start": "valid_from",
+          "end": "valid_to",
+          "amount": "discount_amount",
+          "percentage": "discount_pct",
+          "months": "duration_months"
+        },
+        "alteration": {
+          "table": "commercial.product_price_alteration",
+          "source": "product_id",
+          "promotion": "promotion_id",
+          "start": "valid_from",
+          "end": "valid_to",
+          "amount": "amount",
+          "percentage": "percentage",
+          "type": "alteration_type",
+          "order": "originating_product_order_id"
+        },
+        "price": {
+          "table": "commercial.product_offering_price",
+          "offering": "product_offering_id",
+          "amount": "amount",
+          "start": "valid_from",
+          "end": "valid_to",
+          "kind": "price_type",
+          "currency": "currency_code",
+          "period": "recurring_period"
+        },
+        "family_path": "product_specification_id.product_family",
+        "before_hours": [
+          0,
+          5
+        ],
+        "completion_hours": [
+          0,
+          24
+        ],
+        "order_share": 1,
+        "rules": [
+          {
+            "id": "consumer-acquisition",
+            "segments": [
+              "consumer"
+            ],
+            "families": [
+              "mobile",
+              "fiber_broadband",
+              "dsl_broadband",
+              "fixed_wireless",
+              "voip"
+            ],
+            "events": [
+              "activation"
+            ],
+            "acceptance": 0.35,
+            "promotion_ids": [
+              "SID-CONSUMER-FIRST-MONTH"
+            ]
+          },
+          {
+            "id": "consumer-upgrade",
+            "segments": [
+              "consumer"
+            ],
+            "families": [
+              "mobile",
+              "fiber_broadband",
+              "dsl_broadband",
+              "fixed_wireless",
+              "voip"
+            ],
+            "events": [
+              "upgrade"
+            ],
+            "acceptance": 0.2,
+            "promotion_ids": [
+              "SID-CONSUMER-UPGRADE"
+            ]
+          },
+          {
+            "id": "negotiated-business-concession",
+            "segments": [
+              "small_business",
+              "enterprise",
+              "government",
+              "wholesale"
+            ],
+            "families": [
+              "mobile",
+              "fiber_broadband",
+              "dsl_broadband",
+              "fixed_wireless",
+              "voip",
+              "dedicated_internet",
+              "ethernet"
+            ],
+            "events": [
+              "activation",
+              "upgrade"
+            ],
+            "acceptance": 0.25,
+            "concession": {
+              "percentage": 10,
+              "months": 12,
+              "catalog_id": "SID-NEGOTIATED-BUSINESS-CONCESSION"
+            }
+          }
+        ],
+        "catalog_offers": [
+          {
+            "promotion_id": "SID-CONSUMER-FIRST-MONTH",
+            "name": "Consumer first month",
+            "promotion_type": "free_months",
+            "marketing_campaign_id": null,
+            "product_offering_id": null,
+            "discount_amount": null,
+            "discount_pct": 100,
+            "duration_months": 1,
+            "valid_from": "2015-01-01",
+            "valid_to": null
+          },
+          {
+            "promotion_id": "SID-CONSUMER-UPGRADE",
+            "name": "Consumer upgrade discount",
+            "promotion_type": "discount",
+            "marketing_campaign_id": null,
+            "product_offering_id": null,
+            "discount_amount": null,
+            "discount_pct": 20,
+            "duration_months": 3,
+            "valid_from": "2015-01-01",
+            "valid_to": null
+          },
+          {
+            "promotion_id": "SID-NEGOTIATED-BUSINESS-CONCESSION",
+            "name": "Negotiated business concession",
+            "promotion_type": "discount",
+            "marketing_campaign_id": null,
+            "product_offering_id": null,
+            "discount_amount": null,
+            "discount_pct": 10,
+            "duration_months": 12,
+            "valid_from": "2015-01-01",
+            "valid_to": null
+          }
+        ]
+      },
+      "financial_timeline": {
+        "history_months": 6
+      },
+      "commercial_funnel": {
+        "party_path": "party_role_id.party_id",
+        "order_quote": "quote_id",
+        "quote": {
+          "table": "commercial.quote",
+          "party": "party_id",
+          "created": "created_at",
+          "expires": "valid_until",
+          "status": "quote_status",
+          "monthly": "total_monthly_amount",
+          "one_time": "total_one_time_amount"
+        },
+        "campaign": {
+          "table": "commercial.campaign",
+          "kind": "campaign_type",
+          "start": "start_date",
+          "end": "end_date",
+          "segment_path": "market_segment_id.segment_type"
+        },
+        "response": {
+          "table": "commercial.campaign_response",
+          "campaign": "marketing_campaign_id",
+          "party": "party_id",
+          "customer": "customer_id",
+          "order": "product_order_id",
+          "kind": "response_type",
+          "time": "responded_at"
+        },
+        "quote_segments": [
+          "small_business",
+          "enterprise",
+          "government",
+          "wholesale"
+        ],
+        "quotes_per_customer_year": 8,
+        "quote_valid_days": 30,
+        "contacts_per_customer_year": 4,
+        "engagement_probability": 0.28,
+        "attribution_probability": 0.35,
+        "attachments": {
+          "core_families": [
+            "mobile"
+          ],
+          "paid_families": [
+            "add_on"
+          ],
+          "annual_hazard": 1.4,
+          "exposure_start": "core_activation"
+        },
+        "new_customer_days": 30,
+        "price_period_months": {
+          "month": 1,
+          "year": 12
+        },
+        "quote_order_fields": {
+          "sales_channel_id": "sales_channel_id"
+        },
+        "retention_purchase_kinds": [
+          "upgrade",
+          "attachment"
+        ],
+        "pending_requests": {
+          "annual_rate": 2.0,
+          "lead_hours": [
+            24,
+            336
+          ],
+          "in_progress_after_hours": 24,
+          "families": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ],
+          "states": {
+            "pending": "pending",
+            "in_progress": "in_progress"
+          },
+          "order_requested": "requested_completion_date",
+          "service_order": {
+            "table": "service.service_order",
+            "order": "product_order_id",
+            "start": "requested_at",
+            "end": "completed_at",
+            "status": "order_status"
+          },
+          "service_item": {
+            "table": "service.service_order_item",
+            "order": "service_order_id",
+            "product_item": "product_order_item_id",
+            "service": "customer_facing_service_id",
+            "action": "action",
+            "status": "item_status",
+            "end": "completed_at",
+            "add_value": "add"
+          },
+          "offering_eligibility": {
+            "start": "valid_from",
+            "end": "valid_to",
+            "where": {
+              "offering_type": [
+                "plan"
+              ],
+              "is_bundle": [
+                false
+              ],
+              "lifecycle_status": [
+                "active",
+                "launched"
+              ]
+            },
+            "customer_match": {
+              "customer_segment": "market_segment_id.segment_type"
+            }
+          }
+        },
+        "proposed_deals": {
+          "fields": {
+            "offering": "proposed_product_offering_id",
+            "quantity": "proposed_quantity",
+            "unit": "proposed_quantity_unit",
+            "unit_monthly": "proposed_unit_monthly_amount",
+            "unit_one_time": "proposed_unit_one_time_amount"
+          },
+          "offering_eligibility": {
+            "start": "valid_from",
+            "end": "valid_to",
+            "where": {
+              "offering_type": [
+                "plan"
+              ],
+              "is_bundle": [
+                false
+              ],
+              "lifecycle_status": [
+                "active",
+                "launched"
+              ]
+            },
+            "customer_match": {
+              "customer_segment": "market_segment_id.segment_type"
+            }
+          },
+          "one_time_value": "one_time",
+          "segments": {
+            "small_business": {
+              "valid_days": [
+                30,
+                75
+              ],
+              "deals": [
+                {
+                  "families": [
+                    "mobile"
+                  ],
+                  "quantity": [
+                    2,
+                    20
+                  ],
+                  "unit": "line",
+                  "weight": 3
+                },
+                {
+                  "families": [
+                    "fiber_broadband",
+                    "dedicated_internet",
+                    "ethernet"
+                  ],
+                  "quantity": [
+                    1,
+                    3
+                  ],
+                  "unit": "site",
+                  "weight": 2
+                }
+              ]
+            },
+            "enterprise": {
+              "valid_days": [
+                60,
+                180
+              ],
+              "deals": [
+                {
+                  "families": [
+                    "mobile"
+                  ],
+                  "quantity": [
+                    40,
+                    400
+                  ],
+                  "unit": "line",
+                  "weight": 3
+                },
+                {
+                  "families": [
+                    "dedicated_internet",
+                    "ethernet"
+                  ],
+                  "quantity": [
+                    4,
+                    40
+                  ],
+                  "unit": "site",
+                  "weight": 2
+                }
+              ]
+            },
+            "government": {
+              "valid_days": [
+                90,
+                240
+              ],
+              "deals": [
+                {
+                  "families": [
+                    "mobile"
+                  ],
+                  "quantity": [
+                    15,
+                    250
+                  ],
+                  "unit": "line",
+                  "weight": 2
+                },
+                {
+                  "families": [
+                    "dedicated_internet",
+                    "ethernet"
+                  ],
+                  "quantity": [
+                    3,
+                    25
+                  ],
+                  "unit": "site",
+                  "weight": 3
+                }
+              ]
+            },
+            "wholesale": {
+              "valid_days": [
+                60,
+                180
+              ],
+              "deals": [
+                {
+                  "families": [
+                    "dedicated_internet",
+                    "ethernet"
+                  ],
+                  "quantity": [
+                    2,
+                    30
+                  ],
+                  "unit": "circuit",
+                  "weight": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "exclusive_supply": {
+        "table": "network.customer_premises_equipment",
+        "kind": "equipment_type",
+        "start": "installed_at",
+        "demand": {
+          "table": "service.customer_facing_service",
+          "kind_path": "service_specification_id.service_type",
+          "start": "start_date",
+          "end": "end_date"
+        },
+        "catalog": {
+          "table": "network.resource_specification",
+          "kind": "resource_type",
+          "reference": "resource_specification_id"
+        },
+        "rules": {
+          "fiber_broadband": "ont",
+          "dsl_broadband": "router",
+          "fixed_wireless": "fwa_gateway",
+          "dedicated_internet": "router",
+          "ethernet": "router"
+        },
+        "preset": {}
+      }
+    },
+    "effects": [
+      {
+        "type": "follow_up",
+        "from": "resource.resource_alarm",
+        "to": "resource.network_incident_impact",
+        "via": [
+          "resource.resource_alarm.access_node_id",
+          "service.resource_access_history.access_node_id",
+          "service.resource_access_history.resource_facing_service_id",
+          "service.cfs_rfs_relationship.resource_facing_service_id",
+          "service.cfs_rfs_relationship.customer_facing_service_id"
+        ],
+        "share": 0.8,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "impact_type": "outage"
+        },
+        "where": {
+          "alarm_type": [
+            "equipment_alarm",
+            "communications_alarm"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "resource.resource_alarm",
+        "to": "resource.network_incident_impact",
+        "via": [
+          "resource.resource_alarm.access_node_id",
+          "service.resource_access_history.access_node_id",
+          "service.resource_access_history.resource_facing_service_id",
+          "service.cfs_rfs_relationship.resource_facing_service_id",
+          "service.cfs_rfs_relationship.customer_facing_service_id"
+        ],
+        "share": 0.6,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "impact_type": "degradation"
+        },
+        "where": {
+          "alarm_type": [
+            "quality_of_service_alarm",
+            "processing_error_alarm"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "resource.network_incident_impact",
+        "to": "service.service_problem",
+        "via": [
+          "resource.network_incident_impact.customer_facing_service_id"
+        ],
+        "share": 0.8,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "problem_category": "no_service"
+        },
+        "where": {
+          "impact_type": [
+            "outage"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "resource.network_incident_impact",
+        "to": "service.service_problem",
+        "via": [
+          "resource.network_incident_impact.customer_facing_service_id"
+        ],
+        "share": 0.8,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "problem_category": "slow_speed"
+        },
+        "where": {
+          "impact_type": [
+            "degradation"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "service.service_problem",
+        "to": "customer_care.customer_interaction",
+        "via": [
+          "service.service_problem.customer_facing_service_id",
+          "service.customer_facing_service.product_id",
+          "product.product.customer_id"
+        ],
+        "share": 0.15,
+        "after_hours": [
+          0.1,
+          4
+        ],
+        "preset": {
+          "interaction_reason": "technical",
+          "interaction_outcome": "ticket_created",
+          "channel": "call_center",
+          "direction": "inbound"
+        },
+        "where": {
+          "customer_facing_service_id.service_specification_id.service_type": [
+            "mobile_voice",
+            "mobile_data",
+            "voip"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "customer_care.trouble_ticket",
+        "to": "workforce.work_order",
+        "via": [
+          "customer_care.trouble_ticket.customer_facing_service_id"
+        ],
+        "share": 0.4,
+        "after_hours": [
+          2,
+          24
+        ],
+        "preset": {
+          "work_order_type": "repair",
+          "service_order_id": null,
+          "cell_site_id": null,
+          "geographic_address_id": null,
+          "customer_premises_equipment_id": null
+        },
+        "parent_where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "where": {
+          "resolution_code": [
+            "technician_dispatched",
+            "device_replaced"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "resource.resource_alarm",
+        "to": "automation.remediation_recommendation",
+        "source_active_hours": 0.1,
+        "via": [
+          "resource.resource_alarm.access_node_id",
+          "automation.network_intent.access_node_id",
+          "automation.automation_policy.network_intent_id"
+        ],
+        "share": 0.7,
+        "after_hours": [
+          0,
+          0
+        ],
+        "parent_where": {
+          "policy_mode": [
+            "recommend",
+            "execute"
+          ]
+        },
+        "where": {
+          "alarm_type": [
+            "quality_of_service_alarm",
+            "processing_error_alarm"
+          ]
+        },
+        "text_templates": {
+          "recommendation_summary": {
+            "template": "Review {action} for incident {incident}. Recorded cause: {cause}. Policy mode: {mode}.",
+            "source_paths": {
+              "incident": "network_incident_id",
+              "cause": "network_incident_id.root_cause_category"
+            },
+            "parent_paths": {
+              "action": "allowed_action",
+              "mode": "policy_mode"
+            }
+          }
+        },
+        "numeric_ranges": {
+          "confidence": [
+            0.65,
+            0.95
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "service.customer_facing_service",
+        "to": "workforce.work_order",
+        "share": 0.3,
+        "after_hours": [
+          4,
+          24
+        ],
+        "where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "preset": {
+          "work_order_type": "install",
+          "trouble_ticket_id": null,
+          "service_order_id": null,
+          "cell_site_id": null,
+          "geographic_address_id": null,
+          "customer_premises_equipment_id": null
+        },
+        "parent_where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "customer_care.customer_interaction",
+        "to": "customer_care.trouble_ticket",
+        "share": 0.6,
+        "after_hours": [
+          0,
+          0
+        ],
+        "where": {
+          "interaction_outcome": [
+            "ticket_created"
+          ]
+        },
+        "preset": {
+          "ticket_type": "technical"
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "resource.resource_alarm",
+        "to": "resource.network_incident_impact",
+        "via": [
+          "resource.resource_alarm.radio_cell_id",
+          "service.mobile_serving_association.radio_cell_id",
+          "service.mobile_serving_association.customer_facing_service_id"
+        ],
+        "share": 0.8,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "impact_type": "outage"
+        },
+        "where": {
+          "alarm_type": [
+            "equipment_alarm",
+            "communications_alarm"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "resource.resource_alarm",
+        "to": "resource.network_incident_impact",
+        "via": [
+          "resource.resource_alarm.radio_cell_id",
+          "service.mobile_serving_association.radio_cell_id",
+          "service.mobile_serving_association.customer_facing_service_id"
+        ],
+        "share": 0.6,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "impact_type": "degradation"
+        },
+        "where": {
+          "alarm_type": [
+            "quality_of_service_alarm",
+            "processing_error_alarm"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "service.customer_facing_service",
+        "column": "service_specification_id",
+        "attribute": "service_type",
+        "by": "product.product_specification.product_family",
+        "map": {
+          "mobile": [
+            "mobile_voice",
+            "mobile_data"
+          ],
+          "fiber_broadband": [
+            "fiber_broadband"
+          ],
+          "dsl_broadband": [
+            "dsl_broadband"
+          ],
+          "fixed_wireless": [
+            "fixed_wireless"
+          ],
+          "voip": [
+            "voip"
+          ],
+          "dedicated_internet": [
+            "dedicated_internet"
+          ],
+          "ethernet": [
+            "ethernet"
+          ]
+        },
+        "among": {
+          "specification_type": [
+            "customer_facing"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "automation.network_intent",
+        "column": "objective",
+        "by": "automation.network_intent.objective",
+        "map": {
+          "restore_availability": [
+            "reduce_congestion"
+          ]
+        }
+      },
+      {
+        "type": "scale",
+        "table": "product.product_offering_price",
+        "column": "amount",
+        "by": "product.product_specification.product_line",
+        "factors": {
+          "business_connectivity": 24.0,
+          "add_on": 0.15,
+          "device": 12.0,
+          "voice": 0.7,
+          "home_internet": 0.9,
+          "mobility": 1.0
+        }
+      },
+      {
+        "type": "scale",
+        "table": "billing.collection_case",
+        "column": "overdue_amount",
+        "by": "billing.collection_case.collection_stage",
+        "factors": {
+          "reminder": 0.6,
+          "soft_suspend": 0.9,
+          "hard_suspend": 1.4,
+          "agency": 2.4,
+          "written_off": 3.0,
+          "resolved": 0.8
+        }
+      },
+      {
+        "type": "match",
+        "table": "agreement.agreement",
+        "column": "agreement_type",
+        "by": "customer.customer.customer_segment",
+        "map": {
+          "consumer": [
+            "consumer_terms"
+          ],
+          "small_business": [
+            "business_master_agreement",
+            "consumer_terms"
+          ],
+          "enterprise": [
+            "business_master_agreement"
+          ],
+          "wholesale": [
+            "business_master_agreement"
+          ],
+          "government": [
+            "government_contract"
+          ]
+        },
+        "weights": {
+          "business_master_agreement": 0.45,
+          "consumer_terms": 0.55
+        }
+      },
+      {
+        "type": "match",
+        "table": "product.product_offering",
+        "column": "offering_type",
+        "by": "product.product_specification.product_line",
+        "map": {
+          "mobility": [
+            "plan"
+          ],
+          "home_internet": [
+            "plan"
+          ],
+          "voice": [
+            "plan"
+          ],
+          "business_connectivity": [
+            "plan"
+          ],
+          "device": [
+            "device"
+          ],
+          "add_on": [
+            "add_on"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "product.product_offering",
+        "column": "payment_type",
+        "by": "product.product_specification.product_line",
+        "map": {
+          "home_internet": [
+            "postpaid"
+          ],
+          "business_connectivity": [
+            "postpaid"
+          ],
+          "voice": [
+            "postpaid"
+          ],
+          "device": [
+            "one_time"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "supply_chain.partner",
+        "column": "party_id",
+        "attribute": "party_type",
+        "by": "supply_chain.partner.partner_type",
+        "map": {
+          "device_manufacturer": [
+            "organization"
+          ],
+          "network_vendor": [
+            "organization"
+          ],
+          "roaming_operator": [
+            "organization"
+          ],
+          "interconnect_carrier": [
+            "organization"
+          ],
+          "authorized_dealer": [
+            "organization"
+          ],
+          "mvno": [
+            "organization"
+          ],
+          "field_contractor": [
+            "organization"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "workforce.technician",
+        "column": "contractor_partner_id",
+        "attribute": "partner_type",
+        "by": "workforce.technician.employment_type",
+        "map": {
+          "contractor": [
+            "field_contractor"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.number_portability_request",
+        "column": "other_carrier_partner_id",
+        "attribute": "partner_type",
+        "by": "resource.number_portability_request.direction",
+        "map": {
+          "port_in": [
+            "interconnect_carrier",
+            "mvno"
+          ],
+          "port_out": [
+            "interconnect_carrier",
+            "mvno"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "usage.roaming_usage_record",
+        "column": "visited_partner_id",
+        "attribute": "partner_type",
+        "by": "usage.roaming_usage_record.usage_type",
+        "map": {
+          "voice": [
+            "roaming_operator"
+          ],
+          "sms": [
+            "roaming_operator"
+          ],
+          "data": [
+            "roaming_operator"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "supply_chain.equipment_purchase_order",
+        "column": "partner_id",
+        "attribute": "partner_type",
+        "by": "supply_chain.equipment_purchase_order.order_status",
+        "map": {
+          "open": [
+            "network_vendor",
+            "device_manufacturer"
+          ],
+          "partially_received": [
+            "network_vendor",
+            "device_manufacturer"
+          ],
+          "received": [
+            "network_vendor",
+            "device_manufacturer"
+          ],
+          "cancelled": [
+            "network_vendor",
+            "device_manufacturer"
+          ],
+          "iot_module": [
+            "device_manufacturer"
+          ],
+          "ethernet_aggregation": [
+            "network_vendor"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "sales_marketing.sales_channel",
+        "column": "partner_id",
+        "attribute": "partner_type",
+        "by": "sales_marketing.sales_channel.channel_type",
+        "map": {
+          "authorized_dealer": [
+            "authorized_dealer"
+          ],
+          "national_retail": [
+            "authorized_dealer"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "supply_chain.partner_agreement",
+        "column": "agreement_type",
+        "by": "supply_chain.partner.partner_type",
+        "map": {
+          "roaming_operator": [
+            "roaming"
+          ],
+          "interconnect_carrier": [
+            "interconnect"
+          ],
+          "authorized_dealer": [
+            "dealer_commission"
+          ],
+          "device_manufacturer": [
+            "supply"
+          ],
+          "network_vendor": [
+            "supply"
+          ],
+          "mvno": [
+            "wholesale_mvno"
+          ],
+          "field_contractor": [
+            "field_services"
+          ]
+        }
+      },
+      {
+        "type": "start_order",
+        "from": "product.product",
+        "order": "product.product_order",
+        "item": "product.product_order_item",
+        "share": 0.97,
+        "before_hours": [
+          0,
+          5
+        ],
+        "preset": {
+          "order_status": "completed"
+        },
+        "item_preset": {
+          "action": "add",
+          "item_status": "completed"
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "customer_care.customer_interaction",
+        "to": "customer_care.customer_survey_response",
+        "share": 0.18,
+        "from_time": "end",
+        "after_hours": [
+          -0.001,
+          0
+        ],
+        "where": {
+          "interaction_outcome": [
+            "resolved"
+          ]
+        },
+        "preset": {
+          "survey_type": "csat"
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "sales_marketing.quote",
+        "to": "product.product_order",
+        "via": [
+          "sales_marketing.quote.party_id",
+          "party.party_role.party_id",
+          "customer.customer.party_role_id"
+        ],
+        "share": 0,
+        "after_hours": [
+          1,
+          72
+        ],
+        "where": {
+          "quote_status": [
+            "accepted"
+          ]
+        },
+        "preset": {
+          "order_status": "completed"
+        }
+      },
+      {
+        "type": "match",
+        "table": "product.product_specification",
+        "column": "product_family",
+        "by": "product.product_specification.product_line",
+        "map": {
+          "mobility": [
+            "mobile"
+          ],
+          "home_internet": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless"
+          ],
+          "voice": [
+            "voip"
+          ],
+          "business_connectivity": [
+            "dedicated_internet",
+            "ethernet"
+          ],
+          "device": [
+            "device"
+          ],
+          "add_on": [
+            "add_on"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "product.product_offering_price",
+        "column": "price_type",
+        "by": "product.product_specification.product_line",
+        "map": {
+          "device": [
+            "one_time"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "service.service_order_item",
+        "to": "workforce.work_order",
+        "via": [
+          "service.service_order_item.customer_facing_service_id"
+        ],
+        "where": {
+          "action": [
+            "modify"
+          ],
+          "item_status": [
+            "completed"
+          ]
+        },
+        "parent_where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "share": 0.5,
+        "after_hours": [
+          0,
+          0
+        ],
+        "preset": {
+          "work_order_type": "equipment_swap",
+          "trouble_ticket_id": null,
+          "cell_site_id": null,
+          "geographic_address_id": null,
+          "customer_premises_equipment_id": null
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "product.product_order",
+        "to": "sales_marketing.campaign_response",
+        "via": [
+          "product.product_order.customer_id",
+          "customer.customer.party_role_id",
+          "party.party_role.party_id"
+        ],
+        "share": 0,
+        "after_hours": [
+          0,
+          0
+        ],
+        "where": {
+          "order_status": [
+            "completed"
+          ]
+        },
+        "preset": {
+          "response_type": "converted"
+        }
+      },
+      {
+        "type": "scale",
+        "table": "usage.mobile_usage_record",
+        "column": "data_volume_mb",
+        "by": "billing.usage_tariff.monthly_allowance",
+        "among": {
+          "usage_kind": [
+            "data"
+          ]
+        },
+        "factors": {
+          "5.0": 0.3,
+          "15.0": 0.7,
+          "50.0": 1.5,
+          "0.0": 2.5
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.resource_alarm",
+        "column": "radio_cell_id",
+        "attribute": "cell_site_id.geographic_area_id",
+        "by": "resource.network_incident.geographic_area_id",
+        "same_value": true
+      },
+      {
+        "type": "match",
+        "table": "resource.resource_alarm",
+        "column": "access_node_id",
+        "attribute": "geographic_area_id",
+        "by": "resource.network_incident.geographic_area_id",
+        "same_value": true
+      },
+      {
+        "type": "follow_up",
+        "from": "service.customer_facing_service",
+        "to": "customer_care.customer_interaction",
+        "via": [
+          "service.customer_facing_service.product_id",
+          "product.product.customer_id"
+        ],
+        "from_time": "end",
+        "share": 0.55,
+        "after_hours": [
+          -1008,
+          -720
+        ],
+        "preset": {
+          "interaction_reason": "plan_change",
+          "interaction_outcome": "resolved",
+          "direction": "inbound"
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "service.customer_facing_service",
+        "to": "customer_care.customer_interaction",
+        "via": [
+          "service.customer_facing_service.product_id",
+          "product.product.customer_id"
+        ],
+        "from_time": "end",
+        "share": 0.45,
+        "after_hours": [
+          -336,
+          -24
+        ],
+        "preset": {
+          "interaction_reason": "cancellation",
+          "interaction_outcome": "resolved",
+          "direction": "inbound"
+        }
+      },
+      {
+        "type": "match",
+        "table": "service.cfs_rfs_relationship",
+        "column": "resource_facing_service_id",
+        "attribute": "service_specification_id.service_type",
+        "by": "service.service_specification.service_type",
+        "map": {
+          "mobile_voice": [
+            "mobile_voice"
+          ],
+          "mobile_data": [
+            "mobile_data"
+          ],
+          "messaging": [
+            "messaging"
+          ],
+          "fiber_broadband": [
+            "fiber_broadband"
+          ],
+          "dsl_broadband": [
+            "dsl_broadband"
+          ],
+          "fixed_wireless": [
+            "fixed_wireless"
+          ],
+          "dedicated_internet": [
+            "dedicated_internet"
+          ],
+          "ethernet": [
+            "ethernet"
+          ],
+          "voip": [
+            "voip"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "workforce.technician",
+        "column": "contractor_partner_id",
+        "attribute": "partner_type",
+        "by": "workforce.technician.employment_type",
+        "map": {
+          "contractor": [
+            "field_contractor"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "supply_chain.equipment_purchase_order",
+        "column": "partner_id",
+        "attribute": "partner_type",
+        "by": "resource.resource_specification.resource_type",
+        "map": {
+          "handset": [
+            "device_manufacturer"
+          ],
+          "tablet": [
+            "device_manufacturer"
+          ],
+          "wearable": [
+            "device_manufacturer"
+          ],
+          "hotspot": [
+            "device_manufacturer"
+          ],
+          "sim": [
+            "device_manufacturer"
+          ],
+          "esim_profile": [
+            "device_manufacturer"
+          ],
+          "ont": [
+            "device_manufacturer"
+          ],
+          "router": [
+            "device_manufacturer"
+          ],
+          "fwa_gateway": [
+            "device_manufacturer"
+          ],
+          "voip_adapter": [
+            "device_manufacturer"
+          ],
+          "cell_site": [
+            "network_vendor"
+          ],
+          "radio_cell": [
+            "network_vendor"
+          ],
+          "olt": [
+            "network_vendor"
+          ],
+          "dslam": [
+            "network_vendor"
+          ],
+          "iot_module": [
+            "device_manufacturer"
+          ],
+          "ethernet_aggregation": [
+            "network_vendor"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.customer_premises_equipment",
+        "column": "resource_specification_id",
+        "attribute": "resource_type",
+        "by": "resource.customer_premises_equipment.equipment_type",
+        "map": {
+          "ont": [
+            "ont"
+          ],
+          "router": [
+            "router"
+          ],
+          "fwa_gateway": [
+            "fwa_gateway"
+          ],
+          "voip_adapter": [
+            "voip_adapter"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.sim_card",
+        "column": "resource_specification_id",
+        "attribute": "resource_type",
+        "by": "resource.sim_card.sim_type",
+        "map": {
+          "physical": [
+            "sim"
+          ],
+          "esim": [
+            "esim_profile"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.device",
+        "column": "resource_specification_id",
+        "attribute": "resource_type",
+        "by": "resource.device.device_category",
+        "map": {
+          "smartphone": [
+            "handset"
+          ],
+          "tablet": [
+            "tablet"
+          ],
+          "wearable": [
+            "wearable"
+          ],
+          "hotspot": [
+            "hotspot"
+          ],
+          "iot_module": [
+            "iot_module"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.access_node",
+        "column": "resource_specification_id",
+        "attribute": "resource_type",
+        "by": "resource.access_node.node_type",
+        "map": {
+          "olt": [
+            "olt"
+          ],
+          "dslam": [
+            "dslam"
+          ],
+          "ethernet_aggregation": [
+            "ethernet_aggregation"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "resource.access_node",
+        "column": "technology",
+        "by": "resource.resource_specification.technology",
+        "same_value": true
+      },
+      {
+        "type": "match",
+        "table": "service.service_spec_resource_spec",
+        "column": "resource_specification_id",
+        "attribute": "resource_type",
+        "by": "service.service_specification.service_type",
+        "map": {
+          "mobile_voice": [
+            "phone_number",
+            "sim",
+            "esim_profile",
+            "handset",
+            "tablet",
+            "wearable",
+            "hotspot",
+            "iot_module",
+            "radio_cell"
+          ],
+          "mobile_data": [
+            "phone_number",
+            "sim",
+            "esim_profile",
+            "handset",
+            "tablet",
+            "wearable",
+            "hotspot",
+            "iot_module",
+            "radio_cell"
+          ],
+          "messaging": [
+            "phone_number",
+            "sim",
+            "esim_profile",
+            "handset",
+            "tablet",
+            "wearable",
+            "hotspot",
+            "iot_module",
+            "radio_cell"
+          ],
+          "fiber_broadband": [
+            "ont",
+            "olt"
+          ],
+          "dsl_broadband": [
+            "router",
+            "dslam"
+          ],
+          "fixed_wireless": [
+            "fwa_gateway",
+            "radio_cell"
+          ],
+          "voip": [
+            "voip_adapter",
+            "phone_number"
+          ],
+          "dedicated_internet": [
+            "router",
+            "ethernet_aggregation"
+          ],
+          "ethernet": [
+            "router",
+            "ethernet_aggregation"
+          ]
+        }
+      },
+      {
+        "type": "match",
+        "table": "customer.customer_account",
+        "column": "account_type",
+        "by": "customer.customer.customer_segment",
+        "map": {
+          "consumer": [
+            "consumer"
+          ],
+          "small_business": [
+            "business"
+          ],
+          "enterprise": [
+            "business"
+          ],
+          "government": [
+            "government"
+          ],
+          "wholesale": [
+            "business"
+          ]
+        }
+      },
+      {
+        "type": "follow_up",
+        "from": "service.service_problem",
+        "to": "customer_care.customer_interaction",
+        "via": [
+          "service.service_problem.customer_facing_service_id",
+          "service.customer_facing_service.product_id",
+          "product.product.customer_id"
+        ],
+        "share": 0.25,
+        "after_hours": [
+          0.1,
+          4
+        ],
+        "preset": {
+          "interaction_reason": "technical",
+          "interaction_outcome": "ticket_created",
+          "channel": "call_center",
+          "direction": "inbound"
+        },
+        "where": {
+          "customer_facing_service_id.service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        }
+      }
+    ],
+    "behaviors": [
+      {
+        "kind": "versions",
+        "table": "product.product_offering_history",
+        "parent": "product.product",
+        "fields": {
+          "value": "product_offering_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "needs": [
+          "product.product",
+          "product.product_offering"
+        ],
+        "choices": "product.product_offering",
+        "current_column": "product_offering_id",
+        "metadata": "plan_history",
+        "choice_validity": "at_start",
+        "require_current": true,
+        "choice_matches": {
+          "product_specification_id.product_family": "product_offering_id.product_specification_id.product_family"
+        },
+        "choice_where": {
+          "is_bundle": [
+            false
+          ]
+        }
+      },
+      {
+        "kind": "versions",
+        "table": "service.service_location_history",
+        "parent": "service.customer_facing_service",
+        "fields": {
+          "value": "geographic_address_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "needs": [
+          "service.customer_facing_service",
+          "reference_data.geographic_address"
+        ],
+        "choices": "reference_data.geographic_address",
+        "current_column": "service_address_id",
+        "change_share": 0.12,
+        "interval_hours": 0,
+        "where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "include_history": true
+      },
+      {
+        "kind": "versions",
+        "table": "service.service_equipment_history",
+        "parent": "service.customer_facing_service",
+        "fields": {
+          "value": "customer_premises_equipment_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "needs": [
+          "service.customer_facing_service",
+          "resource.customer_premises_equipment"
+        ],
+        "choices": "resource.customer_premises_equipment",
+        "current_column": "",
+        "change_share": 0.18,
+        "interval_hours": 0,
+        "where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "include_history": true,
+        "choice_rules": [
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "fiber_broadband"
+              ]
+            },
+            "choice_where": {
+              "equipment_type": [
+                "ont"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "dsl_broadband"
+              ]
+            },
+            "choice_where": {
+              "equipment_type": [
+                "router"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "fixed_wireless"
+              ]
+            },
+            "choice_where": {
+              "equipment_type": [
+                "fwa_gateway"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "dedicated_internet"
+              ]
+            },
+            "choice_where": {
+              "equipment_type": [
+                "router"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "ethernet"
+              ]
+            },
+            "choice_where": {
+              "equipment_type": [
+                "router"
+              ]
+            }
+          }
+        ],
+        "exclusive_choices": true,
+        "require_coverage": true
+      },
+      {
+        "kind": "versions",
+        "table": "service.mobile_serving_association",
+        "parent": "service.customer_facing_service",
+        "fields": {
+          "value": "radio_cell_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "needs": [
+          "service.customer_facing_service",
+          "resource.radio_cell"
+        ],
+        "choices": "resource.radio_cell",
+        "current_column": "",
+        "change_share": 0,
+        "interval_hours": 6,
+        "where": {
+          "service_specification_id.service_type": [
+            "mobile_voice",
+            "mobile_data"
+          ]
+        },
+        "choice_preferences": [
+          {
+            "choice": "cell_site_id.geographic_area_id",
+            "parent": "product_id.customer_id.home_geographic_area_id"
+          },
+          {
+            "choice": "cell_site_id.geographic_area_id.state_code",
+            "parent": "product_id.customer_id.home_geographic_area_id.state_code"
+          }
+        ],
+        "unrestricted_share": 0.08
+      },
+      {
+        "kind": "versions",
+        "table": "service.resource_access_history",
+        "parent": "service.resource_facing_service",
+        "fields": {
+          "value": "access_node_id",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "needs": [
+          "service.resource_facing_service",
+          "resource.access_node"
+        ],
+        "choices": "resource.access_node",
+        "change_share": 0.12,
+        "where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "include_history": true,
+        "choice_rules": [
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "fiber_broadband"
+              ]
+            },
+            "choice_where": {
+              "technology": [
+                "gpon",
+                "xgs_pon"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "dsl_broadband"
+              ]
+            },
+            "choice_where": {
+              "technology": [
+                "vdsl2"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "fixed_wireless"
+              ]
+            },
+            "choice_where": {
+              "technology": [
+                "ethernet"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "dedicated_internet"
+              ]
+            },
+            "choice_where": {
+              "technology": [
+                "ethernet"
+              ]
+            }
+          },
+          {
+            "where": {
+              "service_specification_id.service_type": [
+                "ethernet"
+              ]
+            },
+            "choice_where": {
+              "technology": [
+                "ethernet"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "tariffs",
+        "table": "billing.usage_tariff",
+        "parent": "product.product_offering",
+        "fields": {
+          "kind": "usage_kind",
+          "unit": "unit_of_measure",
+          "allowance": "monthly_allowance",
+          "rate": "unit_rate",
+          "speed": "sold_download_mbps",
+          "start": "valid_from",
+          "end": "valid_to"
+        },
+        "needs": [
+          "product.product_offering",
+          "product.product_offering_price"
+        ],
+        "rates": {
+          "data": {
+            "unit": "gb",
+            "allowance": 5,
+            "rate": 4,
+            "speed": 100
+          },
+          "voice": {
+            "unit": "minute",
+            "allowance": 500,
+            "rate": 0.05,
+            "speed": 100
+          },
+          "sms": {
+            "unit": "message",
+            "allowance": 1000,
+            "rate": 0.02,
+            "speed": 100
+          },
+          "roaming_data": {
+            "unit": "gb",
+            "allowance": 0,
+            "rate": 12,
+            "speed": 100
+          },
+          "roaming_voice": {
+            "unit": "minute",
+            "allowance": 0,
+            "rate": 0.35,
+            "speed": 100
+          },
+          "broadband": {
+            "unit": "gb",
+            "allowance": 1000,
+            "rate": 0,
+            "speed": 500
+          }
+        },
+        "preset": {
+          "currency_code": "USD"
+        },
+        "speed_tiers": [
+          50,
+          100
+        ],
+        "tiering": {
+          "prices": "product.product_offering_price",
+          "price_parent": "product_offering_id",
+          "price_amount": "amount",
+          "price_where": {
+            "price_type": [
+              "recurring"
+            ]
+          },
+          "group_by": "product_specification_id.product_family",
+          "terms": {
+            "data": {
+              "allowance": [
+                5,
+                15,
+                50,
+                0
+              ],
+              "rate": [
+                4,
+                4,
+                4,
+                0
+              ]
+            },
+            "voice": {
+              "allowance": [
+                1000
+              ]
+            },
+            "sms": {
+              "allowance": [
+                1000
+              ]
+            },
+            "broadband": {
+              "speed": [
+                100
+              ],
+              "allowance": [
+                0
+              ]
+            }
+          },
+          "group_terms": {
+            "fiber_broadband": {
+              "broadband": {
+                "speed": [
+                  300,
+                  1000,
+                  2000,
+                  5000
+                ]
+              }
+            },
+            "dsl_broadband": {
+              "broadband": {
+                "speed": [
+                  25,
+                  50,
+                  100
+                ]
+              }
+            },
+            "fixed_wireless": {
+              "broadband": {
+                "speed": [
+                  100,
+                  300
+                ]
+              }
+            },
+            "dedicated_internet": {
+              "broadband": {
+                "speed": [
+                  100,
+                  1000,
+                  10000
+                ]
+              }
+            },
+            "ethernet": {
+              "broadband": {
+                "speed": [
+                  100,
+                  1000,
+                  10000
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "rated_usage",
+        "table": "billing.rated_usage",
+        "parent": "service.customer_facing_service",
+        "fields": {
+          "service": "customer_facing_service_id",
+          "product": "product_id",
+          "account": "billing_account_id",
+          "tariff": "usage_tariff_id",
+          "time": "usage_start",
+          "rated_at": "rated_at",
+          "quantity": "quantity",
+          "included": "included_quantity",
+          "billable": "chargeable_quantity",
+          "amount": "expected_amount",
+          "reason": "rating_reason",
+          "deadline": "billing_deadline",
+          "period": "allowance_month",
+          "source_kind": "source_kind",
+          "mobile": "mobile_usage_id",
+          "roaming": "roaming_usage_id",
+          "fixed": "fixed_voice_usage_id",
+          "broadband_service": "broadband_service_id",
+          "broadband_day": "broadband_usage_date"
+        },
+        "needs": [
+          "service.customer_facing_service",
+          "usage.mobile_usage_record",
+          "usage.source_observation",
+          "usage.roaming_usage_record",
+          "usage.fixed_voice_usage_record",
+          "usage.broadband_usage_daily",
+          "product.product",
+          "billing.usage_tariff",
+          "product.product_offering_history"
+        ],
+        "parent_column": "customer_facing_service_id",
+        "sources": [
+          {
+            "table": "usage.mobile_usage_record",
+            "label": "mobile",
+            "service": "customer_facing_service_id",
+            "time": "usage_start",
+            "kind_column": "usage_type",
+            "kinds": {
+              "data": "data",
+              "voice": "voice",
+              "sms": "sms",
+              "mms": "sms"
+            },
+            "quantities": {
+              "data": "data_volume_mb",
+              "voice": "duration_seconds",
+              "sms": "duration_seconds"
+            },
+            "multipliers": {
+              "data": 0.0009765625,
+              "voice": 0.016666666666666666,
+              "sms": 0
+            },
+            "references": {
+              "mobile": "usage_id"
+            },
+            "delivery": {
+              "table": "usage.source_observation",
+              "source": "usage_id",
+              "source_key": "usage_id",
+              "available": "processed_time"
+            },
+            "status": "usage_status",
+            "rejected_values": [
+              "rejected"
+            ],
+            "arrival_hours": 2,
+            "constants": {
+              "sms": 1
+            }
+          },
+          {
+            "table": "usage.roaming_usage_record",
+            "label": "roaming",
+            "service": "customer_facing_service_id",
+            "time": "usage_start",
+            "kind_column": "usage_type",
+            "kinds": {
+              "data": "roaming_data",
+              "voice": "roaming_voice",
+              "sms": "sms"
+            },
+            "quantities": {
+              "roaming_data": "data_volume_mb",
+              "roaming_voice": "duration_seconds",
+              "sms": "duration_seconds"
+            },
+            "multipliers": {
+              "roaming_data": 0.0009765625,
+              "roaming_voice": 0.016666666666666666,
+              "sms": 0
+            },
+            "references": {
+              "roaming": "usage_id"
+            },
+            "arrival_hours": 96,
+            "constants": {
+              "sms": 1
+            }
+          },
+          {
+            "table": "usage.fixed_voice_usage_record",
+            "label": "fixed_voice",
+            "service": "customer_facing_service_id",
+            "time": "usage_start",
+            "kind": "voice",
+            "quantities": {
+              "voice": "duration_seconds"
+            },
+            "multipliers": {
+              "voice": 0.016666666666666666
+            },
+            "references": {
+              "fixed": "usage_id"
+            },
+            "arrival_hours": 4
+          },
+          {
+            "table": "usage.broadband_usage_daily",
+            "label": "broadband",
+            "service": "customer_facing_service_id",
+            "time": "usage_date",
+            "kind": "broadband",
+            "quantities": {
+              "broadband": "download_gb"
+            },
+            "references": {
+              "broadband_service": "customer_facing_service_id",
+              "broadband_day": "usage_date"
+            },
+            "arrival_hours": 24
+          }
+        ],
+        "service_table": "service.customer_facing_service",
+        "product_table": "product.product",
+        "service_product": "product_id",
+        "product_offering": "product_offering_id",
+        "product_account": "billing_account_id",
+        "tariff_table": "billing.usage_tariff",
+        "tariff_offering": "product_offering_id",
+        "tariff_kind": "usage_kind",
+        "tariff_allowance": "monthly_allowance",
+        "tariff_rate": "unit_rate",
+        "offering_history": {
+          "table": "product.product_offering_history",
+          "entity": "product_id",
+          "value": "product_offering_id"
+        },
+        "deadline_days": 35
+      },
+      {
+        "kind": "charge_lines",
+        "table": "billing.applied_customer_billing_rate",
+        "parent": "billing.customer_bill",
+        "fields": {
+          "account": "billing_account_id",
+          "bill": "customer_bill_id",
+          "product": "product_id",
+          "amount": "amount",
+          "date": "charge_date",
+          "period_start": "period_start",
+          "period_end": "period_end"
+        },
+        "needs": [
+          "billing.customer_bill",
+          "billing.rated_usage",
+          "billing.payment_plan"
+        ],
+        "augment": true,
+        "exclude_types": [
+          "installment",
+          "usage"
+        ],
+        "ratings": "billing.rated_usage",
+        "rating_amount": "expected_amount",
+        "rating_time": "usage_start",
+        "rating_available": "rated_at",
+        "rating_account": "billing_account_id",
+        "rating_product": "product_id",
+        "bill_account": "billing_account_id",
+        "bill_start": "billing_period_start",
+        "bill_end": "billing_period_end",
+        "missing_share": 0.025,
+        "preset": {
+          "rate_type": "usage",
+          "charge_subtype": "overage",
+          "description": "Metered usage after included allowance",
+          "tax_jurisdiction_id": null,
+          "payment_plan_id": null
+        },
+        "historical_references": [
+          "billing.payment_plan",
+          "product.product"
+        ],
+        "schedules": [
+          {
+            "table": "billing.payment_plan",
+            "account": "billing_account_id",
+            "product": "product_id",
+            "principal": "principal_amount",
+            "installment": "installment_amount",
+            "term": "number_of_installments",
+            "start": "start_date",
+            "reference": "payment_plan_id",
+            "preset": {
+              "rate_type": "installment",
+              "charge_subtype": "device_installment",
+              "description": "Scheduled device financing installment"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "allocations",
+        "table": "billing.usage_charge_allocation",
+        "parent": "billing.rated_usage",
+        "fields": {
+          "line": "applied_customer_billing_rate_id",
+          "amount": "allocated_amount",
+          "time": "allocated_at"
+        },
+        "needs": [
+          "billing.rated_usage",
+          "billing.applied_customer_billing_rate"
+        ],
+        "lines": "billing.applied_customer_billing_rate",
+        "rating_amount": "expected_amount",
+        "historical_references": [
+          "billing.rated_usage"
+        ]
+      },
+      {
+        "kind": "reconciliation",
+        "table": "billing.usage_reconciliation",
+        "parent": "billing.rated_usage",
+        "fields": {
+          "snapshot": "as_of",
+          "expected": "expected_amount",
+          "actual": "billed_amount",
+          "difference": "unbilled_amount",
+          "state": "reconciliation_status"
+        },
+        "needs": [
+          "billing.rated_usage",
+          "billing.usage_charge_allocation"
+        ],
+        "allocations": "billing.usage_charge_allocation",
+        "allocation_rating": "rated_usage_id",
+        "allocation_amount": "allocated_amount",
+        "rating_amount": "expected_amount",
+        "deadline": "billing_deadline",
+        "reason": "rating_reason",
+        "historical_references": [
+          "billing.rated_usage"
+        ]
+      },
+      {
+        "kind": "visits",
+        "table": "workforce.appointment",
+        "parent": "workforce.work_order",
+        "fields": {
+          "start": "slot_start",
+          "end": "slot_end",
+          "arrival": "arrived_at",
+          "state": "appointment_status"
+        },
+        "needs": [
+          "workforce.work_order"
+        ],
+        "repeat_share": 0.18,
+        "cancel_share": 0.05,
+        "order_state": "work_order_status",
+        "order_outcome": "outcome_code",
+        "order_end": "completed_at",
+        "lead_hours": [
+          4,
+          72
+        ],
+        "repeat_after_hours": [
+          24,
+          120
+        ],
+        "slot_hours": [
+          1.5,
+          3
+        ],
+        "arrival_minutes": [
+          0,
+          60
+        ],
+        "timing_rules": [
+          {
+            "where": {
+              "customer_facing_service_id.service_specification_id.service_type": [
+                "fiber_broadband"
+              ]
+            },
+            "lead_hours": [
+              48,
+              240
+            ]
+          },
+          {
+            "where": {
+              "customer_facing_service_id.service_specification_id.service_type": [
+                "dsl_broadband"
+              ]
+            },
+            "lead_hours": [
+              24,
+              120
+            ]
+          },
+          {
+            "where": {
+              "customer_facing_service_id.service_specification_id.service_type": [
+                "fixed_wireless"
+              ]
+            },
+            "lead_hours": [
+              8,
+              48
+            ]
+          },
+          {
+            "where": {
+              "customer_facing_service_id.service_specification_id.service_type": [
+                "dedicated_internet",
+                "ethernet"
+              ]
+            },
+            "lead_hours": [
+              72,
+              336
+            ]
+          },
+          {
+            "where": {
+              "work_order_type": [
+                "repair",
+                "equipment_swap"
+              ]
+            },
+            "lead_hours": [
+              4,
+              48
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "observations",
+        "table": "usage.source_observation",
+        "parent": "usage.mobile_usage_record",
+        "fields": {
+          "event": "event_time",
+          "arrival": "arrival_time",
+          "processed": "processed_time",
+          "sequence": "delivery_sequence",
+          "duplicate": "is_duplicate",
+          "source_key": "source_record_key"
+        },
+        "needs": [
+          "usage.mobile_usage_record"
+        ],
+        "event_time": "usage_start",
+        "duplicate_share": 0.025,
+        "max_delay_hours": 24
+      },
+      {
+        "kind": "performance",
+        "table": "service.service_performance_daily",
+        "parent": "service.customer_facing_service",
+        "fields": {
+          "day": "measure_date",
+          "speed": "avg_download_mbps",
+          "latency": "avg_latency_ms",
+          "availability": "availability_pct",
+          "drop_rate": "dropped_call_rate",
+          "sold_speed": "sold_download_mbps",
+          "equipment": "customer_premises_equipment_id",
+          "location": "geographic_address_id"
+        },
+        "needs": [
+          "service.customer_facing_service",
+          "product.product_offering_history",
+          "billing.usage_tariff",
+          "service.service_equipment_history",
+          "service.service_location_history",
+          "resource.network_incident_impact"
+        ],
+        "product_path": [
+          "product_id"
+        ],
+        "product_table": "product.product",
+        "history": "product.product_offering_history",
+        "history_entity": "product_id",
+        "history_value": "product_offering_id",
+        "tariffs": "billing.usage_tariff",
+        "tariff_offering": "product_offering_id",
+        "tariff_kind": "usage_kind",
+        "tariff_speed": "sold_download_mbps",
+        "where": {
+          "service_specification_id.service_type": [
+            "fiber_broadband",
+            "dsl_broadband",
+            "fixed_wireless",
+            "dedicated_internet",
+            "ethernet"
+          ]
+        },
+        "impaired_share": 0.08,
+        "impacts": "resource.network_incident_impact",
+        "impact_service": "customer_facing_service_id",
+        "context_histories": [
+          {
+            "table": "service.service_equipment_history",
+            "entity": "customer_facing_service_id",
+            "value": "customer_premises_equipment_id",
+            "field": "equipment"
+          },
+          {
+            "table": "service.service_location_history",
+            "entity": "customer_facing_service_id",
+            "value": "geographic_address_id",
+            "field": "location"
+          }
+        ],
+        "quality_impairment_source": "impacts",
+        "healthy_latency_ms": 8.0,
+        "quality_exposure": {
+          "healthy_availability_pct": [
+            99.95,
+            99.999
+          ],
+          "healthy_latency_ms": [
+            6.0,
+            10.0
+          ],
+          "healthy_drop_rate": [
+            0.0005,
+            0.002
+          ],
+          "impact_type": "impact_type",
+          "types": {
+            "outage": {
+              "availability_loss": [
+                1.0,
+                1.0
+              ],
+              "latency_ms": [
+                80.0,
+                140.0
+              ],
+              "drop_rate": [
+                0.03,
+                0.08
+              ],
+              "speed_factor": [
+                0.0,
+                0.1
+              ]
+            },
+            "degradation": {
+              "availability_loss": [
+                0.1,
+                0.4
+              ],
+              "latency_ms": [
+                30.0,
+                70.0
+              ],
+              "drop_rate": [
+                0.005,
+                0.025
+              ],
+              "speed_factor": [
+                0.4,
+                0.8
+              ]
+            }
+          }
+        }
+      },
+      {
+        "kind": "ports",
+        "table": "resource.resource_port",
+        "parent": "resource.access_node",
+        "fields": {
+          "number": "port_number",
+          "speed": "capacity_mbps"
+        },
+        "needs": [
+          "resource.access_node"
+        ],
+        "per_parent": 2,
+        "preset": {
+          "operational_state": "enable"
+        }
+      },
+      {
+        "kind": "links",
+        "table": "resource.transport_link",
+        "parent": "resource.resource_port",
+        "fields": {
+          "other_port": "z_resource_port_id",
+          "speed": "capacity_mbps"
+        },
+        "needs": [
+          "resource.resource_port"
+        ],
+        "node_table": "resource.access_node",
+        "port_node": "access_node_id",
+        "speed": 10000,
+        "parent_column": "a_resource_port_id"
+      },
+      {
+        "kind": "outcomes",
+        "table": "automation.remediation_outcome",
+        "parent": "automation.remediation_execution",
+        "fields": {
+          "before": "before_utilization_pct",
+          "after": "after_utilization_pct",
+          "success": "objective_met",
+          "time": "measured_at"
+        },
+        "needs": [
+          "automation.remediation_execution"
+        ],
+        "state": "execution_status",
+        "success_values": [
+          "succeeded"
+        ],
+        "before": 90,
+        "target_path": "remediation_recommendation_id.automation_policy_id.network_intent_id.target_utilization_pct",
+        "before_range": [
+          80,
+          99
+        ]
+      },
+      {
+        "kind": "executions",
+        "table": "automation.remediation_execution",
+        "parent": "automation.remediation_recommendation",
+        "needs": [
+          "automation.remediation_recommendation"
+        ],
+        "fields": {
+          "action": "action_type",
+          "state": "execution_status",
+          "time": "executed_at"
+        },
+        "mode_path": "automation_policy_id.policy_mode",
+        "action_path": "automation_policy_id.allowed_action",
+        "failure_share": 0.15
+      },
+      {
+        "kind": "installments",
+        "table": "billing.payment_plan",
+        "parent": "resource.device",
+        "parent_column": "device_id",
+        "needs": [
+          "resource.device",
+          "product.product",
+          "customer.billing_account",
+          "product.product_offering_price"
+        ],
+        "principal_price": {
+          "table": "product.product_offering_price",
+          "parent": "product_offering_id",
+          "amount": "amount",
+          "asset_path": "product_id.product_offering_id",
+          "where": {
+            "product_id.product_offering_id.product_specification_id.product_line": [
+              "device"
+            ]
+          }
+        },
+        "account_path": "product_id.billing_account_id",
+        "product_path": "product_id",
+        "where": {
+          "ownership_type": [
+            "financed"
+          ],
+          "device_category": [
+            "smartphone",
+            "tablet"
+          ],
+          "product_id.product_offering_id.product_specification_id.product_line": [
+            "mobility",
+            "device"
+          ],
+          "product_id.product_offering_id.payment_type": [
+            "postpaid",
+            "one_time"
+          ]
+        },
+        "principal_range": [
+          480,
+          1440
+        ],
+        "terms": [
+          24,
+          30,
+          36
+        ],
+        "states": {
+          "accelerated": "accelerated"
+        },
+        "fields": {
+          "account": "billing_account_id",
+          "product": "product_id",
+          "principal": "principal_amount",
+          "installment": "installment_amount",
+          "term": "number_of_installments",
+          "remaining": "installments_remaining",
+          "state": "plan_status",
+          "start": "start_date",
+          "end": "end_date"
+        },
+        "preset": {
+          "plan_type": "device_installment",
+          "trade_in_device_id": null,
+          "trade_in_credit_amount": 0
+        }
+      },
+      {
+        "kind": "network_load",
+        "table": "resource.radio_cell_performance_daily",
+        "parent": "resource.radio_cell",
+        "parent_column": "radio_cell_id",
+        "needs": [
+          "resource.radio_cell",
+          "usage.mobile_usage_record",
+          "resource.resource_alarm",
+          "resource.network_incident"
+        ],
+        "fields": {
+          "day": "measure_date",
+          "traffic_gb": "traffic_gb",
+          "voice_minutes": "voice_minutes",
+          "utilization": "peak_prb_utilization_pct",
+          "availability": "availability_pct",
+          "drop_rate": "dropped_call_rate",
+          "throughput": "avg_user_throughput_mbps"
+        },
+        "capacity": "max_capacity_mbps",
+        "technology": "technology",
+        "peak_factors": {
+          "lte": 4.0,
+          "nr": 3.5
+        },
+        "background_demand": {
+          "median_mbps": 30.0,
+          "spread": 0.8,
+          "bounds_mbps": [
+            1.0,
+            300.0
+          ],
+          "weekend_factor": 0.9,
+          "day_factor": [
+            0.9,
+            1.1
+          ]
+        },
+        "traffic": [
+          {
+            "table": "usage.mobile_usage_record",
+            "resource": "radio_cell_id",
+            "time": "usage_start",
+            "quantities": [
+              {
+                "column": "data_volume_mb",
+                "to_mbit": 8.0,
+                "to_voice_minutes": 0.0,
+                "where": {}
+              },
+              {
+                "column": "duration_seconds",
+                "to_mbit": 0.06826666666666667,
+                "to_voice_minutes": 0.016666666666666666,
+                "where": {
+                  "usage_type": [
+                    "voice"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "incidents": {
+          "table": "resource.network_incident",
+          "links": "resource.resource_alarm",
+          "resource": "radio_cell_id",
+          "incident": "network_incident_id",
+          "start": "started_at",
+          "end": "resolved_at",
+          "type": "incident_type",
+          "loss_fractions": {
+            "outage": 1.0,
+            "degradation": 0.3,
+            "planned_maintenance": 0.1
+          }
+        },
+        "healthy_availability_pct": [
+          99.95,
+          99.999
+        ],
+        "healthy_drop_rate": [
+          0.003,
+          0.005
+        ],
+        "congestion_drop_rate": 0.011,
+        "throughput_fraction": 0.25,
+        "congestion_penalty": 0.8
+      }
+    ],
+    "temporal_references": [
+      {
+        "table": "usage.mobile_usage_record",
+        "column": "radio_cell_id",
+        "source_column": "customer_facing_service_id",
+        "history": "service.mobile_serving_association",
+        "entity": "customer_facing_service_id",
+        "value": "radio_cell_id",
+        "time_column": "usage_start"
+      },
+      {
+        "table": "workforce.work_order",
+        "column": "geographic_address_id",
+        "source_column": "customer_facing_service_id",
+        "history": "service.service_location_history",
+        "entity": "customer_facing_service_id",
+        "value": "geographic_address_id"
+      },
+      {
+        "table": "workforce.work_order",
+        "column": "customer_premises_equipment_id",
+        "source_column": "customer_facing_service_id",
+        "history": "service.service_equipment_history",
+        "entity": "customer_facing_service_id",
+        "value": "customer_premises_equipment_id"
+      }
+    ],
+    "derived": {
+      "business_performance.service_daily_snapshot": "WITH days AS (SELECT explode(sequence({start}, {end})) AS snapshot_date),\nbase AS (SELECT s.*, p.product_offering_id AS current_offering, p.service_address_id AS product_address, d.snapshot_date,\n  greatest(CAST(s.start_date AS TIMESTAMP), least(coalesce(CAST(s.end_date AS TIMESTAMP) - interval 1 microsecond,\n    CAST(d.snapshot_date + 1 AS TIMESTAMP) - interval 1 microsecond), CAST(d.snapshot_date + 1 AS TIMESTAMP) - interval 1 microsecond)) AS observed_at\n  FROM {service.customer_facing_service} s JOIN {product.product} p USING (product_id)\n  JOIN days d ON CAST(s.start_date AS DATE) <= d.snapshot_date\n    AND (s.end_date IS NULL OR CAST(s.end_date AS DATE) >= d.snapshot_date))\nSELECT s.customer_facing_service_id, s.snapshot_date,\n CASE WHEN s.end_date IS NOT NULL AND CAST(s.end_date AS DATE) <= s.snapshot_date THEN 'terminated' ELSE 'active' END AS service_status,\n coalesce(h.product_offering_id, s.current_offering) AS product_offering_id, a.geographic_area_id\nFROM base s LEFT JOIN {product.product_offering_history} h ON h.product_id=s.product_id\n AND h.valid_from <= s.observed_at AND (h.valid_to IS NULL OR h.valid_to > s.observed_at)\nLEFT JOIN {service.service_location_history} l ON l.customer_facing_service_id=s.customer_facing_service_id\n AND l.valid_from <= s.observed_at AND (l.valid_to IS NULL OR l.valid_to > s.observed_at)\nLEFT JOIN {reference_data.geographic_address} a ON a.geographic_address_id=coalesce(l.geographic_address_id,s.service_address_id,s.product_address)",
+      "business_performance.customer_month_summary": "WITH months AS (SELECT explode(sequence(trunc({start}, 'MM'), trunc({end}, 'MM'), interval 1 month)) AS month_start), prod AS (\n  SELECT p.*, ps.product_line, o.payment_type,\n         coalesce(ga.geographic_area_id, c.home_geographic_area_id) AS area_id\n  FROM {product.product} p\n  JOIN {product.product_offering} o USING (product_offering_id)\n  JOIN {product.product_specification} ps USING (product_specification_id)\n  JOIN {customer.customer} c USING (customer_id)\n  LEFT JOIN {reference_data.geographic_address} ga ON ga.geographic_address_id = p.service_address_id), acct AS (SELECT ba.billing_account_id, ca.customer_id FROM {customer.billing_account} ba\n  JOIN {customer.customer_account} ca USING (customer_account_id)),\nlines AS (SELECT p.customer_id, m.month_start,\n    sum(CASE WHEN p.product_line = 'mobility' THEN 1 ELSE 0 END) AS mobile_lines,\n    sum(CASE WHEN p.product_line IN ('home_internet', 'voice', 'business_connectivity') THEN 1 ELSE 0 END) AS fixed_services\n  FROM prod p JOIN months m ON p.start_date < m.month_start + interval 1 month AND (p.termination_date IS NULL OR p.termination_date >= m.month_start) GROUP BY 1, 2),\nbilled AS (SELECT a.customer_id, trunc(b.bill_date, 'MM') AS month_start, sum(b.amount_due) AS billed_amount\n  FROM {billing.customer_bill} b JOIN acct a USING (billing_account_id) GROUP BY 1, 2),\npaid AS (SELECT a.customer_id, trunc(CAST(y.payment_date AS DATE), 'MM') AS month_start, sum(y.amount) AS paid_amount\n  FROM {billing.customer_payment} y JOIN acct a USING (billing_account_id) WHERE y.payment_status = 'succeeded' GROUP BY 1, 2),\ncontacts AS (SELECT customer_id, trunc(CAST(started_at AS DATE), 'MM') AS month_start, count(*) AS interactions\n  FROM {customer_care.customer_interaction} GROUP BY 1, 2),\nnps AS (SELECT s.customer_id, m.month_start, max_by(s.score, s.responded_at) AS latest_nps\n  FROM {customer_care.customer_survey_response} s JOIN months m ON s.responded_at < m.month_start + interval 1 month\n  WHERE s.survey_type = 'nps' GROUP BY 1, 2)\nSELECT c.customer_id, m.month_start, coalesce(l.mobile_lines, 0) AS mobile_lines, coalesce(l.fixed_services, 0) AS fixed_services,\n  coalesce(b.billed_amount, 0) AS billed_amount, coalesce(y.paid_amount, 0) AS paid_amount,\n  coalesce(k.interactions, 0) AS interactions, n.latest_nps\nFROM {customer.customer} c\nJOIN months m ON c.customer_since <= m.month_start AND (c.closed_at IS NULL OR c.closed_at >= m.month_start)\nLEFT JOIN lines l ON l.customer_id = c.customer_id AND l.month_start = m.month_start\nLEFT JOIN billed b ON b.customer_id = c.customer_id AND b.month_start = m.month_start\nLEFT JOIN paid y ON y.customer_id = c.customer_id AND y.month_start = m.month_start\nLEFT JOIN contacts k ON k.customer_id = c.customer_id AND k.month_start = m.month_start\nLEFT JOIN nps n ON n.customer_id = c.customer_id AND n.month_start = m.month_start",
+      "business_performance.revenue_month_summary": "WITH months AS (SELECT explode(sequence(trunc({start}, 'MM'), trunc({end}, 'MM'), interval 1 month)) AS month_start), prod AS (\n  SELECT p.*, ps.product_line, o.payment_type,\n         coalesce(ga.geographic_area_id, c.home_geographic_area_id) AS area_id\n  FROM {product.product} p\n  JOIN {product.product_offering} o USING (product_offering_id)\n  JOIN {product.product_specification} ps USING (product_specification_id)\n  JOIN {customer.customer} c USING (customer_id)\n  LEFT JOIN {reference_data.geographic_address} ga ON ga.geographic_address_id = p.service_address_id),\nrev AS (SELECT trunc(b.bill_date, 'MM') AS month_start, p.product_line, p.area_id, sum(r.amount) AS billed_revenue\n  FROM {billing.applied_customer_billing_rate} r JOIN {billing.customer_bill} b USING (customer_bill_id)\n  JOIN prod p ON p.product_id = r.product_id\n  WHERE r.rate_type <> 'tax' AND b.bill_date >= trunc({start}, 'MM') GROUP BY 1, 2, 3),\nact AS (SELECT m.month_start, p.product_line, p.area_id, count(*) AS active_services\n  FROM prod p JOIN months m ON p.start_date < m.month_start + interval 1 month AND (p.termination_date IS NULL OR p.termination_date >= m.month_start) GROUP BY 1, 2, 3)\nSELECT concat('RMS-', upper(substr(sha2(concat_ws('|', CAST(month_start AS STRING), product_line, area_id), 256), 1, 12))) AS revenue_month_summary_id,\n  month_start, product_line, area_id AS geographic_area_id, coalesce(billed_revenue, 0) AS billed_revenue,\n  coalesce(active_services, 0) AS active_services,\n  CASE WHEN active_services > 0 THEN round(coalesce(billed_revenue, 0) / active_services, 2) END AS arpu\nFROM act FULL OUTER JOIN rev USING (month_start, product_line, area_id)\nWHERE area_id IS NOT NULL",
+      "business_performance.churn_event": "WITH prod AS (\n  SELECT p.*, ps.product_line, o.payment_type,\n         coalesce(ga.geographic_area_id, c.home_geographic_area_id) AS area_id\n  FROM {product.product} p\n  JOIN {product.product_offering} o USING (product_offering_id)\n  JOIN {product.product_specification} ps USING (product_specification_id)\n  JOIN {customer.customer} c USING (customer_id)\n  LEFT JOIN {reference_data.geographic_address} ga ON ga.geographic_address_id = p.service_address_id),\nfirst_service AS (SELECT product_id, min_by(customer_facing_service_id, start_date) AS customer_facing_service_id\n  FROM {service.customer_facing_service} GROUP BY 1),\nended AS (SELECT p.*, pmod(hash(p.product_id, 'reason'), 100) AS u FROM prod p\n  WHERE p.termination_date >= {start} AND p.termination_date < {end} + interval 1 day\n    AND p.product_line IN ('mobility', 'home_internet', 'voice', 'business_connectivity')\n    AND coalesce(p.termination_reason, 'voluntary') NOT IN ('upgrade'))\nSELECT concat('CHE-', upper(substr(sha2(e.product_id, 256), 1, 12))) AS churn_event_id, e.customer_id, f.customer_facing_service_id,\n  CASE e.termination_reason WHEN 'non_payment' THEN 'involuntary' WHEN 'fraud' THEN 'involuntary' WHEN 'port_out' THEN 'port_out'\n       WHEN 'migration' THEN 'migration' ELSE 'voluntary' END AS churn_type,\n  e.product_line,\n  CASE WHEN e.termination_reason IN ('non_payment', 'fraud') THEN 'non_payment'\n       WHEN e.termination_reason = 'migration' THEN 'other'\n       WHEN e.termination_reason = 'port_out' THEN CASE WHEN e.u < 55 THEN 'competitor_offer' WHEN e.u < 80 THEN 'price' ELSE 'coverage' END\n       WHEN e.product_line = 'mobility' THEN CASE WHEN e.u < 30 THEN 'price' WHEN e.u < 50 THEN 'competitor_offer' WHEN e.u < 65 THEN 'coverage'\n            WHEN e.u < 78 THEN 'service_quality' WHEN e.u < 88 THEN 'moved' ELSE 'other' END\n       ELSE CASE WHEN e.u < 30 THEN 'moved' WHEN e.u < 52 THEN 'price' WHEN e.u < 70 THEN 'service_quality' WHEN e.u < 85 THEN 'competitor_offer'\n            ELSE 'other' END END AS reason_code,\n  CAST(e.termination_date AS DATE) AS churn_date\nFROM ended e LEFT JOIN first_service f USING (product_id)",
+      "business_performance.care_daily_kpi": "SELECT concat('CDK-', upper(substr(sha2(concat_ws('|', CAST(CAST(started_at AS DATE) AS STRING), channel), 256), 1, 12))) AS care_daily_kpi_id,\n  CAST(started_at AS DATE) AS kpi_date, channel, count(*) AS interactions,\n  round(avg(CASE WHEN interaction_outcome = 'resolved' THEN 1.0 ELSE 0.0 END), 4) AS first_contact_resolution_rate,\n  round(avg(unix_timestamp(ended_at) - unix_timestamp(started_at)), 1) AS avg_handle_seconds,\n  sum(CASE WHEN interaction_outcome = 'ticket_created' THEN 1 ELSE 0 END) AS tickets_opened\nFROM {customer_care.customer_interaction}\nWHERE CAST(started_at AS DATE) BETWEEN {start} AND {end}\nGROUP BY 2, 3",
+      "business_performance.network_daily_kpi": "WITH radio AS (SELECT q.measure_date AS kpi_date, s.geographic_area_id, r.technology,\n    avg(q.availability_pct) AS availability_pct, avg(q.dropped_call_rate) AS dropped_call_rate, avg(q.avg_user_throughput_mbps) AS avg_download_mbps\n  FROM {resource.radio_cell_performance_daily} q JOIN {resource.radio_cell} r USING (radio_cell_id)\n  JOIN {resource.cell_site} s USING (cell_site_id) GROUP BY 1, 2, 3),\nfixed AS (SELECT q.measure_date AS kpi_date, n.geographic_area_id,\n    CASE WHEN n.technology IN ('gpon', 'xgs_pon') THEN 'fiber' ELSE 'dsl' END AS technology,\n    avg(q.availability_pct) AS availability_pct, CAST(NULL AS DOUBLE) AS dropped_call_rate, CAST(NULL AS DOUBLE) AS avg_download_mbps\n  FROM {resource.access_node_performance_daily} q JOIN {resource.access_node} n USING (access_node_id)\n  WHERE n.technology IN ('gpon', 'xgs_pon', 'vdsl2') GROUP BY 1, 2, 3),\nfwa AS (SELECT q.measure_date AS kpi_date, ga.geographic_area_id, 'fixed_wireless' AS technology,\n    avg(q.availability_pct) AS availability_pct, CAST(NULL AS DOUBLE) AS dropped_call_rate, avg(q.avg_download_mbps) AS avg_download_mbps\n  FROM {service.service_performance_daily} q JOIN {service.customer_facing_service} s USING (customer_facing_service_id)\n  JOIN {service.service_specification} sp USING (service_specification_id)\n  JOIN {reference_data.geographic_address} ga ON ga.geographic_address_id = s.service_address_id\n  WHERE sp.service_type = 'fixed_wireless' GROUP BY 1, 2, 3),\nk AS (SELECT * FROM radio UNION ALL SELECT * FROM fixed UNION ALL SELECT * FROM fwa),\nhit AS (SELECT n.network_incident_id, k.kpi_date, k.geographic_area_id, k.technology,\n    row_number() OVER (PARTITION BY n.network_incident_id ORDER BY sha2(concat_ws('|', n.network_incident_id, k.technology), 256)) AS pick\n  FROM {resource.network_incident} n JOIN k ON k.kpi_date = CAST(n.started_at AS DATE) AND k.geographic_area_id = n.geographic_area_id),\ninc AS (SELECT kpi_date, geographic_area_id, technology, count(*) AS incidents FROM hit WHERE pick = 1 GROUP BY 1, 2, 3)\nSELECT concat('NDK-', upper(substr(sha2(concat_ws('|', CAST(k.kpi_date AS STRING), k.geographic_area_id, k.technology), 256), 1, 12))) AS network_daily_kpi_id,\n  k.kpi_date, k.geographic_area_id, k.technology, round(k.availability_pct, 3) AS availability_pct, round(k.dropped_call_rate, 5) AS dropped_call_rate,\n  round(k.avg_download_mbps, 1) AS avg_download_mbps,\n  coalesce(i.incidents, 0) AS incidents\nFROM k LEFT JOIN inc i ON i.kpi_date = k.kpi_date AND i.geographic_area_id = k.geographic_area_id AND i.technology = k.technology\nWHERE k.kpi_date BETWEEN {start} AND {end}"
+    }
+  },
+  "volumes": {
+    "resource.network_incident_impact": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "service.service_problem": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "workforce.work_order": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "resource.resource_alarm": {
+      "per": "resource.network_incident",
+      "mean": 4,
+      "in_window": true
+    },
+    "automation.network_intent": {
+      "per": "resource.access_node",
+      "mean": 1
+    },
+    "automation.automation_policy": {
+      "per": "automation.network_intent",
+      "mean": 1
+    },
+    "automation.remediation_recommendation": {
+      "per": "automation.automation_policy",
+      "mean": 0
+    },
+    "automation.remediation_execution": {
+      "per": "automation.remediation_recommendation",
+      "mean": 0
+    },
+    "usage.roaming_usage_record": {
+      "per": "service.customer_facing_service",
+      "mean": 5.0,
+      "in_window": true,
+      "where": {
+        "service_specification_id.service_type": [
+          "mobile_voice",
+          "mobile_data"
+        ]
+      },
+      "scale_by": {
+        "by": "product_id.customer_id.customer_segment",
+        "factors": {
+          "consumer": 1,
+          "small_business": 2.2,
+          "enterprise": 3.5,
+          "government": 2,
+          "wholesale": 2
+        }
+      },
+      "spread": 2.0
+    },
+    "usage.fixed_voice_usage_record": {
+      "per": "service.customer_facing_service",
+      "via": [
+        "customer_facing_service_id"
+      ],
+      "mean": 20,
+      "in_window": true,
+      "where": {
+        "service_specification_id.service_type": [
+          "voip"
+        ]
+      }
+    },
+    "usage.broadband_usage_daily": {
+      "per": "service.customer_facing_service",
+      "via": [
+        "customer_facing_service_id"
+      ],
+      "mean": 6.0,
+      "where": {
+        "service_specification_id.service_type": [
+          "fiber_broadband",
+          "fixed_wireless",
+          "dsl_broadband",
+          "dedicated_internet",
+          "ethernet"
+        ]
+      },
+      "lookback_days": 31
+    },
+    "product.product_offering_history": {
+      "per": "product.product",
+      "mean": 0
+    },
+    "service.service_location_history": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "service.service_equipment_history": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "service.mobile_serving_association": {
+      "per": "service.customer_facing_service",
+      "mean": 0,
+      "lookback_days": 31
+    },
+    "service.resource_access_history": {
+      "per": "service.resource_facing_service",
+      "mean": 0
+    },
+    "billing.usage_tariff": {
+      "per": "product.product_offering",
+      "mean": 0
+    },
+    "billing.rated_usage": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "billing.applied_customer_billing_rate": {
+      "per": "billing.customer_bill",
+      "mean": 0
+    },
+    "billing.usage_charge_allocation": {
+      "per": "billing.rated_usage",
+      "mean": 0
+    },
+    "billing.usage_reconciliation": {
+      "per": "billing.rated_usage",
+      "mean": 0
+    },
+    "workforce.appointment": {
+      "per": "workforce.work_order",
+      "mean": 0
+    },
+    "usage.source_observation": {
+      "per": "usage.mobile_usage_record",
+      "mean": 0
+    },
+    "service.service_performance_daily": {
+      "per": "service.customer_facing_service",
+      "mean": 0
+    },
+    "resource.resource_port": {
+      "per": "resource.access_node",
+      "mean": 0
+    },
+    "resource.transport_link": {
+      "per": "resource.resource_port",
+      "mean": 0
+    },
+    "automation.remediation_outcome": {
+      "per": "automation.remediation_execution",
+      "mean": 0
+    },
+    "customer_care.customer_interaction": {
+      "per": "customer.customer",
+      "mean": 0.35,
+      "in_window": true
+    },
+    "billing.bill_cycle": {
+      "rows": 7
+    },
+    "product.product_specification": {
+      "rows": 30
+    },
+    "service.service_specification": {
+      "rows": 45,
+      "age_days": [
+        2500,
+        3000
+      ]
+    },
+    "resource.resource_specification": {
+      "rows": 75,
+      "age_days": [
+        2500,
+        3000
+      ]
+    },
+    "sales_marketing.market_segment": {
+      "rows": 8
+    },
+    "sales_marketing.sales_channel": {
+      "rows": 14
+    },
+    "party.party_role": {
+      "per": "party.party",
+      "via": [
+        "party_id"
+      ],
+      "per_customer": 1.1,
+      "exact": true
+    },
+    "customer.customer": {
+      "per": "party.party_role",
+      "via": [
+        "party_role_id"
+      ],
+      "per_customer": 1,
+      "exact": true
+    },
+    "reference_data.geographic_address": {
+      "per": "reference_data.geographic_area",
+      "via": [
+        "geographic_area_id"
+      ],
+      "per_customer": 1.5
+    },
+    "resource.phone_number": {
+      "per": "reference_data.geographic_area",
+      "via": [
+        "geographic_area_id"
+      ],
+      "per_customer": 2.6
+    },
+    "resource.device": {
+      "per": "product.product",
+      "via": [
+        "product_id"
+      ],
+      "where": {
+        "product_offering_id.product_specification_id.product_line": [
+          "mobility",
+          "device"
+        ]
+      },
+      "per_customer": 1.8
+    },
+    "resource.customer_premises_equipment": {
+      "per": "resource.resource_specification",
+      "via": [
+        "resource_specification_id"
+      ],
+      "per_customer": 1.6
+    },
+    "resource.sim_card": {
+      "per": "resource.device",
+      "via": [
+        "device_id"
+      ],
+      "mean": 1.05,
+      "spread": 0.3,
+      "history": true
+    },
+    "sales_marketing.quote": {
+      "per": "party.party",
+      "via": [
+        "party_id"
+      ],
+      "mean": 0,
+      "in_window": true
+    },
+    "billing.customer_bill_adjustment": {
+      "per": "customer.billing_account",
+      "via": [
+        "billing_account_id"
+      ],
+      "in_window": true,
+      "per_customer": 0.15
+    },
+    "billing.collection_case": {
+      "per": "customer.billing_account",
+      "via": [
+        "billing_account_id"
+      ],
+      "per_customer": 0.15
+    },
+    "billing.payment_plan": {
+      "per": "customer.billing_account",
+      "via": [
+        "billing_account_id"
+      ],
+      "per_customer": 0.65
+    },
+    "risk_security.fraud_case": {
+      "per": "customer.customer",
+      "via": [
+        "customer_id"
+      ],
+      "in_window": true,
+      "per_customer": 0.036
+    },
+    "agreement.agreement": {
+      "per": "customer.customer",
+      "via": [
+        "customer_id"
+      ],
+      "mean": 1.0
+    },
+    "agreement.service_level_agreement": {
+      "per": "agreement.agreement",
+      "via": [
+        "agreement_id"
+      ],
+      "mean": 1.5,
+      "where": {
+        "agreement_type": [
+          "business_master_agreement",
+          "government_contract"
+        ]
+      }
+    },
+    "agreement.sla_violation": {
+      "per": "agreement.service_level_agreement",
+      "via": [
+        "service_level_agreement_id"
+      ],
+      "mean": 0.2,
+      "in_window": true
+    },
+    "service.customer_facing_service": {
+      "per": "product.product",
+      "via": [
+        "product_id"
+      ],
+      "mean": 1.2,
+      "where": {
+        "product_offering_id.offering_type": [
+          "plan"
+        ]
+      }
+    },
+    "customer_care.customer_survey_response": {
+      "per": "customer.customer",
+      "via": [
+        "customer_id"
+      ],
+      "mean": 0.2,
+      "in_window": true
+    },
+    "resource.network_incident": {
+      "per": "reference_data.geographic_area",
+      "via": [
+        "geographic_area_id"
+      ],
+      "mean": 1.2,
+      "in_window": true
+    },
+    "sales_marketing.campaign_response": {
+      "per": "party.party",
+      "via": [
+        "party_id"
+      ],
+      "mean": 0,
+      "in_window": true
+    },
+    "customer_care.trouble_ticket": {
+      "per": "customer.customer",
+      "via": [
+        "customer_id"
+      ],
+      "mean": 0.15,
+      "in_window": true
+    },
+    "sales_marketing.marketing_campaign": {
+      "per": "sales_marketing.market_segment",
+      "via": [
+        "market_segment_id"
+      ],
+      "mean": 4,
+      "in_window": true
+    },
+    "usage.mobile_usage_record": {
+      "per": "service.customer_facing_service",
+      "via": [
+        "customer_facing_service_id"
+      ],
+      "mean": 6.0,
+      "lookback_days": 31
+    },
+    "reference_data.geographic_area": {
+      "rows": 40
+    },
+    "resource.access_node": {
+      "rows": 40
+    },
+    "resource.cell_site": {
+      "rows": 80
+    },
+    "resource.radio_cell": {
+      "per": "resource.cell_site",
+      "via": [
+        "cell_site_id"
+      ],
+      "mean": 3
+    },
+    "supply_chain.partner": {
+      "per": "party.party",
+      "via": [
+        "party_id"
+      ],
+      "total": 60,
+      "scale_by": {
+        "by": "party_type",
+        "factors": {
+          "organization": 5.0,
+          "individual": 0.1
+        }
+      }
+    },
+    "workforce.technician": {
+      "rows": 12
+    },
+    "risk_security.sim_swap_event": {
+      "per": "service.customer_facing_service",
+      "via": [
+        "customer_facing_service_id"
+      ],
+      "mean": 0.02,
+      "in_window": true,
+      "where": {
+        "service_specification_id.service_type": [
+          "mobile_voice",
+          "mobile_data",
+          "messaging"
+        ]
+      }
+    },
+    "supply_chain.equipment_purchase_order": {
+      "per": "resource.resource_specification",
+      "via": [
+        "resource_specification_id"
+      ],
+      "mean": 2,
+      "in_window": true,
+      "where": {
+        "resource_type": [
+          "handset",
+          "tablet",
+          "wearable",
+          "hotspot",
+          "sim",
+          "esim_profile",
+          "ont",
+          "router",
+          "fwa_gateway",
+          "voip_adapter",
+          "cell_site",
+          "radio_cell",
+          "olt",
+          "dslam",
+          "iot_module",
+          "ethernet_aggregation"
+        ]
+      },
+      "scale_by": {
+        "by": "resource_type",
+        "factors": {
+          "handset": 1.5,
+          "sim": 1.5,
+          "esim_profile": 1.5,
+          "cell_site": 0.05,
+          "radio_cell": 0.2,
+          "olt": 0.1,
+          "dslam": 0.05,
+          "ethernet_aggregation": 0.1
+        }
+      }
+    },
+    "supply_chain.partner_settlement": {
+      "per": "supply_chain.partner_agreement",
+      "via": [
+        "partner_agreement_id"
+      ],
+      "in_window": true,
+      "per_customer": 0.24,
+      "exact": true
+    },
+    "party.individual": {
+      "per": "party.party",
+      "via": [
+        "party_id"
+      ],
+      "mean": 1,
+      "where": {
+        "party_type": [
+          "individual"
+        ]
+      }
+    },
+    "party.organization": {
+      "per": "party.party",
+      "via": [
+        "party_id"
+      ],
+      "mean": 1,
+      "where": {
+        "party_type": [
+          "organization"
+        ]
+      }
+    },
+    "customer_care.trouble_ticket_status_history": {
+      "per": "customer_care.trouble_ticket",
+      "via": [
+        "trouble_ticket_id"
+      ],
+      "mean": 5.0
+    }
+  }
+}

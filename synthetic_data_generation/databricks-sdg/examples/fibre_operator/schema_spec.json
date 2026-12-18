@@ -1,0 +1,1074 @@
+{
+  "spec_version": "1.0",
+  "name": "fibre_operator",
+  "description": "A regional fibre-to-the-home operator: about 60,000 premises passed and 20,000 households connected, mostly residential with some small businesses. It sells broadband plans from 100 Mbps to 2 Gbps, with optional TV and home phone, billed monthly, mostly by direct debit. Installs and repairs are done by its own field technicians and by contractors. Premises hang from fibre cabinets; outages happen at cabinet level.",
+  "source": {
+    "kind": "ddl",
+    "reference": "15 CREATE TABLE statements"
+  },
+  "tables": [
+    {
+      "name": "network.fibre_cabinet",
+      "columns": [
+        {
+          "name": "cabinet_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        },
+        {
+          "name": "olt_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "capacity_ports",
+          "type": "int",
+          "nullable": false,
+          "minimum": 0,
+          "role": "other"
+        },
+        {
+          "name": "commissioned_date",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        }
+      ],
+      "primary_key": [
+        "cabinet_id"
+      ]
+    },
+    {
+      "name": "crm.premises",
+      "columns": [
+        {
+          "name": "premises_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "cabinet_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "address_line",
+          "type": "string",
+          "nullable": false,
+          "role": "address"
+        },
+        {
+          "name": "postcode",
+          "type": "string",
+          "nullable": false,
+          "role": "address"
+        },
+        {
+          "name": "dwelling_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "house",
+            "apartment",
+            "business_unit"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "serviceable_since",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        }
+      ],
+      "primary_key": [
+        "premises_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cabinet_id"
+          ],
+          "references_table": "network.fibre_cabinet",
+          "references_columns": [
+            "cabinet_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crm.household",
+      "columns": [
+        {
+          "name": "household_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "premises_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "account_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "customer_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "residential",
+            "small_business"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true,
+          "role": "email"
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "nullable": true,
+          "role": "phone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "active",
+            "suspended",
+            "closed"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "household_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "premises_id"
+          ],
+          "references_table": "crm.premises",
+          "references_columns": [
+            "premises_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "created_at",
+          "closed_at"
+        ]
+      ]
+    },
+    {
+      "name": "product.broadband_plan",
+      "columns": [
+        {
+          "name": "plan_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "plan_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "download_mbps",
+          "type": "int",
+          "nullable": false,
+          "role": "measure"
+        },
+        {
+          "name": "upload_mbps",
+          "type": "int",
+          "nullable": false,
+          "role": "measure"
+        },
+        {
+          "name": "monthly_price",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "contract_months",
+          "type": "int",
+          "nullable": false,
+          "allowed_values": [
+            1,
+            12,
+            18,
+            24
+          ],
+          "role": "category"
+        },
+        {
+          "name": "launched_date",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "retired_date",
+          "type": "date",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "plan_id"
+      ],
+      "temporal_order": [
+        [
+          "launched_date",
+          "retired_date"
+        ]
+      ]
+    },
+    {
+      "name": "product.service",
+      "columns": [
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "plan_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "broadband",
+            "tv",
+            "home_phone"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "cancel_reason",
+          "type": "string",
+          "nullable": true,
+          "role": "category"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "active",
+            "suspended",
+            "cancelled"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "service_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "plan_id"
+          ],
+          "references_table": "product.broadband_plan",
+          "references_columns": [
+            "plan_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "activated_at",
+          "cancelled_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.cpe_device",
+      "columns": [
+        {
+          "name": "device_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "device_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "ont",
+            "router",
+            "set_top_box"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "installed_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "returned_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "description": "Customer premises equipment assigned to a service",
+      "primary_key": [
+        "device_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "product.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "installed_at",
+          "returned_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.technician",
+      "columns": [
+        {
+          "name": "technician_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        },
+        {
+          "name": "employment",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "employee",
+            "contractor"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "hired_date",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        }
+      ],
+      "primary_key": [
+        "technician_id"
+      ]
+    },
+    {
+      "name": "field.install_order",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "install_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "self_install",
+            "technician"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "ordered_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "scheduled_date",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "scheduled",
+            "completed",
+            "cancelled",
+            "failed"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "order_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "product.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "ordered_at",
+          "completed_at"
+        ]
+      ]
+    },
+    {
+      "name": "care.ticket",
+      "columns": [
+        {
+          "name": "ticket_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "no_service",
+            "slow_speed",
+            "billing",
+            "moving_home",
+            "cancellation",
+            "equipment"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "phone",
+            "chat",
+            "app"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "open",
+            "resolved",
+            "closed"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "ticket_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "product.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "opened_at",
+          "resolved_at"
+        ]
+      ]
+    },
+    {
+      "name": "field.field_visit",
+      "columns": [
+        {
+          "name": "visit_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "technician_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "ticket_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "visit_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "install",
+            "repair",
+            "recovery"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "arrived_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "outcome",
+          "type": "string",
+          "nullable": true,
+          "allowed_values": [
+            "resolved",
+            "revisit_needed",
+            "no_access"
+          ],
+          "role": "category"
+        }
+      ],
+      "description": "A technician visit to a premises, for an install order or a fault ticket",
+      "primary_key": [
+        "visit_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "technician_id"
+          ],
+          "references_table": "field.technician",
+          "references_columns": [
+            "technician_id"
+          ]
+        },
+        {
+          "columns": [
+            "order_id"
+          ],
+          "references_table": "field.install_order",
+          "references_columns": [
+            "order_id"
+          ]
+        },
+        {
+          "columns": [
+            "ticket_id"
+          ],
+          "references_table": "care.ticket",
+          "references_columns": [
+            "ticket_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "arrived_at",
+          "finished_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.outage",
+      "columns": [
+        {
+          "name": "outage_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "cabinet_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "restored_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "cause",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "fibre_cut",
+            "power",
+            "equipment",
+            "planned_maintenance"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "outage_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cabinet_id"
+          ],
+          "references_table": "network.fibre_cabinet",
+          "references_columns": [
+            "cabinet_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "started_at",
+          "restored_at"
+        ]
+      ]
+    },
+    {
+      "name": "usage.daily_usage",
+      "columns": [
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "usage_date",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "download_gb",
+          "type": "double",
+          "nullable": false,
+          "minimum": 0,
+          "role": "measure"
+        },
+        {
+          "name": "upload_gb",
+          "type": "double",
+          "nullable": false,
+          "minimum": 0,
+          "role": "measure"
+        },
+        {
+          "name": "peak_mbps",
+          "type": "double",
+          "nullable": true,
+          "role": "measure"
+        }
+      ],
+      "description": "Traffic per broadband service per day",
+      "primary_key": [
+        "service_id",
+        "usage_date"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "product.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "billing.invoice",
+      "columns": [
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "household_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "issued_date",
+          "type": "date",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "total_amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "role": "amount"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "issued",
+            "paid",
+            "overdue",
+            "written_off"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "invoice_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "household_id"
+          ],
+          "references_table": "crm.household",
+          "references_columns": [
+            "household_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "period_start",
+          "period_end"
+        ],
+        [
+          "issued_date",
+          "due_date"
+        ]
+      ]
+    },
+    {
+      "name": "billing.invoice_line",
+      "columns": [
+        {
+          "name": "line_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "service_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "line_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "recurring",
+            "install_fee",
+            "equipment",
+            "credit",
+            "tax"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "role": "amount"
+        }
+      ],
+      "primary_key": [
+        "line_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "invoice_id"
+          ],
+          "references_table": "billing.invoice",
+          "references_columns": [
+            "invoice_id"
+          ]
+        },
+        {
+          "columns": [
+            "service_id"
+          ],
+          "references_table": "product.service",
+          "references_columns": [
+            "service_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "billing.payment",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "event_time"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "direct_debit",
+            "card",
+            "bank_transfer"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "payment_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "invoice_id"
+          ],
+          "references_table": "billing.invoice",
+          "references_columns": [
+            "invoice_id"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": []
+}

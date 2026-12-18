@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "check_id": "contract_terms:commercial.agreement:shape",
+      "kind": "contract_terms",
+      "table": "commercial.agreement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.agreement: shape consistency of known calendar term dates",
+      "sql": "SELECT count(*) AS violations FROM `commercial.agreement` WHERE (`current_term_start_date` IS NULL AND `scheduled_end_date` IS NOT NULL) OR (`current_term_start_date` IS NOT NULL AND `scheduled_end_date` IS NULL) OR (`current_term_start_date` IS NOT NULL AND (`agreement_status` NOT IN ('active') OR `end_date` IS NOT NULL OR `signed_date` IS NULL OR `signed_date` > `start_date` OR `term_months` IS NULL OR `term_months` <= 0 OR `auto_renew` IS NULL))",
+      "sample_sql": null
+    },
+    {
+      "check_id": "contract_terms:commercial.agreement:calendar",
+      "kind": "contract_terms",
+      "table": "commercial.agreement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.agreement: calendar consistency of known calendar term dates",
+      "sql": "SELECT count(*) AS violations FROM `commercial.agreement` WHERE `current_term_start_date` IS NOT NULL AND (`current_term_start_date` < `start_date` OR `scheduled_end_date` < `current_term_start_date` OR CASE WHEN `term_months` > 0 THEN pmod(((year(`current_term_start_date`) - year(`start_date`)) * 12 + month(`current_term_start_date`) - month(`start_date`)), `term_months`) <> 0 ELSE FALSE END OR `current_term_start_date` <> add_months(`start_date`, ((year(`current_term_start_date`) - year(`start_date`)) * 12 + month(`current_term_start_date`) - month(`start_date`))) OR `scheduled_end_date` <> date_sub(add_months(`start_date`, ((year(`current_term_start_date`) - year(`start_date`)) * 12 + month(`current_term_start_date`) - month(`start_date`)) + `term_months`), 1) OR (`auto_renew` = FALSE AND `current_term_start_date` <> `start_date`))",
+      "sample_sql": null
+    }
+  ]
+}

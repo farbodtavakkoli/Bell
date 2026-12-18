@@ -1,0 +1,2208 @@
+{
+  "concepts": {},
+  "parameters": {
+    "exclusive_supply": {
+      "table": "oda13_inventory.service",
+      "kind": "name",
+      "start": "start_date",
+      "end": "end_date",
+      "demand": {
+        "table": "oda13_inventory.product",
+        "kind_path": "product_offering_id.name",
+        "start": "start_date",
+        "end": "termination_date"
+      },
+      "catalog": {
+        "table": "oda13_inventory.service_specification",
+        "kind": "name",
+        "reference": "service_specification_id"
+      },
+      "rules": {
+        "Mobile Essential 5G": "Mobile Essential 5G",
+        "Mobile Plus 5G": "Mobile Plus 5G",
+        "Mobile Unlimited 5G": "Mobile Unlimited 5G",
+        "Mobile Family 5G": "Mobile Family 5G",
+        "Fixed Fibre 100": "Fixed Fibre 100",
+        "Fixed Fibre 300": "Fixed Fibre 300",
+        "Fixed Fibre 1000": "Fixed Fibre 1000",
+        "Fixed Fibre Premium": "Fixed Fibre Premium",
+        "Fixed Wireless Home": "Fixed Wireless Home",
+        "Fixed Wireless Plus": "Fixed Wireless Plus",
+        "Fixed DSL Essential": "Fixed DSL Essential",
+        "Fixed Voice Home": "Fixed Voice Home",
+        "Business Mobile Essential": "Business Mobile Essential",
+        "Business Mobile Unlimited": "Business Mobile Unlimited",
+        "Business Fixed Fibre": "Business Fixed Fibre",
+        "Business Dedicated Access": "Business Dedicated Access",
+        "IoT Mobile Connect": "IoT Mobile Connect",
+        "IoT Mobile Fleet": "IoT Mobile Fleet",
+        "Mobile Roaming Add-on": "Mobile Roaming Add-on",
+        "Fixed Security Add-on": "Fixed Security Add-on"
+      },
+      "preset": {
+        "category": "CustomerFacingService"
+      }
+    }
+  },
+  "behaviors": [
+    {
+      "kind": "records",
+      "table": "oda13_inventory.customer_account",
+      "parent": "oda13_inventory.customer",
+      "parent_column": "customer_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.customer",
+        "oda13_inventory.account"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "account_id": {
+          "table": "oda13_inventory.account",
+          "required": true,
+          "without_replacement": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_party.party_role__party",
+      "parent": "oda13_inventory.party",
+      "parent_column": "engaged_party_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.party",
+        "oda13_inventory.party_role"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "id": {
+          "table": "oda13_inventory.party_role",
+          "required": true,
+          "unique": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_account_billing.billing_account_related_party",
+      "parent": "oda13_account_billing.billing_account",
+      "parent_column": "billing_account_id",
+      "fields": {},
+      "needs": [
+        "oda13_account_billing.billing_account",
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true,
+          "without_replacement": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_catalog.product_offering_product_offering_price",
+      "parent": "oda13_inventory.product_offering",
+      "parent_column": "product_offering_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.product_offering",
+        "oda13_product_catalog.product_offering_price",
+        "oda13_product_catalog.product_offering_price",
+        "oda13_inventory.product_offering"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "product_offering_price_id": {
+          "table": "oda13_product_catalog.product_offering_price",
+          "required": true,
+          "match": {
+            "name": "name"
+          }
+        }
+      },
+      "lifetime_ownership": {
+        "parent": "residency",
+        "references": {
+          "product_offering_price_id": "residency"
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.related_party",
+      "parent": "oda13_inventory.party",
+      "parent_column": "party_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.party"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "party_role_id": null
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_engagement.party_interaction_related_party",
+      "parent": "oda13_engagement.party_interaction",
+      "parent_column": "party_interaction_id",
+      "fields": {},
+      "needs": [
+        "oda13_engagement.party_interaction",
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.trouble_ticket_related_party",
+      "parent": "oda13_inventory.trouble_ticket",
+      "parent_column": "trouble_ticket_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.trouble_ticket",
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.service_problem_affected_service",
+      "parent": "oda13_inventory.service_problem",
+      "parent_column": "service_problem_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.service_problem",
+        "oda13_inventory.service"
+      ],
+      "lifetime": "inherit",
+      "lifetime_ownership": {
+        "parent": "residency",
+        "references": {
+          "affected_service_id": "residency"
+        }
+      },
+      "reference_choices": {
+        "affected_service_id": {
+          "table": "oda13_inventory.service",
+          "required": true,
+          "match": {
+            "service_specification_id": "root_cause_service_id.service_specification_id"
+          },
+          "without_replacement": true
+        }
+      },
+      "repeat_from": "affected_number_of_services"
+    },
+    {
+      "kind": "records",
+      "table": "oda13_agreement.agreement__agreement",
+      "parent": "oda13_inventory.agreement",
+      "parent_column": "id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.agreement"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "agreement_type": "evergreen",
+        "completion_date": null
+      },
+      "rules": [
+        {
+          "where": {
+            "name": [
+              "Fixed Term Service Agreement"
+            ]
+          },
+          "preset": {
+            "agreement_type": "fixedTerm"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "records",
+      "table": "oda13_account_billing.payment_method",
+      "parent": "oda13_inventory.related_party",
+      "parent_column": "related_party_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit"
+    },
+    {
+      "kind": "records",
+      "table": "oda13_usage.cdr_characteristic",
+      "parent": "oda13_usage.cdr",
+      "parent_column": "cdr_id",
+      "fields": {},
+      "needs": [
+        "oda13_usage.cdr"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "characteristic_id": "consumption",
+        "value_index": 0,
+        "name": "volume_mb",
+        "value_type": "number",
+        "value_string": null,
+        "value_integer": null,
+        "value_boolean": null,
+        "value_object": null
+      },
+      "rules": [
+        {
+          "where": {
+            "cdr_type": [
+              "voice"
+            ]
+          },
+          "preset": {
+            "name": "duration_seconds"
+          }
+        },
+        {
+          "where": {
+            "cdr_type": [
+              "sms"
+            ]
+          },
+          "preset": {
+            "name": "message_count",
+            "value_number": 1
+          }
+        }
+      ]
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_order.quote_related_party",
+      "parent": "oda13_product_order.quote",
+      "parent_column": "quote_id",
+      "fields": {},
+      "needs": [
+        "oda13_product_order.quote",
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_change.target_entity",
+      "parent": "oda13_inventory.service",
+      "parent_column": "service_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.service"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "resource_id": null
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_change.change_request_target_entity",
+      "parent": "oda13_change.change_request",
+      "parent_column": "change_request_id",
+      "fields": {},
+      "needs": [
+        "oda13_change.change_request",
+        "oda13_change.target_entity"
+      ],
+      "lifetime": "event",
+      "reference_choices": {
+        "target_entity_id": {
+          "table": "oda13_change.target_entity",
+          "required": true,
+          "effective_interval": {
+            "start": "service_id.start_date",
+            "end": "service_id.end_date"
+          },
+          "without_replacement": true
+        }
+      },
+      "repeat_range": [
+        3,
+        8
+      ]
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.related_place",
+      "parent": "oda13_inventory.place",
+      "parent_column": "place_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.place"
+      ],
+      "lifetime": "inherit"
+    },
+    {
+      "kind": "records",
+      "table": "oda13_logistics.shipping_order",
+      "parent": "oda13_product_order.product_order",
+      "parent_column": "product_order_id",
+      "fields": {
+        "start": "creation_date"
+      },
+      "needs": [
+        "oda13_product_order.product_order",
+        "oda13_product_order.product_order_item"
+      ],
+      "lifetime": "event",
+      "where": {
+        "state": [
+          "completed"
+        ]
+      },
+      "after_hours": [
+        1,
+        8
+      ],
+      "preset": {
+        "related_shipping_order_id": null,
+        "shipping_order_offering_id": null,
+        "shipping_order_price_id": null,
+        "shipping_instruction_id": null
+      },
+      "historical_references": [
+        "oda13_product_order.product_order"
+      ],
+      "processing": {
+        "state": "status",
+        "updated": "last_update_date",
+        "hours": [
+          24,
+          120
+        ],
+        "pending": "inProgress",
+        "completed": "completed"
+      },
+      "parent_has": {
+        "table": "oda13_product_order.product_order_item",
+        "column": "product_order_id"
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.service_problem_affected_location",
+      "parent": "oda13_inventory.service_problem",
+      "parent_column": "service_problem_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.service_problem",
+        "oda13_inventory.resource",
+        "oda13_inventory.related_place"
+      ],
+      "lifetime": "inherit",
+      "source_paths": {
+        "affected_location_id": "root_cause_resource_id.place_id"
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.service_problem_affected_resource",
+      "parent": "oda13_inventory.service_problem",
+      "parent_column": "service_problem_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.service_problem",
+        "oda13_inventory.resource",
+        "oda13_inventory.related_place"
+      ],
+      "lifetime": "inherit",
+      "source_paths": {
+        "affected_resource_id": "root_cause_resource_id"
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_preorder.product_offering_qualification_related_party",
+      "parent": "oda13_preorder.product_offering_qualification",
+      "parent_column": "product_offering_qualification_id",
+      "fields": {},
+      "needs": [
+        "oda13_preorder.product_offering_qualification",
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_iot_ai.iot_service_related_party",
+      "parent": "oda13_iot_ai.iot_service",
+      "parent_column": "iot_service_id",
+      "fields": {},
+      "needs": [
+        "oda13_iot_ai.iot_service",
+        "oda13_inventory.related_party"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_catalog.product_offering__product_catalog",
+      "parent": "oda13_inventory.product_offering",
+      "parent_column": "id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.product_offering",
+        "oda13_inventory.product_specification",
+        "oda13_assurance.sla"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "resource_candidate_id": null,
+        "service_candidate_id": null,
+        "service_level_agreement_id": null
+      },
+      "reference_choices": {
+        "product_specification_id": {
+          "table": "oda13_inventory.product_specification",
+          "required": true,
+          "match": {
+            "name": "name"
+          }
+        }
+      },
+      "rules": [
+        {
+          "where": {
+            "name": [
+              "Business Mobile Essential",
+              "Business Mobile Unlimited",
+              "Business Fixed Fibre",
+              "Business Dedicated Access",
+              "Mobile Unlimited 5G",
+              "Mobile Family 5G",
+              "Fixed Fibre 1000",
+              "Fixed Fibre Premium"
+            ]
+          },
+          "preset": {
+            "service_level_agreement_id": 900001
+          }
+        }
+      ],
+      "lifetime_ownership": {
+        "parent": "residency",
+        "references": {
+          "product_specification_id": "residency",
+          "resource_candidate_id": "residency",
+          "service_candidate_id": "residency",
+          "service_level_agreement_id": "residency"
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.related_entity",
+      "parent": "oda13_inventory.product",
+      "parent_column": "product_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.product",
+        "oda13_inventory.service",
+        "oda13_inventory.resource"
+      ],
+      "lifetime": "inherit",
+      "lifetime_ownership": {
+        "parent": "residency",
+        "references": {
+          "service_id": "residency",
+          "customer_id": "admission",
+          "resource_id": "residency",
+          "alarm_id": "admission",
+          "service_problem_id": "admission",
+          "trouble_ticket_id": "admission"
+        }
+      },
+      "reference_choices": {
+        "service_id": {
+          "table": "oda13_inventory.service",
+          "required": false,
+          "match": {
+            "service_specification_id.name": "product_offering_id.name",
+            "start_date": "start_date"
+          },
+          "without_replacement": true
+        },
+        "resource_id": {
+          "table": "oda13_inventory.resource",
+          "required": true,
+          "where": {
+            "resource_specification_id": [
+              "RESO-02",
+              "RESO-03"
+            ]
+          }
+        }
+      },
+      "preset": {
+        "customer_id": null,
+        "alarm_id": null,
+        "service_problem_id": null,
+        "trouble_ticket_id": null
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.product_characteristic",
+      "parent": "oda13_inventory.product",
+      "parent_column": "product_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.product",
+        "oda13_inventory.product_offering"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "characteristic_id": "access_technology",
+        "value_index": 0,
+        "name": "access_technology",
+        "value_type": "string",
+        "value_string": null,
+        "value_integer": null,
+        "value_number": null,
+        "value_boolean": null,
+        "value_object": null
+      },
+      "rules": [
+        {
+          "where": {
+            "product_offering_id.name": [
+              "Mobile Essential 5G",
+              "Mobile Plus 5G",
+              "Mobile Unlimited 5G",
+              "Mobile Family 5G",
+              "Business Mobile Essential",
+              "Business Mobile Unlimited",
+              "IoT Mobile Connect",
+              "IoT Mobile Fleet",
+              "Mobile Roaming Add-on",
+              "5G SIM Card"
+            ]
+          },
+          "preset": {
+            "value_string": "5G"
+          }
+        },
+        {
+          "where": {
+            "product_offering_id.name": [
+              "Fixed Fibre 100",
+              "Fixed Fibre 300",
+              "Fixed Fibre 1000",
+              "Fixed Fibre Premium",
+              "Business Fixed Fibre",
+              "Fixed Security Add-on",
+              "Wi-Fi Router",
+              "Broadband Modem"
+            ]
+          },
+          "preset": {
+            "value_string": "FTTP"
+          }
+        },
+        {
+          "where": {
+            "product_offering_id.name": [
+              "Fixed Wireless Home",
+              "Fixed Wireless Plus"
+            ]
+          },
+          "preset": {
+            "value_string": "5G fixed wireless"
+          }
+        },
+        {
+          "where": {
+            "product_offering_id.name": [
+              "Fixed DSL Essential"
+            ]
+          },
+          "preset": {
+            "value_string": "DSL"
+          }
+        },
+        {
+          "where": {
+            "product_offering_id.name": [
+              "Fixed Voice Home"
+            ]
+          },
+          "preset": {
+            "value_string": "PSTN"
+          }
+        },
+        {
+          "where": {
+            "product_offering_id.name": [
+              "Business Dedicated Access",
+              "Enterprise Router"
+            ]
+          },
+          "preset": {
+            "value_string": "Dedicated Ethernet"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "records",
+      "table": "oda13_account_billing.refund",
+      "parent": "oda13_account_billing.payment",
+      "parent_column": "payment_id",
+      "fields": {
+        "start": "refund_date"
+      },
+      "needs": [
+        "oda13_account_billing.payment"
+      ],
+      "share": 0.035,
+      "after_hours": [
+        24,
+        168
+      ],
+      "where": {
+        "status": [
+          "completed"
+        ]
+      },
+      "historical_references": [
+        "oda13_account_billing.payment"
+      ],
+      "source_paths": {
+        "account_id": "account_id",
+        "payment_method_id": "payment_method_id"
+      },
+      "numeric_transforms": {
+        "amount_value": {
+          "baseline": {
+            "parent_path": "amount_value"
+          },
+          "responses": [
+            {
+              "where": {
+                "status": [
+                  "completed"
+                ]
+              },
+              "factor": [
+                0.1,
+                0.5
+              ]
+            }
+          ],
+          "residual": [
+            0,
+            0
+          ],
+          "clip": [
+            0,
+            100000
+          ]
+        }
+      },
+      "preset": {
+        "status": "completed",
+        "channel_id": null,
+        "requestor_id": null
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_service_order.service_test",
+      "parent": "oda13_inventory.service",
+      "parent_column": "related_service_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.service",
+        "oda13_service_order.service_test_specification"
+      ],
+      "where": {
+        "service_specification_id": [
+          "SERV-04",
+          "SERV-05",
+          "SERV-06",
+          "SERV-07",
+          "SERV-08",
+          "SERV-09",
+          "SERV-10",
+          "SERV-11",
+          "SERV-14",
+          "SERV-15"
+        ]
+      },
+      "share": 0.65,
+      "after_hours": [
+        0,
+        0
+      ],
+      "source_paths": {
+        "start_date_time": "start_date"
+      },
+      "preset": {
+        "state": "completed"
+      },
+      "reference_choices": {
+        "test_specification_id": {
+          "table": "oda13_service_order.service_test_specification",
+          "required": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_catalog.product_price",
+      "parent": "oda13_inventory.product",
+      "parent_column": "product_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.product",
+        "oda13_product_catalog.product_offering_price",
+        "oda13_inventory.product_offering"
+      ],
+      "lifetime": "inherit",
+      "source_paths": {
+        "name": "product_offering_id.name"
+      },
+      "preset": {
+        "price_id": null
+      },
+      "reference_choices": {
+        "product_offering_price_id": {
+          "table": "oda13_product_catalog.product_offering_price",
+          "required": true,
+          "match": {
+            "name": "product_offering_id.name"
+          }
+        }
+      },
+      "lifetime_ownership": {
+        "parent": "residency",
+        "references": {
+          "product_offering_price_id": "residency",
+          "price_id": "admission"
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_service_order.service_order_item",
+      "parent": "oda13_service_order.service_order",
+      "parent_column": "service_order_id",
+      "fields": {},
+      "needs": [
+        "oda13_service_order.service_order",
+        "oda13_engagement.appointment",
+        "oda13_inventory.service"
+      ],
+      "lifetime": "inherit",
+      "source_paths": {
+        "state": "state"
+      },
+      "preset": {
+        "parent_service_order_item_id": null,
+        "action": "modify",
+        "quantity": 1
+      },
+      "reference_choices": {
+        "appointment_id": {
+          "table": "oda13_engagement.appointment",
+          "required": false,
+          "without_replacement": true
+        },
+        "service_id": {
+          "table": "oda13_inventory.service",
+          "required": true,
+          "match": {
+            "service_type": "category"
+          }
+        }
+      },
+      "exclude_start_orders": true
+    },
+    {
+      "kind": "records",
+      "table": "oda13_logistics.shipping_order_item",
+      "parent": "oda13_logistics.shipping_order",
+      "parent_column": "shipping_order_id",
+      "fields": {},
+      "needs": [
+        "oda13_logistics.shipping_order",
+        "oda13_inventory.product_offering",
+        "oda13_logistics.shipment",
+        "oda13_product_order.product_order_item"
+      ],
+      "lifetime": "inherit",
+      "preset": {
+        "product_id": null,
+        "shipping_order_item_offering_id": null,
+        "shipping_order_item_price_id": null,
+        "shipping_instruction_id": null,
+        "quantity": "1"
+      },
+      "reference_choices": {
+        "product_offering_id": {
+          "table": "oda13_inventory.product_offering",
+          "where": {
+            "name": [
+              "Wi-Fi Router",
+              "Broadband Modem",
+              "5G SIM Card",
+              "Enterprise Router"
+            ]
+          },
+          "without_replacement": false,
+          "required": true
+        },
+        "shipment_id": {
+          "table": "oda13_logistics.shipment",
+          "where": {},
+          "without_replacement": true,
+          "required": true
+        },
+        "product_order_item_id": {
+          "table": "oda13_product_order.product_order_item",
+          "required": true,
+          "match": {
+            "product_order_id": "product_order_id"
+          }
+        }
+      },
+      "source_paths": {
+        "status": "status",
+        "place_from_id": "place_from_id",
+        "place_to_id": "place_to_id"
+      },
+      "historical_references": [
+        "oda13_product_order.product_order_item"
+      ]
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_order.product_order_item",
+      "parent": "oda13_product_order.product_order",
+      "parent_column": "product_order_id",
+      "fields": {},
+      "needs": [
+        "oda13_product_order.product_order",
+        "oda13_inventory.product",
+        "oda13_inventory.product_offering",
+        "oda13_inventory.account",
+        "oda13_account_billing.billing_account",
+        "oda13_account_billing.account_related_party",
+        "oda13_account_billing.billing_account_related_party"
+      ],
+      "lifetime": "inherit",
+      "source_paths": {
+        "state": "state",
+        "billing_account_id": "billing_account_id"
+      },
+      "preset": {
+        "appointment_id": null,
+        "parent_product_order_item_id": null,
+        "product_offering_qualification_item_id": null,
+        "quote_item_id": null,
+        "quantity": 1,
+        "action": "modify"
+      },
+      "reference_choices": {
+        "product_id": {
+          "table": "oda13_inventory.product",
+          "required": true,
+          "ownership_match": {
+            "parent": {
+              "path": "billing_account_id",
+              "association": "oda13_account_billing.billing_account_related_party",
+              "owner": "billing_account_id",
+              "identity": "related_party_id"
+            },
+            "candidate": {
+              "path": "billing_account_id",
+              "association": "oda13_account_billing.account_related_party",
+              "owner": "account_id",
+              "identity": "related_party_id"
+            },
+            "coverage": "instant"
+          }
+        },
+        "product_offering_id": {
+          "table": "oda13_inventory.product_offering",
+          "required": true,
+          "match_record": {
+            "id": "product_id.product_offering_id"
+          }
+        }
+      },
+      "where": {
+        "category": [
+          "modification"
+        ]
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_order.related_channel",
+      "parent": "oda13_inventory.channel",
+      "parent_column": "channel_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.channel"
+      ],
+      "lifetime": "inherit",
+      "repeat": 1024,
+      "variants": [
+        {
+          "role": "sales"
+        },
+        {
+          "role": "support"
+        },
+        {
+          "role": "fulfilment"
+        }
+      ]
+    },
+    {
+      "kind": "records",
+      "table": "oda13_product_order.product_order_related_channel",
+      "parent": "oda13_product_order.product_order",
+      "parent_column": "product_order_id",
+      "fields": {},
+      "needs": [
+        "oda13_product_order.product_order",
+        "oda13_product_order.related_channel"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_channel_id": {
+          "table": "oda13_product_order.related_channel",
+          "required": true,
+          "without_replacement": true,
+          "where": {
+            "role": [
+              "sales"
+            ]
+          },
+          "weights": {
+            "path": "channel_id.name",
+            "values": {
+              "Contact Centre": 0.15,
+              "Online Self Service": 0.6,
+              "Retail Store": 0.25
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_engagement.party_interaction_related_channel",
+      "parent": "oda13_engagement.party_interaction",
+      "parent_column": "party_interaction_id",
+      "fields": {},
+      "needs": [
+        "oda13_engagement.party_interaction",
+        "oda13_product_order.related_channel"
+      ],
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_channel_id": {
+          "table": "oda13_product_order.related_channel",
+          "required": true,
+          "without_replacement": true,
+          "where": {
+            "role": [
+              "support"
+            ]
+          },
+          "weights": {
+            "path": "channel_id.name",
+            "values": {
+              "Contact Centre": 0.5,
+              "Online Self Service": 0.4,
+              "Retail Store": 0.1
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_inventory.customer_related_party",
+      "parent": "oda13_inventory.customer",
+      "parent_column": "customer_id",
+      "needs": [
+        "oda13_inventory.customer",
+        "oda13_inventory.related_party"
+      ],
+      "fields": {},
+      "lifetime": "inherit",
+      "reference_choices": {
+        "related_party_id": {
+          "table": "oda13_inventory.related_party",
+          "required": true,
+          "match": {
+            "party_id": "engaged_party_id"
+          }
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_service_catalog.service_candidate",
+      "parent": "oda13_inventory.service_specification",
+      "parent_column": "service_specification_id",
+      "fields": {},
+      "lifetime": "inherit",
+      "source_paths": {
+        "name": "name"
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_privacy_risk.party_role_product_offering_risk_assessment",
+      "parent": "oda13_inventory.related_party",
+      "parent_column": "related_party_id",
+      "fields": {},
+      "lifetime": "inherit",
+      "needs": [
+        "oda13_privacy_risk.risk_assessment_result"
+      ],
+      "preset": {
+        "related_place_id": null
+      },
+      "reference_choices": {
+        "risk_assessment_result_id": {
+          "table": "oda13_privacy_risk.risk_assessment_result",
+          "required": true,
+          "without_replacement": true
+        }
+      }
+    },
+    {
+      "kind": "records",
+      "table": "oda13_party.party_credit_rating",
+      "parent": "oda13_inventory.party",
+      "parent_column": "party_id",
+      "fields": {},
+      "needs": [
+        "oda13_inventory.party",
+        "oda13_inventory.customer",
+        "oda13_party.party_credit_profile"
+      ],
+      "parent_has": {
+        "table": "oda13_inventory.customer",
+        "column": "engaged_party_id"
+      },
+      "share": 0.95,
+      "lifetime": "inherit",
+      "reference_choices": {
+        "credit_rating_id": {
+          "table": "oda13_party.party_credit_profile",
+          "unique": true,
+          "required": true
+        }
+      }
+    }
+  ],
+  "subtype_partitions": [
+    {
+      "parent": "oda13_inventory.party",
+      "key": "id",
+      "types": [
+        {
+          "table": "oda13_inventory.individual",
+          "column": "id",
+          "weight": 0.75
+        },
+        {
+          "table": "oda13_inventory.organization",
+          "column": "id",
+          "weight": 0.25
+        }
+      ]
+    },
+    {
+      "parent": "oda13_inventory.resource",
+      "key": "id",
+      "types": [
+        {
+          "table": "oda13_inventory.physical_resource",
+          "column": "id",
+          "weight": 0.7,
+          "where": {
+            "resource_specification_id": [
+              "RESO-00",
+              "RESO-01",
+              "RESO-02",
+              "RESO-03",
+              "RESO-04",
+              "RESO-05",
+              "RESO-06"
+            ]
+          }
+        },
+        {
+          "table": "oda13_inventory.logical_resource",
+          "column": "id",
+          "weight": 0.3,
+          "where": {
+            "resource_specification_id": [
+              "RESO-07"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "row_calculations": {
+    "oda13_account_billing.refund": [
+      {
+        "column": "tax_amount_value",
+        "terms": {
+          "amount_value": 0.075
+        }
+      },
+      {
+        "column": "total_amount_value",
+        "terms": {
+          "amount_value": 1,
+          "tax_amount_value": 1
+        }
+      }
+    ],
+    "oda13_account_billing.customer_bill": [
+      {
+        "column": "amount_due_value",
+        "terms": {
+          "tax_included_amount_value": 1
+        }
+      }
+    ],
+    "oda13_account_billing.payment_item": [
+      {
+        "column": "tax_amount_value",
+        "terms": {
+          "amount_value": 0.075
+        }
+      },
+      {
+        "column": "total_amount_value",
+        "terms": {
+          "amount_value": 1,
+          "tax_amount_value": 1
+        }
+      }
+    ],
+    "oda13_zero_touch.applied_party_billing_rate": [
+      {
+        "column": "tax_included_amount_value",
+        "terms": {
+          "tax_excluded_amount_value": 1.075
+        }
+      }
+    ],
+    "oda13_zero_touch.partner_bill": [
+      {
+        "column": "tax_included_amount_value",
+        "terms": {
+          "tax_excluded_amount_value": 1.075
+        }
+      }
+    ],
+    "oda13_usage.cdr": [
+      {
+        "column": "tax_excluded_rating_amount_value",
+        "terms": {
+          "amount_value": 1
+        }
+      },
+      {
+        "column": "tax_included_rating_amount_value",
+        "terms": {
+          "amount_value": 1.075
+        }
+      }
+    ]
+  },
+  "bill_cashflow": {
+    "bill": {
+      "table": "oda13_account_billing.customer_bill",
+      "account": "billing_account_id",
+      "issued": "bill_date",
+      "due": "payment_due_date",
+      "net": "tax_excluded_amount_value",
+      "total": "tax_included_amount_value",
+      "remaining": "remaining_amount_value",
+      "state": "state",
+      "method": "payment_method_id",
+      "paid": "settled",
+      "partial": "partiallyPaid",
+      "unpaid": "sent"
+    },
+    "payment": {
+      "table": "oda13_account_billing.payment",
+      "time": "payment_date",
+      "status": "status",
+      "completed": "completed",
+      "amount": "amount_value",
+      "tax": "tax_amount_value",
+      "total": "total_amount_value",
+      "method": "payment_method_id"
+    },
+    "application": {
+      "table": "oda13_account_billing.applied_payment",
+      "payment": "payment_id",
+      "amount": "applied_amount_value"
+    },
+    "allocation": {
+      "table": "oda13_account_billing.customer_bill_applied_payment",
+      "bill": "customer_bill_id",
+      "application": "applied_payment_id"
+    },
+    "method": {
+      "table": "oda13_account_billing.payment_method"
+    },
+    "ownership": {
+      "bill_links": "oda13_account_billing.billing_account_related_party",
+      "bill_account": "billing_account_id",
+      "bill_party": "related_party_id",
+      "account_links": "oda13_account_billing.account_related_party",
+      "account": "account_id",
+      "account_party": "related_party_id",
+      "payment_account": "account_id"
+    },
+    "policy": {
+      "on_time_share": 0.8,
+      "late_share": 0.14,
+      "partial_share": 0.07,
+      "partial_balance_share": 0.4,
+      "on_time_days": [
+        2,
+        17
+      ],
+      "late_days": [
+        1,
+        28
+      ]
+    },
+    "payer_signal": {
+      "context": {
+        "association": "oda13_account_billing.billing_account_related_party",
+        "owner": "billing_account_id",
+        "identity": "related_party_id.party_id"
+      },
+      "source": {
+        "association": "oda13_party.party_credit_rating",
+        "identity": "party_id",
+        "value": "credit_rating_id.rating_score"
+      },
+      "bands": [
+        {
+          "maximum": 579,
+          "on_time_share": 0.75,
+          "late_share": 0.2
+        },
+        {
+          "maximum": 669,
+          "on_time_share": 0.88,
+          "late_share": 0.1
+        },
+        {
+          "maximum": 850,
+          "on_time_share": 0.97,
+          "late_share": 0.02
+        }
+      ]
+    }
+  },
+  "association_events": [
+    {
+      "source": {
+        "table": "oda13_inventory.trouble_ticket",
+        "time": "creation_date",
+        "links": "oda13_inventory.trouble_ticket_related_party",
+        "event": "trouble_ticket_id",
+        "owner": "related_party_id",
+        "owner_key": "party_id"
+      },
+      "target": {
+        "table": "oda13_engagement.party_interaction",
+        "time": "creation_date",
+        "links": "oda13_engagement.party_interaction_related_party",
+        "event": "party_interaction_id",
+        "owner": "related_party_id",
+        "owner_key": "party_id"
+      },
+      "share": 0.85,
+      "after_hours": [
+        0.1,
+        4
+      ]
+    }
+  ],
+  "associated_reference_weights": [
+    {
+      "table": "oda13_inventory.product",
+      "column": "product_offering_id",
+      "value": "name",
+      "context": {
+        "column": "billing_account_id",
+        "association": "oda13_inventory.customer_account",
+        "owner": "account_id",
+        "identity": "customer_id.engaged_party_id"
+      },
+      "groups": {
+        "consumer": "oda13_inventory.individual",
+        "business": "oda13_inventory.organization"
+      },
+      "weights": {
+        "consumer": {
+          "Mobile Essential 5G": 0.16,
+          "Mobile Plus 5G": 0.16,
+          "Mobile Unlimited 5G": 0.16,
+          "Mobile Family 5G": 0.16,
+          "Fixed Fibre 100": 0.04,
+          "Fixed Fibre 300": 0.04,
+          "Fixed Fibre 1000": 0.04,
+          "Fixed Fibre Premium": 0.04,
+          "Fixed Wireless Home": 0.04,
+          "Fixed Wireless Plus": 0.04,
+          "Fixed DSL Essential": 0.04,
+          "Fixed Voice Home": 0.04,
+          "Business Mobile Essential": 0,
+          "Business Mobile Unlimited": 0,
+          "Business Fixed Fibre": 0,
+          "Business Dedicated Access": 0,
+          "IoT Mobile Connect": 0.02,
+          "IoT Mobile Fleet": 0.02,
+          "Mobile Roaming Add-on": 0,
+          "Fixed Security Add-on": 0
+        },
+        "business": {
+          "Mobile Essential 5G": 0.01,
+          "Mobile Plus 5G": 0.01,
+          "Mobile Unlimited 5G": 0.01,
+          "Mobile Family 5G": 0.01,
+          "Fixed Fibre 100": 0.004102564102564103,
+          "Fixed Fibre 300": 0.004102564102564103,
+          "Fixed Fibre 1000": 0.004102564102564103,
+          "Fixed Fibre Premium": 0.004102564102564103,
+          "Fixed Wireless Home": 0.004102564102564103,
+          "Fixed Wireless Plus": 0.004102564102564103,
+          "Fixed DSL Essential": 0.004102564102564103,
+          "Fixed Voice Home": 0.004102564102564103,
+          "Business Mobile Essential": 0.3,
+          "Business Mobile Unlimited": 0.3,
+          "Business Fixed Fibre": 0.12307692307692308,
+          "Business Dedicated Access": 0.16410256410256413,
+          "IoT Mobile Connect": 0.02,
+          "IoT Mobile Fleet": 0.02,
+          "Mobile Roaming Add-on": 0,
+          "Fixed Security Add-on": 0
+        },
+        "mixed": {
+          "Mobile Essential 5G": 0.14222222222222222,
+          "Mobile Plus 5G": 0.14222222222222222,
+          "Mobile Unlimited 5G": 0.14222222222222222,
+          "Mobile Family 5G": 0.14222222222222222,
+          "Fixed Fibre 100": 0.037647058823529415,
+          "Fixed Fibre 300": 0.037647058823529415,
+          "Fixed Fibre 1000": 0.037647058823529415,
+          "Fixed Fibre Premium": 0.037647058823529415,
+          "Fixed Wireless Home": 0.037647058823529415,
+          "Fixed Wireless Plus": 0.037647058823529415,
+          "Fixed DSL Essential": 0.037647058823529415,
+          "Fixed Voice Home": 0.037647058823529415,
+          "Business Mobile Essential": 0.035555555555555556,
+          "Business Mobile Unlimited": 0.035555555555555556,
+          "Business Fixed Fibre": 0.009411764705882354,
+          "Business Dedicated Access": 0.009411764705882354,
+          "IoT Mobile Connect": 0.02,
+          "IoT Mobile Fleet": 0.02,
+          "Mobile Roaming Add-on": 0,
+          "Fixed Security Add-on": 0
+        },
+        "unknown": {
+          "Mobile Essential 5G": 0.14222222222222222,
+          "Mobile Plus 5G": 0.14222222222222222,
+          "Mobile Unlimited 5G": 0.14222222222222222,
+          "Mobile Family 5G": 0.14222222222222222,
+          "Fixed Fibre 100": 0.037647058823529415,
+          "Fixed Fibre 300": 0.037647058823529415,
+          "Fixed Fibre 1000": 0.037647058823529415,
+          "Fixed Fibre Premium": 0.037647058823529415,
+          "Fixed Wireless Home": 0.037647058823529415,
+          "Fixed Wireless Plus": 0.037647058823529415,
+          "Fixed DSL Essential": 0.037647058823529415,
+          "Fixed Voice Home": 0.037647058823529415,
+          "Business Mobile Essential": 0.035555555555555556,
+          "Business Mobile Unlimited": 0.035555555555555556,
+          "Business Fixed Fibre": 0.009411764705882354,
+          "Business Dedicated Access": 0.009411764705882354,
+          "IoT Mobile Connect": 0.02,
+          "IoT Mobile Fleet": 0.02,
+          "Mobile Roaming Add-on": 0,
+          "Fixed Security Add-on": 0
+        }
+      }
+    }
+  ],
+  "effects": [
+    {
+      "type": "follow_up",
+      "from": "oda13_inventory.customer_account",
+      "to": "oda13_account_billing.account_related_party",
+      "share": 1.0,
+      "after_hours": [
+        0,
+        0
+      ],
+      "via": [
+        "oda13_inventory.customer_account.customer_id",
+        "oda13_inventory.customer.engaged_party_id",
+        "oda13_inventory.related_party.party_id"
+      ]
+    },
+    {
+      "type": "match",
+      "table": "oda13_inventory.product",
+      "column": "product_specification_id",
+      "attribute": "name",
+      "by": "oda13_inventory.product_offering.id",
+      "map": {
+        "OFF-00": [
+          "Mobile Essential 5G"
+        ],
+        "OFF-01": [
+          "Mobile Plus 5G"
+        ],
+        "OFF-02": [
+          "Mobile Unlimited 5G"
+        ],
+        "OFF-03": [
+          "Mobile Family 5G"
+        ],
+        "OFF-04": [
+          "Fixed Fibre 100"
+        ],
+        "OFF-05": [
+          "Fixed Fibre 300"
+        ],
+        "OFF-06": [
+          "Fixed Fibre 1000"
+        ],
+        "OFF-07": [
+          "Fixed Fibre Premium"
+        ],
+        "OFF-08": [
+          "Fixed Wireless Home"
+        ],
+        "OFF-09": [
+          "Fixed Wireless Plus"
+        ],
+        "OFF-10": [
+          "Fixed DSL Essential"
+        ],
+        "OFF-11": [
+          "Fixed Voice Home"
+        ],
+        "OFF-12": [
+          "Business Mobile Essential"
+        ],
+        "OFF-13": [
+          "Business Mobile Unlimited"
+        ],
+        "OFF-14": [
+          "Business Fixed Fibre"
+        ],
+        "OFF-15": [
+          "Business Dedicated Access"
+        ],
+        "OFF-16": [
+          "IoT Mobile Connect"
+        ],
+        "OFF-17": [
+          "IoT Mobile Fleet"
+        ],
+        "OFF-18": [
+          "Mobile Roaming Add-on"
+        ],
+        "OFF-19": [
+          "Fixed Security Add-on"
+        ],
+        "HW-00": [
+          "Wi-Fi Router"
+        ],
+        "HW-01": [
+          "Broadband Modem"
+        ],
+        "HW-02": [
+          "5G SIM Card"
+        ],
+        "HW-03": [
+          "Enterprise Router"
+        ]
+      }
+    },
+    {
+      "type": "match",
+      "table": "oda13_inventory.service",
+      "column": "has_started",
+      "by": "oda13_inventory.service.state",
+      "map": {
+        "active": [
+          true
+        ],
+        "suspended": [
+          true
+        ],
+        "terminated": [
+          true
+        ],
+        "reserved": [
+          false
+        ],
+        "designed": [
+          false
+        ],
+        "feasibilityChecked": [
+          false
+        ]
+      }
+    },
+    {
+      "type": "match",
+      "table": "oda13_inventory.service",
+      "column": "is_service_enabled",
+      "by": "oda13_inventory.service.state",
+      "map": {
+        "active": [
+          true
+        ],
+        "suspended": [
+          false
+        ],
+        "terminated": [
+          false
+        ],
+        "inactive": [
+          false
+        ],
+        "reserved": [
+          false
+        ],
+        "designed": [
+          false
+        ],
+        "feasibilityChecked": [
+          false
+        ]
+      }
+    },
+    {
+      "type": "start_order",
+      "from": "oda13_inventory.product",
+      "order": "oda13_product_order.product_order",
+      "item": "oda13_product_order.product_order_item",
+      "share": 1,
+      "before_hours": [
+        1,
+        24
+      ],
+      "via": [
+        "oda13_inventory.product.billing_account_id",
+        "oda13_account_billing.account_related_party.account_id",
+        "oda13_account_billing.account_related_party.related_party_id",
+        "oda13_account_billing.billing_account_related_party.related_party_id",
+        "oda13_account_billing.billing_account_related_party.billing_account_id"
+      ],
+      "source_paths": {
+        "completion_date": "start_date",
+        "expected_completion_date": "start_date",
+        "requested_completion_date": "start_date",
+        "requested_start_date": "start_date"
+      },
+      "preset": {
+        "state": "completed",
+        "cancellation_date": null,
+        "cancellation_reason": null,
+        "category": "activation"
+      },
+      "item_preset": {
+        "action": "add",
+        "state": "completed",
+        "quantity": 1,
+        "appointment_id": null,
+        "parent_product_order_item_id": null,
+        "product_offering_qualification_item_id": null,
+        "quote_item_id": null
+      }
+    },
+    {
+      "type": "match",
+      "table": "oda13_service_catalog.service_qualification_item",
+      "column": "service_category_id",
+      "attribute": "name",
+      "by": "oda13_inventory.service.service_specification_id",
+      "map": {
+        "SERV-00": [
+          "Mobile connectivity"
+        ],
+        "SERV-01": [
+          "Mobile connectivity"
+        ],
+        "SERV-02": [
+          "Mobile connectivity"
+        ],
+        "SERV-03": [
+          "Mobile connectivity"
+        ],
+        "SERV-04": [
+          "Fixed broadband"
+        ],
+        "SERV-05": [
+          "Fixed broadband"
+        ],
+        "SERV-06": [
+          "Fixed broadband"
+        ],
+        "SERV-07": [
+          "Fixed broadband"
+        ],
+        "SERV-08": [
+          "Fixed broadband"
+        ],
+        "SERV-09": [
+          "Fixed broadband"
+        ],
+        "SERV-10": [
+          "Fixed broadband"
+        ],
+        "SERV-11": [
+          "Fixed voice"
+        ],
+        "SERV-12": [
+          "Mobile connectivity"
+        ],
+        "SERV-13": [
+          "Mobile connectivity"
+        ],
+        "SERV-14": [
+          "Fixed broadband"
+        ],
+        "SERV-15": [
+          "Dedicated connectivity"
+        ],
+        "SERV-16": [
+          "IoT connectivity"
+        ],
+        "SERV-17": [
+          "IoT connectivity"
+        ],
+        "SERV-18": [
+          "Mobile add-ons"
+        ],
+        "SERV-19": [
+          "Fixed add-ons"
+        ]
+      }
+    },
+    {
+      "type": "match",
+      "table": "oda13_service_catalog.check_service_qualification_item",
+      "column": "service_category_id",
+      "attribute": "name",
+      "by": "oda13_inventory.service.service_specification_id",
+      "map": {
+        "SERV-00": [
+          "Mobile connectivity"
+        ],
+        "SERV-01": [
+          "Mobile connectivity"
+        ],
+        "SERV-02": [
+          "Mobile connectivity"
+        ],
+        "SERV-03": [
+          "Mobile connectivity"
+        ],
+        "SERV-04": [
+          "Fixed broadband"
+        ],
+        "SERV-05": [
+          "Fixed broadband"
+        ],
+        "SERV-06": [
+          "Fixed broadband"
+        ],
+        "SERV-07": [
+          "Fixed broadband"
+        ],
+        "SERV-08": [
+          "Fixed broadband"
+        ],
+        "SERV-09": [
+          "Fixed broadband"
+        ],
+        "SERV-10": [
+          "Fixed broadband"
+        ],
+        "SERV-11": [
+          "Fixed voice"
+        ],
+        "SERV-12": [
+          "Mobile connectivity"
+        ],
+        "SERV-13": [
+          "Mobile connectivity"
+        ],
+        "SERV-14": [
+          "Fixed broadband"
+        ],
+        "SERV-15": [
+          "Dedicated connectivity"
+        ],
+        "SERV-16": [
+          "IoT connectivity"
+        ],
+        "SERV-17": [
+          "IoT connectivity"
+        ],
+        "SERV-18": [
+          "Mobile add-ons"
+        ],
+        "SERV-19": [
+          "Fixed add-ons"
+        ]
+      }
+    },
+    {
+      "type": "start_order",
+      "from": "oda13_inventory.service",
+      "order": "oda13_service_order.service_order",
+      "item": "oda13_service_order.service_order_item",
+      "share": 1,
+      "where": {
+        "service_type": [
+          "mobile"
+        ]
+      },
+      "before_hours": [
+        0.5,
+        12
+      ],
+      "source_paths": {
+        "completion_date": "start_date",
+        "expected_completion_date": "start_date",
+        "requested_completion_date": "start_date",
+        "requested_start_date": "start_date",
+        "category": "service_type"
+      },
+      "preset": {
+        "state": "completed",
+        "cancellation_date": null,
+        "cancellation_reason": null
+      },
+      "item_preset": {
+        "action": "add",
+        "state": "completed",
+        "quantity": 1,
+        "appointment_id": null,
+        "parent_service_order_item_id": null
+      }
+    },
+    {
+      "type": "start_order",
+      "from": "oda13_inventory.service",
+      "order": "oda13_service_order.service_order",
+      "item": "oda13_service_order.service_order_item",
+      "share": 1,
+      "where": {
+        "service_type": [
+          "fixed"
+        ]
+      },
+      "before_hours": [
+        24,
+        168
+      ],
+      "source_paths": {
+        "completion_date": "start_date",
+        "expected_completion_date": "start_date",
+        "requested_completion_date": "start_date",
+        "requested_start_date": "start_date",
+        "category": "service_type"
+      },
+      "preset": {
+        "state": "completed",
+        "cancellation_date": null,
+        "cancellation_reason": null
+      },
+      "item_preset": {
+        "action": "add",
+        "state": "completed",
+        "quantity": 1,
+        "appointment_id": null,
+        "parent_service_order_item_id": null
+      }
+    },
+    {
+      "type": "start_order",
+      "from": "oda13_inventory.service",
+      "order": "oda13_service_order.service_order",
+      "item": "oda13_service_order.service_order_item",
+      "share": 1,
+      "where": {
+        "service_type": [
+          "iot"
+        ]
+      },
+      "before_hours": [
+        2,
+        48
+      ],
+      "source_paths": {
+        "completion_date": "start_date",
+        "expected_completion_date": "start_date",
+        "requested_completion_date": "start_date",
+        "requested_start_date": "start_date",
+        "category": "service_type"
+      },
+      "preset": {
+        "state": "completed",
+        "cancellation_date": null,
+        "cancellation_reason": null
+      },
+      "item_preset": {
+        "action": "add",
+        "state": "completed",
+        "quantity": 1,
+        "appointment_id": null,
+        "parent_service_order_item_id": null
+      }
+    }
+  ],
+  "portfolio_billing": {
+    "product": {
+      "table": "oda13_inventory.product",
+      "account": "billing_account_id",
+      "start": "start_date",
+      "end": "termination_date"
+    },
+    "price": {
+      "links": "oda13_product_catalog.product_price",
+      "product": "product_id",
+      "amount_path": "product_offering_price_id.price_value"
+    },
+    "line": {
+      "table": "oda13_account_billing.applied_customer_billing_rate",
+      "bill": "bill_id",
+      "account": "billing_account_id",
+      "product": "product_id",
+      "time": "date",
+      "net": "tax_excluded_amount_value",
+      "total": "tax_included_amount_value",
+      "billed": "is_billed",
+      "period": "period_coverage"
+    },
+    "bill_period": "billing_period",
+    "tax_rate": 0.075
+  },
+  "derived": {
+    "oda13_product_order.product_order_related_party": "SELECT DISTINCT po.id AS product_order_id,ba.related_party_id\nFROM {oda13_product_order.product_order} po JOIN {oda13_account_billing.billing_account_related_party} ba ON ba.billing_account_id=po.billing_account_id",
+    "oda13_product_order.product_order_item_qualification": "SELECT DISTINCT oi.id AS product_order_item_id,q.id AS qualification_id\nFROM {oda13_product_order.product_order_product_offering_qualification} causal\nJOIN {oda13_preorder.product_offering_qualification} q ON q.id=causal.product_offering_qualification_id\nJOIN {oda13_product_order.product_order} po ON po.id=causal.product_order_id\nJOIN {oda13_product_order.product_order_item} oi ON oi.product_order_id=po.id\nWHERE po.creation_date>=q.product_offering_qualification_date AND po.creation_date<=q.expiration_date\nAND po.state NOT IN ('failed','cancelled')",
+    "oda13_account_billing.customer_bill_related_party": "SELECT DISTINCT b.id AS customer_bill_id, a.related_party_id\n FROM {oda13_account_billing.customer_bill} b\n JOIN {oda13_account_billing.billing_account_related_party} a ON a.billing_account_id=b.billing_account_id",
+    "oda13_inventory.product_related_party": "SELECT DISTINCT p.id AS product_id,crp.related_party_id\n FROM {oda13_inventory.product} p\n JOIN {oda13_inventory.customer_account} ca ON ca.account_id=p.billing_account_id\n JOIN {oda13_inventory.customer_related_party} crp ON crp.customer_id=ca.customer_id",
+    "oda13_inventory.customer_agreement": "WITH holding AS (\n SELECT ca.customer_id, MAX(CASE WHEN po.name IN ('Mobile Unlimited 5G','Mobile Family 5G','Fixed Fibre 1000','Fixed Fibre Premium','Business Mobile Unlimited','Business Fixed Fibre','Business Dedicated Access') THEN 1 ELSE 0 END) AS premium, COUNT(DISTINCT CASE WHEN po.name LIKE 'IoT%' THEN 'iot' WHEN po.name LIKE '%Mobile%' THEN 'mobile' ELSE 'fixed' END) AS service_families\n FROM {oda13_inventory.customer_account} ca\n JOIN {oda13_inventory.product} p ON p.billing_account_id=ca.account_id\n JOIN {oda13_inventory.product_offering} po ON po.id=p.product_offering_id\n WHERE p.status='active' AND substr(p.start_date,1,10)<={end} AND (p.termination_date IS NULL OR substr(p.termination_date,1,10)>{end})\n GROUP BY ca.customer_id\n), tier AS (\n SELECT c.id,CASE WHEN o.id IS NOT NULL THEN 'business' WHEN h.premium=1 THEN 'premium' ELSE 'standard' END AS kind, CASE WHEN o.id IS NOT NULL THEN CASE WHEN COALESCE(h.service_families,0)>0 THEN h.service_families ELSE 1 END ELSE 1 END AS contract_count\n FROM {oda13_inventory.customer} c\n LEFT JOIN {oda13_inventory.organization} o ON o.id=c.engaged_party_id\n LEFT JOIN holding h ON h.customer_id=c.id\n), ranked AS (\n SELECT id,kind,contract_count,ROW_NUMBER() OVER (PARTITION BY kind ORDER BY id) AS tier_rank FROM tier\n), selected AS (\n SELECT id AS customer_id,ROW_NUMBER() OVER (ORDER BY id,n.contract_number) AS agreement_rank FROM ranked\n JOIN (SELECT 1 AS contract_number UNION ALL SELECT 2 UNION ALL SELECT 3) n ON n.contract_number<=ranked.contract_count\n WHERE (kind='business' AND ((tier_rank-1)*37)%100<95)\n OR (kind='premium' AND ((tier_rank-1)*37)%100<75)\n OR (kind='standard' AND ((tier_rank-1)*37)%100<20)\n), agreements AS (\n SELECT id AS agreement_id,ROW_NUMBER() OVER (ORDER BY id) AS agreement_rank\n FROM {oda13_agreement.agreement__agreement} WHERE status='active'\n) SELECT c.customer_id,a.agreement_id FROM selected c JOIN agreements a ON a.agreement_rank=c.agreement_rank",
+    "oda13_inventory.product_realizing_service": "SELECT DISTINCT product_id,service_id AS realizing_service_id FROM {oda13_inventory.related_entity} WHERE product_id IS NOT NULL AND service_id IS NOT NULL",
+    "oda13_inventory.trouble_ticket_related_entity": "WITH eligible AS (\n SELECT t.id AS trouble_ticket_id,re.id AS related_entity_id,\n CASE WHEN\n  (t.ticket_type IN ('connectivity','slow_speed','equipment') AND\n   po.name IN ('Fixed Fibre 100','Fixed Fibre 300','Fixed Fibre 1000','Fixed Fibre Premium',\n    'Fixed Wireless Home','Fixed Wireless Plus','Fixed DSL Essential','Fixed Voice Home',\n    'Business Fixed Fibre','Business Dedicated Access','Fixed Security Add-on'))\n  OR (t.ticket_type IN ('billing','activation','roaming') AND\n   po.name IN ('Mobile Essential 5G','Mobile Plus 5G','Mobile Unlimited 5G','Mobile Family 5G',\n    'Business Mobile Essential','Business Mobile Unlimited','Mobile Roaming Add-on'))\n THEN 0 ELSE 1 END AS preference\n FROM {oda13_inventory.trouble_ticket} t\n JOIN {oda13_inventory.trouble_ticket_related_party} tp ON tp.trouble_ticket_id=t.id\n JOIN {oda13_inventory.related_party} rp ON rp.id=tp.related_party_id\n JOIN {oda13_inventory.customer} c ON c.engaged_party_id=rp.party_id\n JOIN {oda13_inventory.customer_account} ca ON ca.customer_id=c.id\n JOIN {oda13_inventory.product} p ON p.billing_account_id=ca.account_id\n JOIN {oda13_inventory.product_offering} po ON po.id=p.product_offering_id\n JOIN {oda13_inventory.related_entity} re ON re.product_id=p.id\n WHERE p.start_date<=t.creation_date AND (p.termination_date IS NULL OR t.creation_date<p.termination_date)\n), preferred AS (\n SELECT *,MIN(preference) OVER (PARTITION BY trouble_ticket_id) AS best_preference FROM eligible\n), candidates AS (\n SELECT trouble_ticket_id,related_entity_id,\n ROW_NUMBER() OVER (PARTITION BY trouble_ticket_id ORDER BY related_entity_id) AS choice_rank,\n COUNT(*) OVER (PARTITION BY trouble_ticket_id) AS choice_count,\n DENSE_RANK() OVER (ORDER BY trouble_ticket_id) AS event_rank\n FROM preferred WHERE preference=best_preference\n) SELECT trouble_ticket_id,related_entity_id FROM candidates\nWHERE choice_rank=1+((event_rank-1)*37)%choice_count",
+    "oda13_inventory.product_realizing_resource": "SELECT DISTINCT\n product_id,resource_id AS realizing_resource_id\n FROM {oda13_inventory.related_entity}\n WHERE product_id IS NOT NULL AND resource_id IS NOT NULL",
+    "oda13_inventory.product_place": "SELECT DISTINCT\n re.product_id,r.place_id\n FROM {oda13_inventory.related_entity} re\n JOIN {oda13_inventory.resource} r ON r.id=re.resource_id\n WHERE re.product_id IS NOT NULL AND r.place_id IS NOT NULL",
+    "oda13_inventory.service_problem_related_entity": "SELECT DISTINCT\n impacts.service_problem_id,re.id AS related_entity_id\n FROM {oda13_inventory.service_problem_affected_service} impacts\n JOIN {oda13_inventory.service_problem} sp ON sp.id=impacts.service_problem_id\n JOIN {oda13_inventory.related_entity} re ON re.service_id=impacts.affected_service_id\n JOIN {oda13_inventory.product} p ON p.id=re.product_id\n WHERE p.start_date<=sp.creation_date\n AND (p.termination_date IS NULL OR sp.creation_date<p.termination_date)",
+    "oda13_inventory.service_problem_trouble_ticket": "SELECT DISTINCT\n impacts.service_problem_id,t.id AS trouble_ticket_id\n FROM {oda13_inventory.service_problem_affected_service} impacts\n JOIN {oda13_inventory.service_problem} sp ON sp.id=impacts.service_problem_id\n JOIN {oda13_inventory.related_entity} re ON re.service_id=impacts.affected_service_id\n JOIN {oda13_inventory.trouble_ticket_related_entity} tre ON tre.related_entity_id=re.id\n JOIN {oda13_inventory.trouble_ticket} t ON t.id=tre.trouble_ticket_id\n WHERE sp.status NOT IN ('rejected','cancelled')\n AND t.creation_date>=sp.creation_date\n AND (sp.resolution_date IS NULL OR t.creation_date<=sp.resolution_date)",
+    "oda13_resource.resource_category_resource_specification": "SELECT rc.id AS resource_category_id,rs.id AS resource_specification_id\nFROM {oda13_inventory.resource_specification} rs\nJOIN {oda13_resource.resource_category} rc ON rc.name=CASE\n WHEN rs.name IN ('5G Radio Unit','SIM Card') THEN 'Mobile'\n WHEN rs.name IN ('Optical Line Terminal','Customer Premises Router','Fibre ONT') THEN 'Fixed'\n ELSE 'Shared Core' END",
+    "oda13_inventory.service_related_party": "SELECT DISTINCT re.service_id, crp.related_party_id FROM {oda13_inventory.related_entity} re JOIN {oda13_inventory.product} p ON p.id=re.product_id JOIN {oda13_inventory.customer_account} ca ON ca.account_id=p.billing_account_id JOIN {oda13_inventory.customer_related_party} crp ON crp.customer_id=ca.customer_id WHERE re.service_id IS NOT NULL",
+    "oda13_service_catalog.service_candidate_service_category": "SELECT c.id AS service_candidate_id, CASE ss.name WHEN 'Mobile Essential 5G' THEN 'CAT-MOBILE-CONNECT' WHEN 'Mobile Plus 5G' THEN 'CAT-MOBILE-CONNECT' WHEN 'Mobile Unlimited 5G' THEN 'CAT-MOBILE-CONNECT' WHEN 'Mobile Family 5G' THEN 'CAT-MOBILE-CONNECT' WHEN 'Fixed Fibre 100' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed Fibre 300' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed Fibre 1000' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed Fibre Premium' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed Wireless Home' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed Wireless Plus' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed DSL Essential' THEN 'CAT-FIXED-BROADBAND' WHEN 'Fixed Voice Home' THEN 'CAT-FIXED-VOICE' WHEN 'Business Mobile Essential' THEN 'CAT-MOBILE-CONNECT' WHEN 'Business Mobile Unlimited' THEN 'CAT-MOBILE-CONNECT' WHEN 'Business Fixed Fibre' THEN 'CAT-FIXED-BROADBAND' WHEN 'Business Dedicated Access' THEN 'CAT-FIXED-DEDICATED' WHEN 'IoT Mobile Connect' THEN 'CAT-IOT-CONNECT' WHEN 'IoT Mobile Fleet' THEN 'CAT-IOT-CONNECT' WHEN 'Mobile Roaming Add-on' THEN 'CAT-MOBILE-ADDON' WHEN 'Fixed Security Add-on' THEN 'CAT-FIXED-ADDON' END AS service_category_id FROM {oda13_service_catalog.service_candidate} c JOIN {oda13_inventory.service_specification} ss ON ss.id=c.service_specification_id",
+    "oda13_service_catalog.service_category_service_candidate": "SELECT service_category_id, service_candidate_id FROM {oda13_service_catalog.service_candidate_service_category}",
+    "oda13_service_catalog.service_catalog_service_category": "SELECT c.id AS service_catalog_id,s.id AS service_category_id FROM {oda13_service_catalog.service_catalog} c CROSS JOIN {oda13_service_catalog.service_category} s",
+    "oda13_service_catalog.service_category_child_service_category": "SELECT p.id AS service_category_id,c.id AS child_service_category_id FROM {oda13_service_catalog.service_category} c JOIN {oda13_service_catalog.service_category} p ON p.id=c.parent_id",
+    "oda13_engagement.receiver": "WITH messages AS (\n  SELECT id, send_time, 1 * (INSTR('0123456789ABCDEF', SUBSTR(id, -1, 1)) - 1) + 16 * (INSTR('0123456789ABCDEF', SUBSTR(id, -2, 1)) - 1) + 256 * (INSTR('0123456789ABCDEF', SUBSTR(id, -3, 1)) - 1) + 4096 * (INSTR('0123456789ABCDEF', SUBSTR(id, -4, 1)) - 1) + 65536 * (INSTR('0123456789ABCDEF', SUBSTR(id, -5, 1)) - 1) + 1048576 * (INSTR('0123456789ABCDEF', SUBSTR(id, -6, 1)) - 1) AS message_draw\n  FROM {oda13_engagement.communication_message}\n), eligible AS (\n  SELECT m.id AS message_id, m.message_draw, p.id AS product_id, c.id AS customer_id,\n    c.name, rp.id AS related_party_id,\n    ROW_NUMBER() OVER (PARTITION BY m.id, c.id ORDER BY p.id, rp.id) AS customer_holding\n  FROM messages m\n  JOIN {oda13_inventory.product} p ON p.start_date <= m.send_time\n    AND (p.termination_date IS NULL OR m.send_time < p.termination_date)\n  JOIN {oda13_inventory.customer_account} ca ON ca.account_id=p.billing_account_id\n  JOIN {oda13_inventory.customer} c ON c.id=ca.customer_id\n  JOIN {oda13_inventory.customer_related_party} cp ON cp.customer_id=c.id\n  JOIN {oda13_inventory.related_party} rp ON rp.id=cp.related_party_id\n    AND rp.party_id=c.engaged_party_id\n), opportunities AS (\n  SELECT * FROM eligible WHERE MOD(message_draw, 2)=0 OR customer_holding=1\n), recipients AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY message_id ORDER BY product_id, customer_id, related_party_id) AS recipient_number,\n    COUNT(*) OVER (PARTITION BY message_id) AS recipient_count\n  FROM opportunities\n)\nSELECT message_id AS id, message_id AS communication_message_id,\n  CAST(NULL AS STRING) AS app_user_id, CAST(NULL AS STRING) AS email,\n  CAST(NULL AS STRING) AS ip, name, related_party_id,\n  CAST(NULL AS STRING) AS phone_number\nFROM recipients\nWHERE recipient_number = 1 + MOD(CAST((message_draw - MOD(message_draw, 2))/2 AS BIGINT), recipient_count)",
+    "oda13_product_order.order_price": "SELECT CONCAT('ORDER-PRICE-',i.id) AS id,i.billing_account_id,\n 'Catalog charge for the ordered product' AS description, pop.name,\n p.id AS price_id,pop.price_type,pop.id AS product_offering_price_id,\n CASE WHEN pop.price_type='recurring' THEN 'month' ELSE NULL END AS recurring_charge_period,\n 'item' AS unit_of_measure\n FROM {oda13_product_order.product_order_item} i\n JOIN {oda13_inventory.product_offering} o ON o.id=i.product_offering_id\n JOIN {oda13_product_catalog.product_offering_price} pop ON pop.name=o.name\n JOIN {oda13_product_catalog.price} p ON p.id=CONCAT('CATALOG-',pop.id)",
+    "oda13_product_order.product_order_item_item_total_price": "SELECT i.id AS product_order_item_id,p.id AS item_total_price_id FROM {oda13_product_order.product_order_item} i JOIN {oda13_product_order.order_price} p ON p.id=CONCAT('ORDER-PRICE-',i.id)",
+    "oda13_product_order.product_order_item_item_price": "SELECT i.id AS product_order_item_id,p.id AS item_price_id FROM {oda13_product_order.product_order_item} i JOIN {oda13_product_order.order_price} p ON p.id=CONCAT('ORDER-PRICE-',i.id)",
+    "oda13_product_order.product_order_order_total_price": "SELECT i.product_order_id,p.id AS order_total_price_id FROM {oda13_product_order.product_order_item} i JOIN {oda13_product_order.order_price} p ON p.id=CONCAT('ORDER-PRICE-',i.id)",
+    "oda13_product_order.order_price_price_alteration": "SELECT p.id AS order_price_id,a.id AS price_alteration_id FROM {oda13_product_order.order_price} p CROSS JOIN {oda13_product_catalog.price_alteration} a WHERE 1=0",
+    "oda13_party.individual_credit_rating": "SELECT i.id AS individual_id,r.credit_rating_id\nFROM {oda13_party.party_credit_rating} r\nJOIN {oda13_inventory.individual} i ON i.id=r.party_id",
+    "oda13_party.organization_credit_rating": "SELECT o.id AS organization_id,r.credit_rating_id\nFROM {oda13_party.party_credit_rating} r\nJOIN {oda13_inventory.organization} o ON o.id=r.party_id",
+    "oda13_inventory.service_supporting_resource": "WITH services AS (\n SELECT id,service_type,ROW_NUMBER() OVER (PARTITION BY service_type ORDER BY id) AS position\n FROM {oda13_inventory.service}\n WHERE category='CustomerFacingService' AND start_date<=({end} || ' 23:59:59')\n AND (end_date IS NULL OR end_date>({end} || ' 23:59:59'))\n), equipment AS (\n SELECT r.id,CASE WHEN r.resource_specification_id='RESO-00' THEN 'radio'\n WHEN r.resource_specification_id IN ('RESO-01','RESO-04','RESO-05') THEN 'fixed'\n ELSE 'core' END AS pool\n FROM {oda13_inventory.resource} r\n JOIN {oda13_inventory.physical_resource} p ON p.id=r.id\n WHERE r.resource_specification_id IN ('RESO-00','RESO-01','RESO-02','RESO-03','RESO-04','RESO-05')\n AND r.start_operating_date<=({end} || ' 23:59:59')\n AND (r.end_operating_date IS NULL OR r.end_operating_date>({end} || ' 23:59:59'))\n), numbered AS (\n SELECT id,pool,ROW_NUMBER() OVER (PARTITION BY pool ORDER BY id) AS position,\n COUNT(*) OVER (PARTITION BY pool) AS supply FROM equipment\n)\nSELECT s.id AS service_id,e.id AS supporting_resource_id FROM services s JOIN numbered e\nON (e.pool='core' OR e.pool=CASE WHEN s.service_type='fixed' THEN 'fixed' ELSE 'radio' END)\nAND e.position=1+((s.position-1)%e.supply)",
+    "oda13_service_order.service_order_related_party": "SELECT DISTINCT oi.service_order_id,srp.related_party_id\nFROM {oda13_service_order.service_order_item} oi\nJOIN {oda13_inventory.service_related_party} srp ON srp.service_id=oi.service_id",
+    "oda13_engagement.appointment_related_party": "WITH linked AS (\n SELECT DISTINCT oi.appointment_id,srp.related_party_id\n FROM {oda13_service_order.service_order_item} oi\n JOIN {oda13_inventory.service_related_party} srp ON srp.service_id=oi.service_id\n WHERE oi.appointment_id IS NOT NULL\n), standalone AS (\n SELECT a.id,a.creation_date,ROW_NUMBER() OVER (ORDER BY a.id) AS position\n FROM {oda13_engagement.appointment} a\n LEFT JOIN linked l ON l.appointment_id=a.id WHERE l.appointment_id IS NULL\n), eligible AS (\n SELECT DISTINCT a.id AS appointment_id,crp.related_party_id\n FROM standalone a JOIN {oda13_inventory.product} p ON p.start_date<=a.creation_date\n AND (p.termination_date IS NULL OR p.termination_date>a.creation_date)\n JOIN {oda13_inventory.customer_account} ca ON ca.account_id=p.billing_account_id\n JOIN {oda13_inventory.customer_related_party} crp ON crp.customer_id=ca.customer_id\n), numbered AS (\n SELECT appointment_id,related_party_id,ROW_NUMBER() OVER (PARTITION BY appointment_id ORDER BY related_party_id) AS position,\n COUNT(*) OVER (PARTITION BY appointment_id) AS supply FROM eligible\n)\nSELECT appointment_id,related_party_id FROM linked\nUNION ALL\nSELECT a.id AS appointment_id,n.related_party_id FROM standalone a JOIN numbered n\nON n.appointment_id=a.id AND n.position=1+((a.position-1)%n.supply)"
+  },
+  "associated_followups": [
+    {
+      "source": {
+        "table": "oda13_product_order.quote",
+        "time": "quote_date",
+        "association": "oda13_product_order.quote_related_party",
+        "event": "quote_id",
+        "identity": "related_party_id.party_id"
+      },
+      "target": {
+        "table": "oda13_product_order.product_order",
+        "time": "creation_date",
+        "column": "billing_account_id",
+        "association": "oda13_account_billing.billing_account_related_party",
+        "owner": "billing_account_id",
+        "identity": "related_party_id.party_id"
+      },
+      "bridge": {
+        "table": "oda13_product_order.product_order_quote",
+        "source": "quote_id",
+        "target": "product_order_id"
+      },
+      "source_outcome": {
+        "status": "state",
+        "converted": "accepted",
+        "time": "effective_quote_completion_date"
+      },
+      "share": 0.45,
+      "after_hours": [
+        24,
+        120
+      ]
+    },
+    {
+      "source": {
+        "table": "oda13_preorder.product_offering_qualification",
+        "time": "product_offering_qualification_date",
+        "association": "oda13_preorder.product_offering_qualification_related_party",
+        "event": "product_offering_qualification_id",
+        "identity": "related_party_id.party_id"
+      },
+      "target": {
+        "table": "oda13_product_order.product_order",
+        "time": "creation_date",
+        "column": "billing_account_id",
+        "association": "oda13_account_billing.billing_account_related_party",
+        "owner": "billing_account_id",
+        "identity": "related_party_id.party_id"
+      },
+      "bridge": {
+        "table": "oda13_product_order.product_order_product_offering_qualification",
+        "source": "product_offering_qualification_id",
+        "target": "product_order_id"
+      },
+      "share": 0.55,
+      "after_hours": [
+        24,
+        168
+      ],
+      "on_missing_account": "skip"
+    }
+  ],
+  "record_attachments": [
+    {
+      "table": "oda13_inventory.product",
+      "owner": "billing_account_id",
+      "time": "start_date",
+      "end": "termination_date",
+      "bridge": {
+        "table": "oda13_inventory.product_child_product",
+        "parent": "parent_product_id",
+        "child": "child_product_id"
+      },
+      "rules": [
+        {
+          "where": {
+            "product_offering_id": [
+              "OFF-00",
+              "OFF-01",
+              "OFF-02",
+              "OFF-03",
+              "OFF-12",
+              "OFF-13"
+            ]
+          },
+          "share": 0.32,
+          "after_hours": [
+            24,
+            720
+          ],
+          "preset": {
+            "product_offering_id": "OFF-18",
+            "product_specification_id": "SPEC-OFF-18",
+            "name": "Mobile Roaming Add-on",
+            "is_bundle": false
+          }
+        },
+        {
+          "where": {
+            "product_offering_id": [
+              "OFF-04",
+              "OFF-05",
+              "OFF-06",
+              "OFF-07",
+              "OFF-08",
+              "OFF-09",
+              "OFF-10",
+              "OFF-11",
+              "OFF-14"
+            ]
+          },
+          "share": 0.18,
+          "after_hours": [
+            24,
+            720
+          ],
+          "preset": {
+            "product_offering_id": "OFF-19",
+            "product_specification_id": "SPEC-OFF-19",
+            "name": "Fixed Security Add-on",
+            "is_bundle": false
+          }
+        }
+      ]
+    }
+  ],
+  "associated_references": [
+    {
+      "table": "oda13_inventory.related_entity",
+      "column": "customer_id",
+      "coverage": "undated",
+      "context": {
+        "path": "product_id.billing_account_id",
+        "association": "oda13_inventory.customer_account",
+        "owner": "account_id",
+        "identity": "customer_id"
+      },
+      "reference": {
+        "association": "oda13_inventory.customer_account",
+        "owner": "customer_id",
+        "identity": "customer_id"
+      }
+    },
+    {
+      "table": "oda13_usage.adjust_balance",
+      "column": "requestor_id",
+      "context": {
+        "path": "product_id.billing_account_id",
+        "association": "oda13_account_billing.account_related_party",
+        "owner": "account_id",
+        "identity": "related_party_id"
+      },
+      "reference": {
+        "association": "oda13_account_billing.account_related_party",
+        "owner": "related_party_id",
+        "identity": "related_party_id"
+      },
+      "coverage": "instant"
+    }
+  ],
+  "encoded_temporals": {
+    "oda13_inventory.service": [
+      {
+        "column": "service_date",
+        "format": "iso8601",
+        "start": "start_date"
+      }
+    ],
+    "oda13_iot_ai.iot_service": [
+      {
+        "column": "service_date",
+        "format": "iso8601",
+        "start": "start_date"
+      }
+    ],
+    "oda13_iot_ai.ai_model": [
+      {
+        "column": "service_date",
+        "format": "iso8601",
+        "start": "start_date"
+      }
+    ],
+    "oda13_engagement.party_interaction": [
+      {
+        "column": "interaction_date",
+        "format": "time_period",
+        "start": "creation_date",
+        "end": "last_update"
+      }
+    ],
+    "oda13_engagement.interaction_item": [
+      {
+        "column": "item_date",
+        "format": "time_period",
+        "start": "creation_date",
+        "end": "last_update"
+      }
+    ],
+    "oda13_assurance.work_log": [
+      {
+        "column": "last_update_date_time",
+        "format": "iso8601",
+        "start": "create_date_time"
+      }
+    ]
+  },
+  "contained_references": [
+    {
+      "parent": "oda13_logistics.shipping_order",
+      "table": "oda13_inventory.related_party",
+      "links": "oda13_logistics.shipping_order_related_party",
+      "parent_column": "shipping_order_id",
+      "reference_column": "related_party_id",
+      "identity_column": "party_id",
+      "preset": {
+        "party_role_id": null,
+        "role": "standard"
+      },
+      "context": {
+        "path": "product_order_id.billing_account_id",
+        "association": "oda13_account_billing.billing_account_related_party",
+        "owner": "billing_account_id",
+        "identity": "related_party_id.party_id"
+      }
+    }
+  ]
+}

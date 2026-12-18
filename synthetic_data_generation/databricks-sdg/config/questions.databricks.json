@@ -1,0 +1,1 @@
+{"provider": "databricks", "generator": "databricks-claude-sonnet-5-5", "sql_agent": "databricks-claude-sonnet-5-5", "judges": ["databricks-gpt-5-5", "databricks-gemini-3-5-flash"], "embedding": "databricks-qwen3-embedding-0-6b"}

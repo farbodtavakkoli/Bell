@@ -1,0 +1,17 @@
+{
+  "baseline_behaviors_sha256": "00a570bc606790b9a136b488583bef6f6a08f366ae9d8fa306e8e10bf8a4c71b",
+  "cases": {
+    "shared_changes": {
+      "rows": 4,
+      "sha256": "894d161c2095cc7e3ca963a14dfe9d176e15db4c593a8b5b49568f6e5e445559"
+    },
+    "shared_preferences": {
+      "rows": 10,
+      "sha256": "c5970a033d3939c5597b6db7f8c2a735dacb1e238b8adf4dc3480ee0546c55ab"
+    },
+    "shared_metadata": {
+      "rows": 3,
+      "sha256": "bf7ff53aa4f3189c11519e60cae847d75ac5c63265666674ff8989e3074a6d71"
+    }
+  }
+}

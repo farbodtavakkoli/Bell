@@ -1,0 +1,18 @@
+{
+  "source_version": "1.3",
+  "tables": 1336,
+  "columns": 5978,
+  "foreign_keys": 2130,
+  "alternate_unique_keys": 260,
+  "source_checks": 144,
+  "source_package_sha256": "ae509439671b81788f0eb9b87b813209c371a790efa9a79b0e4d6e73f6245edb",
+  "source_files": {
+    "schema.databricks.sql": "cefe39d5499dfedb4a9858b2fb899da1e15b4cadfaf4d4f2a2e366e45e7c2311",
+    "schema.postgres.sql": "66d08478717c0d0807b1184010ce10c6ba8e72fbfdf9a59a11e688f54afb57db",
+    "schema.sqlite.sql": "70e1c6370bb9acc65a14c641d982ecc6ac9fa6ae94603e01d4fe7b214164914d",
+    "ossie/ontology.yaml.semantic_model.yaml": "db87497e7a7b4b87f9298a544d0ef691e6aa8529dac3d5426e9e97a234c26919",
+    "ossie/ontology.yaml": "c72dffee78565f8a2cc2ead4ac321bb2931f64664460f872a57586cc18a12c43",
+    "ossie/ontology.yaml.mapping.yaml": "16a39006361601f7639b2bfcfe53080528aa7849f484e4c8144000760ffdb45e",
+    "ossie/NOTICE.md": "2d5d906a2bac2bc6654b5b6a6b64a6afbc4661ec53e43f650cad3fbdd7fa1599"
+  }
+}

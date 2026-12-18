@@ -1,0 +1,513 @@
+{
+  "source": "Realistic Telco Schemas and Text2SQL Evaluation",
+  "tables": [
+    {
+      "table": "commercial.party",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.individual",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.organization",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.party_role",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.contact_medium",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.customer",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.customer_account",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.billing_account",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.product_offering",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.product_specification",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.product",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.product_order",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.product_order_item",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.product_price",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.quote",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.campaign",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.lead",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.opportunity",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "commercial.sales_channel",
+      "section": "1.1 Commercial schema"
+    },
+    {
+      "table": "service.service",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_specification",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_characteristic",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_relationship",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.customer_facing_service",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.resource_facing_service",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_order",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_order_item",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_activation_task",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_problem",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_quality_measurement",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_degradation_event",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_hierarchy",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "service.service_dependency",
+      "section": "1.2 Service schema"
+    },
+    {
+      "table": "network.site",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.building",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.room",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.rack",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.shelf",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.slot",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.port",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.card",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.equipment",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.mobile_core_node",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.gnb",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.enodeb",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.sector",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.carrier",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.nr_cell",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.lte_cell",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.sim",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.imei",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.msisdn",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.olt",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.ont",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.dslam",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.splitter",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.access_node",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.router",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.switch",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.interface",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.circuit",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.link",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.cluster",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.host",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.virtual_machine",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.container",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "network.kubernetes_node",
+      "section": "1.3 Network and resource schemas"
+    },
+    {
+      "table": "operations.alarm",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.incident",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.major_incident",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.problem",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.root_cause",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.work_order",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.technician",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.appointment",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.field_visit",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.trouble_ticket",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.customer_interaction",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.nps_survey",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.fraud_case",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.credit_risk_profile",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "operations.sim_swap_event",
+      "section": "1.4 Operations schema"
+    },
+    {
+      "table": "usage.usage_record",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "usage.data_session",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "usage.voice_call_detail",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "usage.message_detail",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "usage.roaming_event",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "charging.rating_event",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "charging.balance",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "charging.balance_transaction",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "billing.customer_bill",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "billing.bill_item",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "billing.payment",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "billing.adjustment",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "revenue_assurance.reconciliation_result",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "revenue_assurance.leakage_case",
+      "section": "1.5 Usage, billing and revenue assurance"
+    },
+    {
+      "table": "intent.intent",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "intent.intent_target",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "intent.intent_goal",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "intent.intent_constraint",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "intent.intent_execution",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "intent.intent_outcome",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "policy.policy",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "policy.policy_rule",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "policy.policy_decision",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "policy.policy_exception",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "automation.automation_workflow",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "automation.automation_action",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "automation.closed_loop",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "automation.decision_record",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "ai.model",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "ai.model_version",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "ai.model_inference",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "ai.feature",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "ai.prediction",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "ai.recommendation",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent_role",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent_task",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent_memory",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent_interaction",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent_decision",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "agentic.agent_handover",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "knowledge.knowledge_object",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "knowledge.knowledge_source",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "knowledge.knowledge_relationship",
+      "section": "1.6 Autonomous and AI-native schemas"
+    },
+    {
+      "table": "knowledge.knowledge_evidence",
+      "section": "1.6 Autonomous and AI-native schemas"
+    }
+  ]
+}

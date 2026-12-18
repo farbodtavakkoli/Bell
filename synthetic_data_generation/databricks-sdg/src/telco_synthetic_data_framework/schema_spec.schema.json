@@ -1,0 +1,723 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telco-synth/specs/schema_spec.schema.json",
+  "title": "Schema spec",
+  "description": "The target schema the framework generates into: tables, columns, keys, column roles and plain-English rules. Produced once at intake (from DDL, an existing catalog, or a description) and reviewed before generation.",
+  "type": "object",
+  "required": [
+    "spec_version",
+    "name",
+    "tables"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {
+      "const": "1.0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "description": "Where the spec came from, for provenance.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "ddl",
+            "catalog",
+            "description",
+            "manual"
+          ]
+        },
+        "reference": {
+          "type": "string"
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/table"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "description": "Business rules beyond keys and types, written in plain English. An agent compiles each to SQL that returns violating rows; a person approves it once.",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "disabled_checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of inferred checks a reviewer has switched off, each with a note in rules or the review log."
+    },
+    "check_exceptions": {
+      "type": "array",
+      "description": "Rows a check allows because they are realistic for this business. The condition uses c.<column> for reference and lifecycle checks.",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "where",
+          "reason"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "generation": {
+      "type": "object",
+      "description": "Optional reusable schema-specific generation defaults, copied into drafted world and binding settings.",
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "type": "object"
+        },
+        "volumes": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "table": {
+      "type": "object",
+      "required": [
+        "name",
+        "columns"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$",
+          "description": "schema.table, or table"
+        },
+        "description": {
+          "type": "string"
+        },
+        "grain": {
+          "type": "string",
+          "description": "What one row is, e.g. 'one row per invoice'"
+        },
+        "concept": {
+          "type": "string",
+          "description": "Telco concept the table is bound to (filled in at the bind step)"
+        },
+        "primary_key": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "foreign_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/foreign_key"
+          }
+        },
+        "temporal_order": {
+          "type": "array",
+          "description": "Pairs of columns where the first must not be later than the second",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "unique_keys": {
+          "type": "array",
+          "description": "Other columns whose values are unique (alternate keys), usable as foreign-key targets",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "characteristics": {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "description": "For a characteristic definition table (name/value pairs per specification): the characteristics each specification has. Value tables that reference this table get one row per characteristic of each product or service on that specification.",
+          "properties": {
+            "by": {
+              "type": "string",
+              "description": "Column of the specification row that 'for' lists values of (product_line)"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "values"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "for": {
+                    "type": "array",
+                    "description": "Specifications this characteristic applies to, by their 'by' value"
+                  },
+                  "value_type": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1
+                  },
+                  "weights": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "ordered": {
+                    "type": "boolean",
+                    "description": "Values run from lowest to highest and rise with the plan's price (speed tiers)"
+                  },
+                  "per_instance": {
+                    "type": "boolean",
+                    "description": "Each product picks its own value; otherwise every product on one plan shares it"
+                  },
+                  "configurable": {
+                    "type": "boolean"
+                  },
+                  "default": {}
+                }
+              }
+            }
+          }
+        },
+        "shared_reference": {
+          "type": "boolean",
+          "description": "Rows can be referenced across owners. Disable inferred reverse ownership restrictions while preserving explicit anchor relationships and lifetimes."
+        },
+        "contract_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "signed", "actual_end", "months", "auto_renew", "status", "current_start", "scheduled_end", "active_values", "policy"],
+          "properties": {
+            "start": {"type": "string"},
+            "signed": {"type": "string"},
+            "actual_end": {"type": "string"},
+            "months": {"type": "string"},
+            "auto_renew": {"type": "string"},
+            "status": {"type": "string"},
+            "current_start": {"type": "string"},
+            "scheduled_end": {"type": "string"},
+            "active_values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+            "policy": {"const": "automatic_at_boundary"}
+          }
+        },
+        "completion_independent_of": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Referenced events whose completion does not end this process. Start-time checks still apply."
+        },
+        "lifecycle_states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["done", "abandoned"],
+          "properties": {
+            "done": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "abandoned": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+          }
+        },
+        "end_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of rows that have ended at some time since they started, not only inside the window (a marketing consent later withdrawn)."
+        },
+        "reopen_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "For a status history: the share of resolved parents that were reopened once (resolved, back in progress, resolved again)."
+        },
+        "durations": {
+          "type": "object",
+          "required": [
+            "by",
+            "hours"
+          ],
+          "additionalProperties": false,
+          "description": "How long rows last by a category: {\"by\": \"severity\", \"hours\": {\"sev1\": [4, 30], \"sev4\": [0.5, 3]}}. Only rows that have ended change.",
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "hours": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/pair"
+              }
+            },
+            "scale": {
+              "type": "object",
+              "description": "Multiply the duration by a factor per value of another category: {\"by\": \"severity\", \"factors\": {\"sev1\": 0.5}}."
+            }
+          }
+        },
+        "one_of": {
+          "type": "array",
+          "description": "References of which a row has exactly one: [{\"columns\": [\"radio_cell_id\", \"access_node_id\"], \"weights\": [0.6, 0.4]}]. Rows under the same parent take the same one.",
+          "items": {
+            "type": "object",
+            "required": [
+              "columns"
+            ],
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2
+              },
+              "weights": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "expiry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "status",
+            "expired",
+            "open_values"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "expired": {
+              "type": "string"
+            },
+            "open_values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reporting_intervals": {
+          "type": "array",
+          "description": "Coverage periods with explicit public relationship bounds, independent of lifecycle closure.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "duration_days",
+              "within"
+            ],
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "duration_days": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "within": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "string"
+                    },
+                    "end": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^(string|int|long|double|boolean|date|timestamp|decimal\\(\\d+,\\s*\\d+\\))$"
+        },
+        "nullable": {
+          "type": "boolean",
+          "default": true
+        },
+        "role": {
+          "enum": [
+            "identifier",
+            "foreign_key",
+            "created_at",
+            "event_time",
+            "start_time",
+            "end_time",
+            "planned_end",
+            "event_date",
+            "ingested_at",
+            "amount",
+            "quantity",
+            "rate",
+            "duration",
+            "measure",
+            "status",
+            "category",
+            "flag",
+            "name",
+            "text",
+            "email",
+            "phone",
+            "address",
+            "geo",
+            "other"
+          ],
+          "description": "What the column means; drives generation and which checks apply"
+        },
+        "description": {
+          "type": "string"
+        },
+        "allowed_values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "value_weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Relative frequency of each allowed value, e.g. {\"broadband\": 6, \"tv\": 3, \"home_phone\": 1}; values not listed keep the default weight"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "description": "e.g. USD, GB, minutes"
+        },
+        "null_when": {
+          "type": "object",
+          "description": "Leave this column empty on rows whose other columns have these values: {column: [values]} (arrived_at is empty on failed appointments).",
+          "additionalProperties": {
+            "type": "array"
+          }
+        },
+        "null_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of rows where this optional reference or column is empty (a trade-in device on 30% of installment plans: null_share 0.7)."
+        },
+        "different_from": {
+          "type": "string",
+          "description": "For a single-column foreign key, select a different referenced row from the one in this other foreign-key column. Both must reference the same table and key."
+        },
+        "ranges": {
+          "type": "object",
+          "required": [
+            "by",
+            "values"
+          ],
+          "additionalProperties": false,
+          "description": "Usual range of a number by a category of the row, or of a row it references ('fk_column.column'): {\"by\": \"metric\", \"values\": {\"availability_pct\": [99.5, 99.99]}}.",
+          "properties": {
+            "by": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ],
+              "description": "A column or path; or two of them, with values keyed \"first|second\" and falling back to the first alone."
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "set_when": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array"
+          },
+          "description": "For a reference to the same table (parent_product_id): only rows with these values have one, {column or 'fk_column.column': [values]} (add-on products)."
+        },
+        "target_when": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array"
+          },
+          "description": "For a reference to the same table: the rows it may point at (a plan, not another add-on)."
+        },
+        "weights_by": {
+          "type": "object",
+          "required": [
+            "by",
+            "values"
+          ],
+          "additionalProperties": false,
+          "description": "Value weights by a category of the row, or of a row it references (a path of fk columns): {\"by\": \"survey_type\", \"values\": {\"csat\": {\"1\": 0.06, \"5\": 0.35}}}. For category and small integer columns, not status columns.",
+          "properties": {
+            "by": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ],
+              "description": "A column or path; or two of them, with values keyed \"first|second\" and falling back to the first alone."
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "offset": {
+          "type": "object",
+          "required": [
+            "from"
+          ],
+          "additionalProperties": false,
+          "description": "This time relative to another time column of the row: {\"from\": \"slot_start\", \"minutes\": [-10, 25], \"tail\": {\"share\": 0.12, \"minutes\": [31, 120]}}; \"hours\" or \"days\" instead of \"minutes\".",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "minutes": {
+              "$ref": "#/$defs/pair"
+            },
+            "hours": {
+              "$ref": "#/$defs/pair"
+            },
+            "days": {
+              "$ref": "#/$defs/pair"
+            },
+            "tail": {
+              "type": "object",
+              "required": [
+                "share"
+              ],
+              "properties": {
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "minutes": {
+                  "$ref": "#/$defs/pair"
+                },
+                "hours": {
+                  "$ref": "#/$defs/pair"
+                },
+                "days": {
+                  "$ref": "#/$defs/pair"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "foreign_key": {
+      "type": "object",
+      "required": [
+        "columns",
+        "references_table",
+        "references_columns"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "references_table": {
+          "type": "string"
+        },
+        "references_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "inferred": {
+          "type": "boolean",
+          "description": "true when matched by name rather than declared"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Business meaning of this relationship, including the event or observation stage it links. Analytical context only; does not change key validation or generation."
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sql": {
+          "type": "string",
+          "description": "SELECT returning violating rows; tables written as {table:schema.name}"
+        },
+        "approved": {
+          "type": "boolean",
+          "default": false
+        },
+        "severity": {
+          "enum": [
+            "hard",
+            "warn"
+          ],
+          "default": "hard"
+        }
+      }
+    },
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

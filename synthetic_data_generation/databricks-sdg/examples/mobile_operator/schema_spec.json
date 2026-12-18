@@ -1,0 +1,693 @@
+{
+  "spec_version": "1.0",
+  "name": "mobile_operator",
+  "description": "A national mobile operator serving consumers, small businesses and a few enterprise accounts. Customers hold one or more lines on prepaid or postpaid tariff plans with monthly data allowances; postpaid lines are billed monthly with recurring, usage, roaming, discount and tax lines and paid by direct debit, card, bank transfer or voucher. The radio network is a mix of 4G and 5G cell sites; customers contact care through the call centre, app, stores and chat.",
+  "source": {
+    "kind": "ddl",
+    "reference": "10 CREATE TABLE statements"
+  },
+  "tables": [
+    {
+      "name": "crm.subscriber",
+      "columns": [
+        {
+          "name": "subscriber_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true,
+          "role": "email"
+        },
+        {
+          "name": "date_of_birth",
+          "type": "date",
+          "nullable": true,
+          "role": "event_date"
+        },
+        {
+          "name": "segment",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "consumer",
+            "small_business",
+            "enterprise"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "home_region",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "active",
+            "suspended",
+            "closed"
+          ],
+          "role": "status"
+        }
+      ],
+      "description": "One row per person or business holding an account",
+      "primary_key": [
+        "subscriber_id"
+      ]
+    },
+    {
+      "name": "product.tariff_plan",
+      "columns": [
+        {
+          "name": "plan_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "plan_name",
+          "type": "string",
+          "nullable": false,
+          "role": "name"
+        },
+        {
+          "name": "plan_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "prepaid",
+            "postpaid"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "monthly_fee",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "data_allowance_gb",
+          "type": "double",
+          "nullable": true,
+          "role": "measure"
+        },
+        {
+          "name": "launched_date",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "retired_date",
+          "type": "date",
+          "nullable": true,
+          "role": "end_time"
+        }
+      ],
+      "primary_key": [
+        "plan_id"
+      ],
+      "temporal_order": [
+        [
+          "launched_date",
+          "retired_date"
+        ]
+      ]
+    },
+    {
+      "name": "product.subscription",
+      "columns": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "subscriber_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "plan_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "msisdn",
+          "type": "string",
+          "nullable": false,
+          "role": "phone"
+        },
+        {
+          "name": "activated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "start_time"
+        },
+        {
+          "name": "terminated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "active",
+            "suspended",
+            "terminated"
+          ],
+          "role": "status"
+        }
+      ],
+      "primary_key": [
+        "subscription_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscriber_id"
+          ],
+          "references_table": "crm.subscriber",
+          "references_columns": [
+            "subscriber_id"
+          ]
+        },
+        {
+          "columns": [
+            "plan_id"
+          ],
+          "references_table": "product.tariff_plan",
+          "references_columns": [
+            "plan_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "activated_at",
+          "terminated_at"
+        ]
+      ]
+    },
+    {
+      "name": "network.sim_card",
+      "columns": [
+        {
+          "name": "iccid",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "imsi",
+          "type": "string",
+          "nullable": false,
+          "role": "other"
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "sim_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "physical",
+            "esim"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "iccid"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscription_id"
+          ],
+          "references_table": "product.subscription",
+          "references_columns": [
+            "subscription_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "network.cell_site",
+      "columns": [
+        {
+          "name": "cell_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": false,
+          "role": "category"
+        },
+        {
+          "name": "technology",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "4G",
+            "5G"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "latitude",
+          "type": "double",
+          "nullable": false,
+          "role": "geo"
+        },
+        {
+          "name": "longitude",
+          "type": "double",
+          "nullable": false,
+          "role": "geo"
+        },
+        {
+          "name": "commissioned_date",
+          "type": "date",
+          "nullable": false,
+          "role": "start_time"
+        }
+      ],
+      "primary_key": [
+        "cell_id"
+      ]
+    },
+    {
+      "name": "usage.usage_event",
+      "columns": [
+        {
+          "name": "usage_event_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "cell_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "event_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "voice",
+            "sms",
+            "data"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "event_time"
+        },
+        {
+          "name": "duration_seconds",
+          "type": "int",
+          "nullable": true,
+          "minimum": 0,
+          "role": "duration"
+        },
+        {
+          "name": "data_mb",
+          "type": "double",
+          "nullable": true,
+          "minimum": 0,
+          "role": "measure"
+        },
+        {
+          "name": "roaming",
+          "type": "boolean",
+          "nullable": false,
+          "role": "flag"
+        }
+      ],
+      "primary_key": [
+        "usage_event_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscription_id"
+          ],
+          "references_table": "product.subscription",
+          "references_columns": [
+            "subscription_id"
+          ]
+        },
+        {
+          "columns": [
+            "cell_id"
+          ],
+          "references_table": "network.cell_site",
+          "references_columns": [
+            "cell_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "billing.bill",
+      "columns": [
+        {
+          "name": "bill_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "subscriber_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "issued_date",
+          "type": "date",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": false,
+          "role": "event_date"
+        },
+        {
+          "name": "total_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        }
+      ],
+      "primary_key": [
+        "bill_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscriber_id"
+          ],
+          "references_table": "crm.subscriber",
+          "references_columns": [
+            "subscriber_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "period_start",
+          "period_end"
+        ],
+        [
+          "issued_date",
+          "due_date"
+        ]
+      ]
+    },
+    {
+      "name": "billing.bill_line",
+      "columns": [
+        {
+          "name": "bill_line_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "bill_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "line_type",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "recurring",
+            "usage",
+            "roaming",
+            "discount",
+            "tax"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "line_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "role": "amount"
+        }
+      ],
+      "primary_key": [
+        "bill_line_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "bill_id"
+          ],
+          "references_table": "billing.bill",
+          "references_columns": [
+            "bill_id"
+          ]
+        },
+        {
+          "columns": [
+            "subscription_id"
+          ],
+          "references_table": "product.subscription",
+          "references_columns": [
+            "subscription_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "billing.payment",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "bill_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "event_time"
+        },
+        {
+          "name": "paid_amount",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "minimum": 0,
+          "role": "amount"
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "direct_debit",
+            "card",
+            "bank_transfer",
+            "voucher"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "payment_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "bill_id"
+          ],
+          "references_table": "billing.bill",
+          "references_columns": [
+            "bill_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "care.support_ticket",
+      "columns": [
+        {
+          "name": "ticket_id",
+          "type": "string",
+          "nullable": false,
+          "role": "identifier"
+        },
+        {
+          "name": "subscriber_id",
+          "type": "string",
+          "nullable": false,
+          "role": "foreign_key"
+        },
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "nullable": true,
+          "role": "foreign_key"
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamp",
+          "nullable": false,
+          "role": "created_at"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp",
+          "nullable": true,
+          "role": "end_time"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "billing",
+            "coverage",
+            "device",
+            "plan_change",
+            "other"
+          ],
+          "role": "category"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "nullable": false,
+          "allowed_values": [
+            "call_center",
+            "app",
+            "store",
+            "chat"
+          ],
+          "role": "category"
+        }
+      ],
+      "primary_key": [
+        "ticket_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subscriber_id"
+          ],
+          "references_table": "crm.subscriber",
+          "references_columns": [
+            "subscriber_id"
+          ]
+        },
+        {
+          "columns": [
+            "subscription_id"
+          ],
+          "references_table": "product.subscription",
+          "references_columns": [
+            "subscription_id"
+          ]
+        }
+      ],
+      "temporal_order": [
+        [
+          "opened_at",
+          "resolved_at"
+        ]
+      ]
+    }
+  ],
+  "rules": []
+}

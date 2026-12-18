@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "check_id": "fk:network.msisdn.allocation_product_id->commercial.product",
+      "kind": "foreign_key",
+      "table": "network.msisdn",
+      "severity": "hard",
+      "inferred": false,
+      "description": "every network.msisdn.allocation_product_id exists in commercial.product",
+      "sql": "SELECT count(*) AS violations FROM `network.msisdn` c WHERE c.`allocation_product_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.product` p WHERE p.`product_id` = c.`allocation_product_id`)",
+      "sample_sql": "SELECT c.`allocation_product_id` FROM `network.msisdn` c WHERE c.`allocation_product_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.product` p WHERE p.`product_id` = c.`allocation_product_id`) LIMIT 5"
+    },
+    {
+      "check_id": "after_parent:network.msisdn.assigned_at>=commercial.product.start_date",
+      "kind": "lifecycle",
+      "table": "network.msisdn",
+      "severity": "hard",
+      "inferred": true,
+      "description": "network.msisdn.assigned_at is not before its commercial.product.start_date",
+      "sql": "SELECT count(*) AS violations FROM `network.msisdn` c JOIN `commercial.product` p ON p.`product_id` = c.`allocation_product_id` WHERE c.`assigned_at` < p.`start_date`",
+      "sample_sql": null
+    },
+    {
+      "check_id": "before_parent_end:network.msisdn.assigned_at<=commercial.product.termination_date",
+      "kind": "lifecycle",
+      "table": "network.msisdn",
+      "severity": "hard",
+      "inferred": true,
+      "description": "no network.msisdn after its commercial.product.termination_date",
+      "sql": "SELECT count(*) AS violations FROM `network.msisdn` c JOIN `commercial.product` p ON p.`product_id` = c.`allocation_product_id` WHERE p.`termination_date` IS NOT NULL AND c.`assigned_at` > p.`termination_date`",
+      "sample_sql": null
+    },
+    {
+      "check_id": "fk:network.number_portability_request.source_service_order_item_id->service.service_order_item",
+      "kind": "foreign_key",
+      "table": "network.number_portability_request",
+      "severity": "hard",
+      "inferred": false,
+      "description": "every network.number_portability_request.source_service_order_item_id exists in service.service_order_item",
+      "sql": "SELECT count(*) AS violations FROM `network.number_portability_request` c WHERE c.`source_service_order_item_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `service.service_order_item` p WHERE p.`service_order_item_id` = c.`source_service_order_item_id`)",
+      "sample_sql": "SELECT c.`source_service_order_item_id` FROM `network.number_portability_request` c WHERE c.`source_service_order_item_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `service.service_order_item` p WHERE p.`service_order_item_id` = c.`source_service_order_item_id`) LIMIT 5"
+    },
+    {
+      "check_id": "before_parent_end:network.number_portability_request.requested_at<=service.service_order_item.completed_at",
+      "kind": "lifecycle",
+      "table": "network.number_portability_request",
+      "severity": "hard",
+      "inferred": true,
+      "description": "no network.number_portability_request after its service.service_order_item.completed_at",
+      "sql": "SELECT count(*) AS violations FROM `network.number_portability_request` c JOIN `service.service_order_item` p ON p.`service_order_item_id` = c.`source_service_order_item_id` WHERE p.`completed_at` IS NOT NULL AND c.`requested_at` > p.`completed_at`",
+      "sample_sql": null
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "removed_checks": [
+    {
+      "check_id": "after_parent:commercial.partner_settlement.period_start>=commercial.partner_agreement.start_date",
+      "kind": "lifecycle",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": true,
+      "description": "commercial.partner_settlement.period_start is not before its commercial.partner_agreement.start_date",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c JOIN `commercial.partner_agreement` p ON p.`partner_agreement_id` = c.`partner_agreement_id` WHERE CAST(c.`period_start` AS DATE) < CAST(p.`start_date` AS DATE)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "before_parent_end:commercial.partner_settlement.period_start<=commercial.partner_agreement.end_date",
+      "kind": "lifecycle",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": true,
+      "description": "no commercial.partner_settlement after its commercial.partner_agreement.end_date",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c JOIN `commercial.partner_agreement` p ON p.`partner_agreement_id` = c.`partner_agreement_id` WHERE p.`end_date` IS NOT NULL AND CAST(c.`period_start` AS DATE) > CAST(p.`end_date` AS DATE)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "after_parent:commercial.partner_settlement.period_start>=commercial.settlement_account.valid_from",
+      "kind": "lifecycle",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": true,
+      "description": "commercial.partner_settlement.period_start is not before its commercial.settlement_account.valid_from",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c JOIN `commercial.settlement_account` p ON p.`settlement_account_id` = c.`settlement_account_id` WHERE CAST(c.`period_start` AS DATE) < CAST(p.`valid_from` AS DATE)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "before_parent_end:commercial.partner_settlement.period_start<=commercial.settlement_account.valid_to",
+      "kind": "lifecycle",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": true,
+      "description": "no commercial.partner_settlement after its commercial.settlement_account.valid_to",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c JOIN `commercial.settlement_account` p ON p.`settlement_account_id` = c.`settlement_account_id` WHERE p.`valid_to` IS NOT NULL AND CAST(c.`period_start` AS DATE) > CAST(p.`valid_to` AS DATE)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "final_has_end:commercial.partner_settlement.settlement_status->period_end",
+      "kind": "status_end",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.partner_settlement rows with a final settlement_status (invoiced, paid) have period_end",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` WHERE `settlement_status` IN ('invoiced', 'paid') AND `period_end` IS NULL",
+      "sample_sql": "SELECT `settlement_status`, count(*) AS n FROM `commercial.partner_settlement` WHERE `settlement_status` IN ('invoiced', 'paid') AND `period_end` IS NULL GROUP BY 1"
+    },
+    {
+      "check_id": "live_not_ended:commercial.partner_settlement.settlement_status->period_end",
+      "kind": "status_end",
+      "table": "commercial.partner_settlement",
+      "severity": "soft",
+      "inferred": false,
+      "description": "commercial.partner_settlement rows with a live settlement_status have no period_end before the latest period_start",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` WHERE `settlement_status` IN ('calculated', 'disputed') AND CAST(`period_end` AS DATE) < (SELECT max(CAST(`period_start` AS DATE)) FROM `commercial.partner_settlement`)",
+      "sample_sql": null
+    }
+  ],
+  "added_checks": [
+    {
+      "check_id": "reporting_interval:commercial.partner_settlement:0:within0:start",
+      "kind": "reporting_interval",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.partner_settlement.period_start/period_end: positive configured duration and public start coverage for partner_agreement_id.start_date",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c LEFT JOIN `commercial.partner_agreement` j0 ON j0.`partner_agreement_id` = c.`partner_agreement_id` LEFT JOIN `commercial.settlement_account` j1 ON j1.`settlement_account_id` = c.`settlement_account_id` WHERE (c.`period_start` IS NULL OR c.`period_end` IS NULL OR (CAST(c.`period_end` AS TIMESTAMP) + INTERVAL 1 DAY) <= CAST(c.`period_start` AS TIMESTAMP) OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) < 1 OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) > 31) OR j0.`start_date` IS NULL OR (j0.`end_date` IS NOT NULL AND (CAST(j0.`end_date` AS TIMESTAMP) + INTERVAL 1 DAY) <= CAST(j0.`start_date` AS TIMESTAMP)) OR CAST(c.`period_start` AS TIMESTAMP) < CAST(j0.`start_date` AS TIMESTAMP)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reporting_interval:commercial.partner_settlement:0:within0:end",
+      "kind": "reporting_interval",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.partner_settlement.period_start/period_end: positive configured duration and public end coverage for partner_agreement_id.end_date",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c LEFT JOIN `commercial.partner_agreement` j0 ON j0.`partner_agreement_id` = c.`partner_agreement_id` LEFT JOIN `commercial.settlement_account` j1 ON j1.`settlement_account_id` = c.`settlement_account_id` WHERE (c.`period_start` IS NULL OR c.`period_end` IS NULL OR (CAST(c.`period_end` AS TIMESTAMP) + INTERVAL 1 DAY) <= CAST(c.`period_start` AS TIMESTAMP) OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) < 1 OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) > 31) OR (j0.`end_date` IS NOT NULL AND (CAST(c.`period_end` AS TIMESTAMP) + INTERVAL 1 DAY) > (CAST(j0.`end_date` AS TIMESTAMP) + INTERVAL 1 DAY))",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reporting_interval:commercial.partner_settlement:0:within1:start",
+      "kind": "reporting_interval",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.partner_settlement.period_start/period_end: positive configured duration and public start coverage for settlement_account_id.valid_from",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c LEFT JOIN `commercial.partner_agreement` j0 ON j0.`partner_agreement_id` = c.`partner_agreement_id` LEFT JOIN `commercial.settlement_account` j1 ON j1.`settlement_account_id` = c.`settlement_account_id` WHERE (c.`period_start` IS NULL OR c.`period_end` IS NULL OR (CAST(c.`period_end` AS TIMESTAMP) + INTERVAL 1 DAY) <= CAST(c.`period_start` AS TIMESTAMP) OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) < 1 OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) > 31) OR j1.`valid_from` IS NULL OR (j1.`valid_to` IS NOT NULL AND j1.`valid_to` <= j1.`valid_from`) OR CAST(c.`period_start` AS TIMESTAMP) < j1.`valid_from`",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reporting_interval:commercial.partner_settlement:0:within1:end",
+      "kind": "reporting_interval",
+      "table": "commercial.partner_settlement",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.partner_settlement.period_start/period_end: positive configured duration and public end coverage for settlement_account_id.valid_to",
+      "sql": "SELECT count(*) AS violations FROM `commercial.partner_settlement` c LEFT JOIN `commercial.partner_agreement` j0 ON j0.`partner_agreement_id` = c.`partner_agreement_id` LEFT JOIN `commercial.settlement_account` j1 ON j1.`settlement_account_id` = c.`settlement_account_id` WHERE (c.`period_start` IS NULL OR c.`period_end` IS NULL OR (CAST(c.`period_end` AS TIMESTAMP) + INTERVAL 1 DAY) <= CAST(c.`period_start` AS TIMESTAMP) OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) < 1 OR (DATEDIFF(c.`period_end`, c.`period_start`) + 1) > 31) OR (j1.`valid_to` IS NOT NULL AND (CAST(c.`period_end` AS TIMESTAMP) + INTERVAL 1 DAY) > j1.`valid_to`)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "fk:commercial.campaign_response.customer_id->commercial.customer",
+      "kind": "foreign_key",
+      "table": "commercial.campaign_response",
+      "severity": "hard",
+      "inferred": false,
+      "description": "every commercial.campaign_response.customer_id exists in commercial.customer",
+      "sql": "SELECT count(*) AS violations FROM `commercial.campaign_response` c WHERE c.`customer_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.customer` p WHERE p.`customer_id` = c.`customer_id`)",
+      "sample_sql": "SELECT c.`customer_id` FROM `commercial.campaign_response` c WHERE c.`customer_id` IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `commercial.customer` p WHERE p.`customer_id` = c.`customer_id`) LIMIT 5"
+    },
+    {
+      "check_id": "after_parent:commercial.campaign_response.responded_at>=commercial.customer.customer_since",
+      "kind": "lifecycle",
+      "table": "commercial.campaign_response",
+      "severity": "hard",
+      "inferred": true,
+      "description": "commercial.campaign_response.responded_at is not before its commercial.customer.customer_since",
+      "sql": "SELECT count(*) AS violations FROM `commercial.campaign_response` c JOIN `commercial.customer` p ON p.`customer_id` = c.`customer_id` WHERE CAST(c.`responded_at` AS DATE) < CAST(p.`customer_since` AS DATE)",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reference_eligibility:commercial.campaign_response.customer_id:case0",
+      "kind": "reference_eligibility",
+      "table": "commercial.campaign_response",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.campaign_response.customer_id: case 0 requires effective public relationship eligibility",
+      "sql": "SELECT count(*) AS violations FROM `commercial.campaign_response` c LEFT JOIN `commercial.customer` p ON p.`customer_id` = c.`customer_id` LEFT JOIN `commercial.campaign` j0 ON j0.`marketing_campaign_id` = c.`marketing_campaign_id` LEFT JOIN `commercial.party_role` j1 ON j1.`party_role_id` = p.`party_role_id` LEFT JOIN `commercial.market_segment` j2 ON j2.`market_segment_id` = j0.`market_segment_id` LEFT JOIN `commercial.product_order` j3 ON j3.`product_order_id` = c.`product_order_id` WHERE (COALESCE((j0.`campaign_type` IN ('retention', 'upsell')), FALSE)) AND (c.`customer_id` IS NULL OR (j3.`customer_id` IS NOT NULL AND c.`customer_id` IS NULL) OR (c.`customer_id` IS NOT NULL AND (c.`responded_at` IS NULL OR CAST(p.`customer_since` AS TIMESTAMP) IS NULL OR c.`responded_at` < CAST(p.`customer_since` AS TIMESTAMP) OR (p.`closed_at` IS NOT NULL AND p.`closed_at` < CAST(p.`customer_since` AS TIMESTAMP)) OR (p.`closed_at` IS NOT NULL AND c.`responded_at` >= p.`closed_at`) OR (j1.`party_id` IS NULL OR c.`party_id` IS NULL OR j1.`party_id` <> c.`party_id`) OR (j2.`segment_type` IS NOT NULL AND (p.`customer_segment` IS NULL OR p.`customer_segment` <> j2.`segment_type`)) OR (j3.`customer_id` IS NOT NULL AND c.`customer_id` <> j3.`customer_id`))))",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reference_eligibility:commercial.campaign_response.customer_id:case1",
+      "kind": "reference_eligibility",
+      "table": "commercial.campaign_response",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.campaign_response.customer_id: case 1 requires closed_before public relationship eligibility",
+      "sql": "SELECT count(*) AS violations FROM `commercial.campaign_response` c LEFT JOIN `commercial.customer` p ON p.`customer_id` = c.`customer_id` LEFT JOIN `commercial.campaign` j0 ON j0.`marketing_campaign_id` = c.`marketing_campaign_id` LEFT JOIN `commercial.party_role` j1 ON j1.`party_role_id` = p.`party_role_id` LEFT JOIN `commercial.market_segment` j2 ON j2.`market_segment_id` = j0.`market_segment_id` LEFT JOIN `commercial.product_order` j3 ON j3.`product_order_id` = c.`product_order_id` WHERE (COALESCE((j0.`campaign_type` IN ('win_back')), FALSE)) AND (c.`customer_id` IS NULL OR (j3.`customer_id` IS NOT NULL AND c.`customer_id` IS NULL) OR (c.`customer_id` IS NOT NULL AND (c.`responded_at` IS NULL OR CAST(p.`customer_since` AS TIMESTAMP) IS NULL OR c.`responded_at` < CAST(p.`customer_since` AS TIMESTAMP) OR (p.`closed_at` IS NOT NULL AND p.`closed_at` < CAST(p.`customer_since` AS TIMESTAMP)) OR p.`closed_at` IS NULL OR c.`responded_at` <= p.`closed_at` OR (j1.`party_id` IS NULL OR c.`party_id` IS NULL OR j1.`party_id` <> c.`party_id`) OR (j2.`segment_type` IS NOT NULL AND (p.`customer_segment` IS NULL OR p.`customer_segment` <> j2.`segment_type`)) OR (j3.`customer_id` IS NOT NULL AND c.`customer_id` <> j3.`customer_id`))))",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reference_eligibility:commercial.campaign_response.customer_id:case2",
+      "kind": "reference_eligibility",
+      "table": "commercial.campaign_response",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.campaign_response.customer_id: case 2 requires effective public relationship eligibility",
+      "sql": "SELECT count(*) AS violations FROM `commercial.campaign_response` c LEFT JOIN `commercial.customer` p ON p.`customer_id` = c.`customer_id` LEFT JOIN `commercial.campaign` j0 ON j0.`marketing_campaign_id` = c.`marketing_campaign_id` LEFT JOIN `commercial.party_role` j1 ON j1.`party_role_id` = p.`party_role_id` LEFT JOIN `commercial.market_segment` j2 ON j2.`market_segment_id` = j0.`market_segment_id` LEFT JOIN `commercial.product_order` j3 ON j3.`product_order_id` = c.`product_order_id` WHERE (COALESCE((j0.`campaign_type` IN ('acquisition', 'awareness')), FALSE)) AND ((j3.`customer_id` IS NOT NULL AND c.`customer_id` IS NULL) OR (c.`customer_id` IS NOT NULL AND (c.`responded_at` IS NULL OR CAST(p.`customer_since` AS TIMESTAMP) IS NULL OR c.`responded_at` < CAST(p.`customer_since` AS TIMESTAMP) OR (p.`closed_at` IS NOT NULL AND p.`closed_at` < CAST(p.`customer_since` AS TIMESTAMP)) OR (p.`closed_at` IS NOT NULL AND c.`responded_at` >= p.`closed_at`) OR (j1.`party_id` IS NULL OR c.`party_id` IS NULL OR j1.`party_id` <> c.`party_id`) OR (j3.`customer_id` IS NOT NULL AND c.`customer_id` <> j3.`customer_id`))))",
+      "sample_sql": null
+    },
+    {
+      "check_id": "reference_eligibility:commercial.campaign_response.customer_id:case_coverage",
+      "kind": "reference_eligibility",
+      "table": "commercial.campaign_response",
+      "severity": "hard",
+      "inferred": false,
+      "description": "commercial.campaign_response.customer_id: exactly one reference eligibility case applies",
+      "sql": "SELECT count(*) AS violations FROM `commercial.campaign_response` c LEFT JOIN `commercial.customer` p ON p.`customer_id` = c.`customer_id` LEFT JOIN `commercial.campaign` j0 ON j0.`marketing_campaign_id` = c.`marketing_campaign_id` LEFT JOIN `commercial.party_role` j1 ON j1.`party_role_id` = p.`party_role_id` LEFT JOIN `commercial.market_segment` j2 ON j2.`market_segment_id` = j0.`market_segment_id` LEFT JOIN `commercial.product_order` j3 ON j3.`product_order_id` = c.`product_order_id` WHERE (CASE WHEN (COALESCE((j0.`campaign_type` IN ('retention', 'upsell')), FALSE)) THEN 1 ELSE 0 END + CASE WHEN (COALESCE((j0.`campaign_type` IN ('win_back')), FALSE)) THEN 1 ELSE 0 END + CASE WHEN (COALESCE((j0.`campaign_type` IN ('acquisition', 'awareness')), FALSE)) THEN 1 ELSE 0 END) <> 1",
+      "sample_sql": null
+    }
+  ]
+}

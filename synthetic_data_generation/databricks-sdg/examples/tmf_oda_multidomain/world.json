@@ -1,0 +1,7073 @@
+{
+  "seed": 20261118,
+  "start": "2026-08-01",
+  "end": "2026-10-31",
+  "customers": 500,
+  "churn_share": 0.04,
+  "history_years": 6.0,
+  "net_growth_share": 0.01,
+  "volumes": {
+    "oda_test_mgmt.abstract_environment": {
+      "rows": 20
+    },
+    "oda_test_mgmt.abstract_environment_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.abstract_environment_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.abstract_environment_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.account": {
+      "rows": 500,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "churn_share": 0
+    },
+    "oda_account_billing.account__account_billing": {
+      "rows": 20
+    },
+    "oda_account_billing.account_account_balance": {
+      "rows": 35
+    },
+    "oda_account_billing.account_account_relationship": {
+      "rows": 35
+    },
+    "oda_account_billing.account_balance": {
+      "rows": 20
+    },
+    "oda_account_billing.account_contact": {
+      "rows": 35
+    },
+    "oda_account_billing.account_related_party": {
+      "per": "oda_inventory.party_role",
+      "via": [
+        "related_party_id"
+      ],
+      "mean": 0
+    },
+    "oda_account_billing.account_relationship": {
+      "rows": 20
+    },
+    "oda_account_billing.account_tax_exemption": {
+      "rows": 35
+    },
+    "oda_usage.accumulated_balance": {
+      "rows": 20
+    },
+    "oda_usage.accumulated_balance_bucket": {
+      "rows": 35
+    },
+    "oda_usage.accumulated_balance_logical_resource": {
+      "rows": 35
+    },
+    "oda_usage.accumulated_balance_product": {
+      "rows": 35
+    },
+    "oda_usage.accumulated_balance_related_party": {
+      "rows": 35
+    },
+    "oda_assurance.ack_alarm": {
+      "rows": 20
+    },
+    "oda_assurance.ack_alarm_acked_alarm": {
+      "rows": 35
+    },
+    "oda_assurance.ack_alarm_alarm_pattern": {
+      "rows": 35
+    },
+    "oda_iot_ai.address": {
+      "rows": 20
+    },
+    "oda_usage.adjust_balance": {
+      "rows": 20
+    },
+    "oda_usage.adjust_balance_impacted_bucket": {
+      "rows": 35
+    },
+    "oda_usage.adjust_balance_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.adjust_product_stock": {
+      "rows": 20
+    },
+    "oda_logistics.adjust_product_stock_adjust_product_stock_item": {
+      "rows": 35
+    },
+    "oda_logistics.adjust_product_stock_item": {
+      "rows": 20
+    },
+    "oda_iot_ai.affected_service": {
+      "rows": 20
+    },
+    "oda_inventory.agreement": {
+      "rows": 500,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement__agreement": {
+      "rows": 20
+    },
+    "oda_agreement.agreement_agreement_authorization": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_agreement_item": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_associated_agreement": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_authorization": {
+      "rows": 20
+    },
+    "oda_agreement.agreement_characteristic": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_engaged_party": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_item": {
+      "rows": 20
+    },
+    "oda_agreement.agreement_item_product": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_item_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_item_term_or_condition": {
+      "rows": 35
+    },
+    "oda_privacy_risk.agreement_relationship": {
+      "rows": 20
+    },
+    "oda_agreement.agreement_spec_characteristic": {
+      "rows": 20
+    },
+    "oda_agreement.agreement_spec_characteristic_spec_characteristic_value": {
+      "rows": 35
+    },
+    "oda_agreement.agreement_spec_characteristic_value": {
+      "rows": 20
+    },
+    "oda_agreement.agreement_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_specification_specification_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_specification_specification_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.agreement_term_or_condition": {
+      "rows": 20
+    },
+    "oda_iot_ai.ai_contract": {
+      "rows": 20
+    },
+    "oda_iot_ai.ai_contract_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_contract_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_contract_rule": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_contract_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_contract_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_contract_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_contract_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_contract_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_contract_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_contract_violation": {
+      "rows": 20
+    },
+    "oda_iot_ai.ai_contract_violation_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model": {
+      "rows": 20
+    },
+    "oda_iot_ai.ai_model_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_feature": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_note": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_place": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_related_entity": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_service_order_item": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_service_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_software": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_resource_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_service_level_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_service_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.ai_model_supporting_resource": {
+      "rows": 35
+    },
+    "oda_iot_ai.ai_model_supporting_service": {
+      "rows": 35
+    },
+    "oda_inventory.alarm": {
+      "rows": 200,
+      "in_window": true
+    },
+    "oda_assurance.alarm__assurance": {
+      "rows": 20
+    },
+    "oda_inventory.alarm_affected_service": {
+      "rows": 35
+    },
+    "oda_inventory.alarm_alarm_comment": {
+      "rows": 35
+    },
+    "oda_inventory.alarm_comment": {
+      "rows": 20
+    },
+    "oda_inventory.alarm_correlated_alarm": {
+      "rows": 35
+    },
+    "oda_inventory.alarm_parent_alarm": {
+      "rows": 35
+    },
+    "oda_inventory.alarm_place": {
+      "rows": 35
+    },
+    "oda_iot_ai.alarmed_object": {
+      "rows": 20
+    },
+    "oda_iot_ai.algorithm_params": {
+      "rows": 20
+    },
+    "oda_iot_ai.algorithm_threshold_rule": {
+      "rows": 20
+    },
+    "oda_iot_ai.algorithm_threshold_rule_algorithm_params": {
+      "rows": 35
+    },
+    "oda_iot_ai.algorithm_threshold_rule_consequence": {
+      "rows": 35
+    },
+    "oda_product_catalog.allowed_product_action": {
+      "rows": 20
+    },
+    "oda_product_catalog.allowed_product_action_channel": {
+      "rows": 35
+    },
+    "oda_preorder.alternate_product_offering_proposal": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_logistics.alternate_product_stock": {
+      "rows": 20
+    },
+    "oda_service_catalog.alternate_service_proposal": {
+      "rows": 20
+    },
+    "oda_resource.api": {
+      "rows": 20
+    },
+    "oda_resource.api_activation_feature": {
+      "rows": 35
+    },
+    "oda_resource.api_attachment": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_authorization": {
+      "rows": 20
+    },
+    "oda_resource.api_characteristic": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_consumer_permission": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_digital_identity": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_digital_identity_credential": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_digital_identity_redirect_url": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_grant_information": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_list_asset_group": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_list_asset_group_api_product": {
+      "rows": 35
+    },
+    "oda_resource.api_note": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_permission_set": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_product": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_product_agreement_item": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_product_api_version_details": {
+      "rows": 35
+    },
+    "oda_zero_touch.api_product_approved_product_offering_term_or_condition": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.api_product_order": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_product_product_order_item": {
+      "rows": 35
+    },
+    "oda_resource.api_related_party": {
+      "rows": 35
+    },
+    "oda_resource.api_resource_relationship": {
+      "rows": 35
+    },
+    "oda_resource.api_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.api_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.api_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.api_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.api_specification_resource_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.api_specification_resource_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.api_version_details": {
+      "rows": 20
+    },
+    "oda_zero_touch.api_version_details_api_grant_information": {
+      "rows": 35
+    },
+    "oda_resource.applicable_time_period": {
+      "rows": 20
+    },
+    "oda_zero_touch.application": {
+      "rows": 20
+    },
+    "oda_zero_touch.application_api_consumer_role": {
+      "rows": 35
+    },
+    "oda_zero_touch.application_owner": {
+      "rows": 20
+    },
+    "oda_zero_touch.application_owner_organization": {
+      "rows": 20
+    },
+    "oda_zero_touch.application_owner_organization_contact_medium": {
+      "rows": 35
+    },
+    "oda_zero_touch.application_owner_organization_external_reference": {
+      "rows": 35
+    },
+    "oda_zero_touch.application_owner_organization_organization_identification": {
+      "rows": 35
+    },
+    "oda_zero_touch.application_owner_party_or_party_role": {
+      "rows": 20
+    },
+    "oda_zero_touch.application_owner_related_individual": {
+      "rows": 20
+    },
+    "oda_zero_touch.application_owner_related_individual_contact_medium": {
+      "rows": 35
+    },
+    "oda_zero_touch.application_owner_related_organization": {
+      "rows": 20
+    },
+    "oda_zero_touch.application_owner_related_organization_contact_medium": {
+      "rows": 35
+    },
+    "oda_zero_touch.applied_billing_rate_characteristic": {
+      "rows": 20
+    },
+    "oda_account_billing.applied_billing_tax_rate": {
+      "rows": 20
+    },
+    "oda_service_order.applied_consequence": {
+      "rows": 20
+    },
+    "oda_account_billing.applied_customer_billing_rate": {
+      "rows": 3300,
+      "in_window": true
+    },
+    "oda_account_billing.applied_customer_billing_rate_applied_tax": {
+      "rows": 35
+    },
+    "oda_account_billing.applied_customer_billing_rate_characteristic": {
+      "rows": 35
+    },
+    "oda_zero_touch.applied_party_billing_rate": {
+      "rows": 20
+    },
+    "oda_zero_touch.applied_party_billing_rate_applied_tax": {
+      "rows": 35
+    },
+    "oda_zero_touch.applied_party_billing_rate_characteristic": {
+      "rows": 35
+    },
+    "oda_account_billing.applied_payment": {
+      "rows": 20
+    },
+    "oda_resource.applied_resource_capacity": {
+      "rows": 20
+    },
+    "oda_resource.applied_resource_capacity_resource_ref": {
+      "rows": 35
+    },
+    "oda_engagement.appointment": {
+      "rows": 180,
+      "in_window": true
+    },
+    "oda_engagement.appointment_attachment": {
+      "rows": 35
+    },
+    "oda_engagement.appointment_contact_medium": {
+      "rows": 35
+    },
+    "oda_engagement.appointment_note": {
+      "rows": 35
+    },
+    "oda_engagement.appointment_related_entity": {
+      "rows": 35
+    },
+    "oda_engagement.appointment_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.asset_group": {
+      "rows": 20
+    },
+    "oda_party.asset_user_role": {
+      "rows": 20
+    },
+    "oda_common.association": {
+      "rows": 20
+    },
+    "oda_common.association_association_role": {
+      "rows": 35
+    },
+    "oda_common.association_constraint": {
+      "rows": 35
+    },
+    "oda_common.association_role": {
+      "rows": 20
+    },
+    "oda_common.association_role_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.association_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.association_specification_association_role_spec": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.association_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.attachment": {
+      "rows": 20
+    },
+    "oda_party.attachment__party": {
+      "rows": 20
+    },
+    "oda_test_mgmt.attribute": {
+      "rows": 20
+    },
+    "oda_test_mgmt.attribute_characteristic": {
+      "rows": 35
+    },
+    "oda_product_order.authorization": {
+      "rows": 20
+    },
+    "oda_product_order.authorization_approver": {
+      "rows": 35
+    },
+    "oda_zero_touch.authorize_payment": {
+      "rows": 20
+    },
+    "oda_usage.balance_action": {
+      "rows": 20
+    },
+    "oda_usage.balance_action_impacted_bucket": {
+      "rows": 35
+    },
+    "oda_usage.balance_action_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.bill": {
+      "rows": 20
+    },
+    "oda_account_billing.bill_cycle": {
+      "rows": 20
+    },
+    "oda_zero_touch.bill_cycle_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_account_billing.bill_format": {
+      "rows": 20
+    },
+    "oda_account_billing.bill_presentation_media": {
+      "rows": 20
+    },
+    "oda_account_billing.bill_structure": {
+      "rows": 20
+    },
+    "oda_account_billing.bill_structure_presentation_media": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_account": {
+      "rows": 500,
+      "churn_share": 0
+    },
+    "oda_account_billing.billing_account_account_balance": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_account_account_relationship": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_account_contact": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_account_payment_plan": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_account_related_party": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_account_tax_exemption": {
+      "rows": 35
+    },
+    "oda_account_billing.billing_cycle_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.boolean_array_characteristic": {
+      "rows": 20
+    },
+    "oda_common.boolean_array_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_common.boolean_array_characteristic_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.boolean_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.boolean_characteristic": {
+      "rows": 20
+    },
+    "oda_party.boolean_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.boolean_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.bucket": {
+      "rows": 20
+    },
+    "oda_usage.bucket_logical_resource": {
+      "rows": 35
+    },
+    "oda_usage.bucket_product": {
+      "rows": 35
+    },
+    "oda_usage.bucket_related_party": {
+      "rows": 35
+    },
+    "oda_usage.bucket_relationship": {
+      "rows": 20
+    },
+    "oda_product_catalog.bundled_group_product_offering": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_group_product_offering_bundled_group_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_group_product_offering_bundled_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_group_product_offering_option": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_product_offering": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_product_offering_option": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_product_offering_price_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.bundled_product_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.business_partner": {
+      "rows": 20
+    },
+    "oda_zero_touch.business_partner_account": {
+      "rows": 35
+    },
+    "oda_zero_touch.business_partner_agreement": {
+      "rows": 35
+    },
+    "oda_zero_touch.business_partner_characteristic": {
+      "rows": 35
+    },
+    "oda_zero_touch.business_partner_contact_medium": {
+      "rows": 35
+    },
+    "oda_zero_touch.business_partner_credit_profile": {
+      "rows": 35
+    },
+    "oda_zero_touch.business_partner_payment_method": {
+      "rows": 35
+    },
+    "oda_zero_touch.business_partner_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.calendar_event": {
+      "rows": 20
+    },
+    "oda_party.calendar_period": {
+      "rows": 20
+    },
+    "oda_party.calendar_period_hour_period": {
+      "rows": 35
+    },
+    "oda_product_order.cancel_product_order": {
+      "rows": 20
+    },
+    "oda_resource.cancel_resource_order": {
+      "rows": 20
+    },
+    "oda_service_order.cancel_service_order": {
+      "rows": 20
+    },
+    "oda_resource.capacity": {
+      "rows": 20
+    },
+    "oda_resource.capacity_amount": {
+      "rows": 20
+    },
+    "oda_product_order.cart_item": {
+      "rows": 20
+    },
+    "oda_product_order.cart_item_cart_item": {
+      "rows": 35
+    },
+    "oda_product_order.cart_item_cart_item_relationship": {
+      "rows": 35
+    },
+    "oda_product_order.cart_item_item_price": {
+      "rows": 35
+    },
+    "oda_product_order.cart_item_item_term": {
+      "rows": 35
+    },
+    "oda_product_order.cart_item_item_total_price": {
+      "rows": 35
+    },
+    "oda_product_order.cart_item_note": {
+      "rows": 35
+    },
+    "oda_product_order.cart_item_relationship": {
+      "rows": 20
+    },
+    "oda_product_order.cart_price": {
+      "rows": 20
+    },
+    "oda_product_order.cart_price_price_alteration": {
+      "rows": 35
+    },
+    "oda_product_order.cart_term": {
+      "rows": 20
+    },
+    "oda_zero_touch.catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.catalog_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.catalog_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.category": {
+      "rows": 20
+    },
+    "oda_product_catalog.category_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.category_sub_category": {
+      "rows": 35
+    },
+    "oda_usage.cdr": {
+      "per": "oda_inventory.product",
+      "via": [
+        "product_ref_id"
+      ],
+      "mean": 90,
+      "in_window": true,
+      "where": {
+        "product_offering_id.name": [
+          "Mobile Essential 5G",
+          "Mobile Plus 5G",
+          "Mobile Unlimited 5G",
+          "Mobile Family 5G",
+          "Fixed Fibre 100",
+          "Fixed Fibre 300",
+          "Fixed Fibre 1000",
+          "Fixed Fibre Premium",
+          "Fixed Wireless Home",
+          "Fixed Wireless Plus",
+          "Fixed DSL Essential",
+          "Fixed Voice Home",
+          "Business Mobile Essential",
+          "Business Mobile Unlimited",
+          "Business Fixed Fibre",
+          "Business Dedicated Access",
+          "IoT Mobile Connect",
+          "IoT Mobile Fleet"
+        ]
+      },
+      "scale_by": {
+        "by": "product_offering_id.name",
+        "factors": {
+          "Mobile Essential 5G": 0.7,
+          "Mobile Plus 5G": 1.0,
+          "Mobile Unlimited 5G": 1.6,
+          "Mobile Family 5G": 1.8,
+          "Fixed Fibre 100": 1.2,
+          "Fixed Fibre 300": 1.5,
+          "Fixed Fibre 1000": 2.0,
+          "Fixed Fibre Premium": 2.2,
+          "Fixed Wireless Home": 1.0,
+          "Fixed Wireless Plus": 1.4,
+          "Fixed DSL Essential": 0.8,
+          "Fixed Voice Home": 0.6,
+          "Business Mobile Essential": 1.4,
+          "Business Mobile Unlimited": 2.0,
+          "Business Fixed Fibre": 2.0,
+          "Business Dedicated Access": 3.0,
+          "IoT Mobile Connect": 0.15,
+          "IoT Mobile Fleet": 0.4
+        }
+      }
+    },
+    "oda_usage.cdr_characteristic": {
+      "per": "oda_usage.cdr",
+      "via": [
+        "cdr_id"
+      ],
+      "mean": 1
+    },
+    "oda_usage.cdr_rated_cdr": {
+      "rows": 35
+    },
+    "oda_usage.cdr_related_party": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction": {
+      "rows": 20
+    },
+    "oda_usage.cdr_transaction_item": {
+      "rows": 20
+    },
+    "oda_usage.cdr_transaction_item_bill": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction_item_cdr": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction_item_payment": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction_item_related_party": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction_note": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction_related_party": {
+      "rows": 35
+    },
+    "oda_usage.cdr_transaction_transaction_item": {
+      "rows": 35
+    },
+    "oda_change.change_request": {
+      "rows": 180,
+      "in_window": true
+    },
+    "oda_assurance.change_request__assurance": {
+      "rows": 20
+    },
+    "oda_assurance.change_request_attachment": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_change_relationship": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_characteristic": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_external_reference": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_impact_entity": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_location": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_note": {
+      "rows": 35
+    },
+    "oda_change.change_request_problem_ticket": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_related_party": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_relationship": {
+      "rows": 20
+    },
+    "oda_assurance.change_request_relationship_characteristic": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_sla": {
+      "rows": 35
+    },
+    "oda_change.change_request_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_change.change_request_target_entity": {
+      "rows": 35
+    },
+    "oda_change.change_request_trouble_ticket": {
+      "rows": 35
+    },
+    "oda_assurance.change_request_work_log": {
+      "rows": 35
+    },
+    "oda_inventory.channel": {
+      "rows": 0,
+      "age_days": [
+        3000,
+        3300
+      ],
+      "churn_share": 0,
+      "catalog_entries": [
+        {
+          "id": "CHAN-00",
+          "name": "Online Self Service"
+        },
+        {
+          "id": "CHAN-01",
+          "name": "Retail Store"
+        },
+        {
+          "id": "CHAN-02",
+          "name": "Contact Centre"
+        },
+        {
+          "id": "CHAN-03",
+          "name": "Partner Dealer"
+        },
+        {
+          "id": "CHAN-04",
+          "name": "Enterprise Sales"
+        }
+      ]
+    },
+    "oda_party.characteristic_relationship": {
+      "rows": 20
+    },
+    "oda_party.characteristic_relationship_characteristic": {
+      "rows": 35
+    },
+    "oda_shared.characteristic_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.characteristic_specification__party": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.characteristic_specification_char_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.characteristic_specification_characteristic_value_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.characteristic_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.characteristic_value_specification__common": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_logistics.check_point": {
+      "rows": 20
+    },
+    "oda_preorder.check_product_configuration": {
+      "rows": 20
+    },
+    "oda_preorder.check_product_configuration_characteristic": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_check_product_configuration_item": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_item": {
+      "rows": 20
+    },
+    "oda_preorder.check_product_configuration_item_alternate_proposal": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_item_item_relationship": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_item_product_configuration": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_item_product_configuration_item": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_item_state_reason": {
+      "rows": 35
+    },
+    "oda_preorder.check_product_configuration_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.check_product_stock": {
+      "rows": 20
+    },
+    "oda_logistics.check_product_stock_check_product_stock_item": {
+      "rows": 35
+    },
+    "oda_logistics.check_product_stock_item": {
+      "rows": 20
+    },
+    "oda_logistics.check_product_stock_item_alternate": {
+      "rows": 35
+    },
+    "oda_logistics.check_product_stock_related_party": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification": {
+      "rows": 20
+    },
+    "oda_service_catalog.check_service_qualification_item": {
+      "rows": 20
+    },
+    "oda_service_catalog.check_service_qualification_item_alternate_service_proposal": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification_item_item_relationship": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification_item_qualification_relationship": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification_item_termination_error": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification_item_unavailability_reason": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification_related_party": {
+      "rows": 35
+    },
+    "oda_service_catalog.check_service_qualification_service_qualification_item": {
+      "rows": 35
+    },
+    "oda_assurance.clear_alarm": {
+      "rows": 20
+    },
+    "oda_assurance.clear_alarm_alarm_pattern": {
+      "rows": 35
+    },
+    "oda_assurance.clear_alarm_cleared_alarm": {
+      "rows": 35
+    },
+    "oda_iot_ai.comment": {
+      "rows": 20
+    },
+    "oda_assurance.comment_alarm": {
+      "rows": 20
+    },
+    "oda_assurance.comment_alarm_alarm_pattern": {
+      "rows": 35
+    },
+    "oda_assurance.comment_alarm_commented_alarm": {
+      "rows": 35
+    },
+    "oda_engagement.communication_message": {
+      "rows": 1500,
+      "in_window": true,
+      "churn_share": 0
+    },
+    "oda_engagement.communication_message_attachment": {
+      "rows": 35
+    },
+    "oda_engagement.communication_message_characteristic": {
+      "rows": 35
+    },
+    "oda_engagement.communication_message_receiver": {
+      "rows": 35
+    },
+    "oda_zero_touch.compression_type": {
+      "rows": 20
+    },
+    "oda_test_mgmt.concrete_environment_meta_model": {
+      "rows": 20
+    },
+    "oda_test_mgmt.concrete_environment_meta_model_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.concrete_environment_meta_model_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.concrete_environment_meta_model_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.concrete_resource": {
+      "rows": 20
+    },
+    "oda_test_mgmt.concrete_resource_mapping": {
+      "rows": 20
+    },
+    "oda_test_mgmt.concrete_resource_mapping_concrete_resource": {
+      "rows": 35
+    },
+    "oda_preorder.configuration_action": {
+      "rows": 20
+    },
+    "oda_preorder.configuration_characteristic": {
+      "rows": 20
+    },
+    "oda_preorder.configuration_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_preorder.configuration_characteristic_configuration_characteristic_value": {
+      "rows": 35
+    },
+    "oda_preorder.configuration_characteristic_relationship": {
+      "rows": 20
+    },
+    "oda_preorder.configuration_characteristic_value": {
+      "rows": 20
+    },
+    "oda_preorder.configuration_characteristic_value_characteristic": {
+      "rows": 35
+    },
+    "oda_preorder.configuration_price": {
+      "rows": 20
+    },
+    "oda_preorder.configuration_price_price_alteration": {
+      "rows": 35
+    },
+    "oda_preorder.configuration_term": {
+      "rows": 20
+    },
+    "oda_resource.connection": {
+      "rows": 20
+    },
+    "oda_resource.connection_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.connection_specification_endpoint_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.consequence": {
+      "rows": 20
+    },
+    "oda_party.constraint": {
+      "rows": 20
+    },
+    "oda_usage.consumption_summary": {
+      "rows": 20
+    },
+    "oda_account_billing.contact": {
+      "rows": 20
+    },
+    "oda_account_billing.contact_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.contact_medium": {
+      "rows": 20
+    },
+    "oda_agreement.contact_medium__agreement": {
+      "rows": 20
+    },
+    "oda_iot_ai.correlated_alarm": {
+      "rows": 20
+    },
+    "oda_party.credential": {
+      "rows": 20
+    },
+    "oda_party.credential_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.credit_profile": {
+      "rows": 20
+    },
+    "oda_iot_ai.crossed_threshold_information": {
+      "rows": 20
+    },
+    "oda_inventory.customer": {
+      "per": "oda_inventory.party",
+      "via": [
+        "engaged_party_id"
+      ],
+      "total": 500,
+      "exact": true
+    },
+    "oda_inventory.customer_account": {
+      "rows": 35
+    },
+    "oda_inventory.customer_agreement": {
+      "per": "oda_inventory.customer",
+      "via": [
+        "customer_id"
+      ],
+      "mean": 0
+    },
+    "oda_account_billing.customer_bill": {
+      "rows": 1650,
+      "in_window": true
+    },
+    "oda_account_billing.customer_bill_applied_payment": {
+      "rows": 35
+    },
+    "oda_account_billing.customer_bill_bill_document": {
+      "rows": 35
+    },
+    "oda_account_billing.customer_bill_on_demand": {
+      "rows": 20
+    },
+    "oda_account_billing.customer_bill_on_demand_related_party": {
+      "rows": 35
+    },
+    "oda_account_billing.customer_bill_related_party": {
+      "rows": 35
+    },
+    "oda_account_billing.customer_bill_tax_item": {
+      "rows": 35
+    },
+    "oda_inventory.customer_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.data_access_endpoint": {
+      "rows": 20
+    },
+    "oda_iot_ai.data_access_endpoint_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.data_access_endpoint_note": {
+      "rows": 35
+    },
+    "oda_iot_ai.data_access_endpoint_party_role": {
+      "rows": 35
+    },
+    "oda_iot_ai.data_access_endpoint_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.data_access_endpoint_resource_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.day_of_month_recurrence": {
+      "rows": 20
+    },
+    "oda_zero_touch.day_of_week_recurrence": {
+      "rows": 20
+    },
+    "oda_zero_touch.dcs_product_order_item": {
+      "rows": 20
+    },
+    "oda_party.digital_identity": {
+      "rows": 20
+    },
+    "oda_party.digital_identity_attachment": {
+      "rows": 35
+    },
+    "oda_party.digital_identity_contact_medium": {
+      "rows": 20
+    },
+    "oda_party.digital_identity_credential": {
+      "rows": 35
+    },
+    "oda_party.digital_identity_digital_identity_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.digital_identity_party_role_identified": {
+      "rows": 35
+    },
+    "oda_party.digital_identity_related_party": {
+      "rows": 35
+    },
+    "oda_party.disability": {
+      "rows": 20
+    },
+    "oda_engagement.document": {
+      "rows": 20
+    },
+    "oda_engagement.document_attachment": {
+      "rows": 35
+    },
+    "oda_engagement.document_category": {
+      "rows": 35
+    },
+    "oda_engagement.document_characteristic": {
+      "rows": 35
+    },
+    "oda_engagement.document_document": {
+      "rows": 35
+    },
+    "oda_engagement.document_external_identifier": {
+      "rows": 35
+    },
+    "oda_engagement.document_related_entity": {
+      "rows": 35
+    },
+    "oda_engagement.document_related_party": {
+      "rows": 35
+    },
+    "oda_engagement.document_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_engagement.document_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_engagement.document_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_engagement.document_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_engagement.document_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_engagement.document_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.duration": {
+      "rows": 20
+    },
+    "oda_preorder.eligibility_unavailability_reason": {
+      "rows": 20
+    },
+    "oda_party.email_contact_medium": {
+      "rows": 20
+    },
+    "oda_party.entitlement": {
+      "rows": 20
+    },
+    "oda_common.entity": {
+      "rows": 20
+    },
+    "oda_common.entity_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_catalog_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_catalog_item": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_catalog_item_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_catalog_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_category": {
+      "rows": 20
+    },
+    "oda_common.entity_category_child_category": {
+      "rows": 35
+    },
+    "oda_common.entity_category_entity_catalog_item": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_relationship": {
+      "rows": 20
+    },
+    "oda_preorder.entity_relationship__preorder": {
+      "rows": 20
+    },
+    "oda_common.entity_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.entity_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.entity_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_order.error_message": {
+      "rows": 20
+    },
+    "oda_common.event": {
+      "rows": 20
+    },
+    "oda_common.event_characteristic": {
+      "rows": 35
+    },
+    "oda_common.event_related_party": {
+      "rows": 35
+    },
+    "oda_party.external_identifier": {
+      "rows": 20
+    },
+    "oda_resource.external_reference": {
+      "rows": 20
+    },
+    "oda_party.fax_contact_medium": {
+      "rows": 20
+    },
+    "oda_common.feature": {
+      "rows": 20
+    },
+    "oda_common.feature_characteristic": {
+      "rows": 35
+    },
+    "oda_common.feature_constraint": {
+      "rows": 35
+    },
+    "oda_common.feature_feature_relationship": {
+      "rows": 35
+    },
+    "oda_common.feature_policy_constraint": {
+      "rows": 35
+    },
+    "oda_common.feature_relationship": {
+      "rows": 20
+    },
+    "oda_resource.feature_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_characteristic": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_characteristic_char_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_characteristic_characteristic_value": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_characteristic_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_feature_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_feature_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_feature_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.feature_specification_policy_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.feature_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.file_transfer_data": {
+      "rows": 20
+    },
+    "oda_zero_touch.financial_account": {
+      "rows": 20
+    },
+    "oda_zero_touch.financial_account_account_balance": {
+      "rows": 35
+    },
+    "oda_zero_touch.financial_account_account_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.financial_account_contact": {
+      "rows": 35
+    },
+    "oda_zero_touch.financial_account_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.financial_account_tax_exemption": {
+      "rows": 35
+    },
+    "oda_party.float_array_characteristic": {
+      "rows": 20
+    },
+    "oda_party.float_array_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_party.float_array_characteristic_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.float_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.float_characteristic": {
+      "rows": 20
+    },
+    "oda_party.float_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.float_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_test_mgmt.general_test_artifact": {
+      "rows": 20
+    },
+    "oda_test_mgmt.general_test_artifact_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.general_test_artifact_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.general_test_artifact_related_party": {
+      "rows": 35
+    },
+    "oda_party.geographic_address": {
+      "rows": 20
+    },
+    "oda_party.geographic_address_contact_medium": {
+      "rows": 20
+    },
+    "oda_party.geographic_address_geographic_sub_address": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_address_relationship": {
+      "rows": 20
+    },
+    "oda_party.geographic_address_validation": {
+      "rows": 20
+    },
+    "oda_party.geographic_address_validation_alternate_geographic_address": {
+      "rows": 35
+    },
+    "oda_party.geographic_location": {
+      "rows": 20
+    },
+    "oda_party.geographic_location_geometry": {
+      "rows": 35
+    },
+    "oda_party.geographic_point": {
+      "rows": 20
+    },
+    "oda_logistics.geographic_point__logistics": {
+      "rows": 20
+    },
+    "oda_party.geographic_site": {
+      "rows": 20
+    },
+    "oda_party.geographic_site_calendar": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_site_feature": {
+      "rows": 20
+    },
+    "oda_assurance.geographic_site_feature_attachment": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_site_feature_characteristic": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_site_feature_feature_relationship": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_site_feature_note": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_site_feature_policy_constraint": {
+      "rows": 35
+    },
+    "oda_assurance.geographic_site_feature_related_party": {
+      "rows": 35
+    },
+    "oda_party.geographic_site_place": {
+      "rows": 35
+    },
+    "oda_party.geographic_site_related_party": {
+      "rows": 35
+    },
+    "oda_party.geographic_site_relationship": {
+      "rows": 20
+    },
+    "oda_party.geographic_site_site_relationship": {
+      "rows": 35
+    },
+    "oda_party.geographic_sub_address": {
+      "rows": 20
+    },
+    "oda_common.geographic_sub_address_unit": {
+      "rows": 20
+    },
+    "oda_assurance.group_alarm": {
+      "rows": 20
+    },
+    "oda_assurance.group_alarm_correlated_alarm": {
+      "rows": 35
+    },
+    "oda_assurance.group_alarm_grouped_alarm": {
+      "rows": 35
+    },
+    "oda_resource.header_item": {
+      "rows": 20
+    },
+    "oda_resource.hosting_platform_requirement": {
+      "rows": 20
+    },
+    "oda_resource.hosting_platform_requirement_activation_feature": {
+      "rows": 35
+    },
+    "oda_resource.hosting_platform_requirement_attachment": {
+      "rows": 35
+    },
+    "oda_resource.hosting_platform_requirement_characteristic": {
+      "rows": 35
+    },
+    "oda_resource.hosting_platform_requirement_note": {
+      "rows": 35
+    },
+    "oda_resource.hosting_platform_requirement_related_party": {
+      "rows": 35
+    },
+    "oda_resource.hosting_platform_requirement_resource_relationship": {
+      "rows": 35
+    },
+    "oda_resource.hosting_platform_requirement_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.hosting_platform_requirement_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.hosting_platform_requirement_specification_feature_spec": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.hosting_platform_requirement_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.hosting_platform_requirement_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.hosting_platform_requirement_specification_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.hour_period": {
+      "rows": 20
+    },
+    "oda_common.hub": {
+      "rows": 20
+    },
+    "oda_assurance.impact_entity": {
+      "rows": 20
+    },
+    "oda_assurance.impact_pattern": {
+      "rows": 20
+    },
+    "oda_assurance.impact_pattern_characteristic": {
+      "rows": 35
+    },
+    "oda_usage.impacted_bucket": {
+      "rows": 20
+    },
+    "oda_usage.impacted_bucket_bucket_item": {
+      "rows": 35
+    },
+    "oda_usage.impacted_bucket_item": {
+      "rows": 20
+    },
+    "oda_inventory.individual": {
+      "rows": 490
+    },
+    "oda_party.individual_characteristic": {
+      "rows": 35
+    },
+    "oda_party.individual_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.individual_credit_rating": {
+      "rows": 35
+    },
+    "oda_party.individual_disability": {
+      "rows": 35
+    },
+    "oda_party.individual_external_reference": {
+      "rows": 35
+    },
+    "oda_party.individual_identification": {
+      "rows": 20
+    },
+    "oda_party.individual_individual_identification": {
+      "rows": 35
+    },
+    "oda_party.individual_language_ability": {
+      "rows": 35
+    },
+    "oda_party.individual_other_name": {
+      "rows": 35
+    },
+    "oda_party.individual_related_party": {
+      "rows": 35
+    },
+    "oda_party.individual_skill": {
+      "rows": 35
+    },
+    "oda_party.individual_tax_exemption_certificate": {
+      "rows": 35
+    },
+    "oda_zero_touch.initiate_payment": {
+      "rows": 20
+    },
+    "oda_resource.installed_software": {
+      "rows": 20
+    },
+    "oda_resource.installed_software_activation_feature": {
+      "rows": 35
+    },
+    "oda_resource.installed_software_attachment": {
+      "rows": 35
+    },
+    "oda_resource.installed_software_characteristic": {
+      "rows": 35
+    },
+    "oda_resource.installed_software_note": {
+      "rows": 35
+    },
+    "oda_resource.installed_software_related_party": {
+      "rows": 35
+    },
+    "oda_resource.installed_software_resource_relationship": {
+      "rows": 35
+    },
+    "oda_party.integer_array_characteristic": {
+      "rows": 20
+    },
+    "oda_party.integer_array_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_party.integer_array_characteristic_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.integer_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.integer_characteristic": {
+      "rows": 20
+    },
+    "oda_party.integer_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.integer_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.intent": {
+      "rows": 20
+    },
+    "oda_common.intent_characteristic": {
+      "rows": 35
+    },
+    "oda_common.intent_intent_relationship": {
+      "rows": 35
+    },
+    "oda_engagement.interaction_item": {
+      "rows": 20
+    },
+    "oda_engagement.interaction_item_attachment": {
+      "rows": 35
+    },
+    "oda_engagement.interaction_item_interaction_item_relationship": {
+      "rows": 35
+    },
+    "oda_engagement.interaction_item_note": {
+      "rows": 35
+    },
+    "oda_engagement.interaction_item_related_channel": {
+      "rows": 35
+    },
+    "oda_engagement.interaction_item_related_party": {
+      "rows": 35
+    },
+    "oda_engagement.interaction_item_relationship": {
+      "rows": 20
+    },
+    "oda_engagement.interaction_relationship": {
+      "rows": 20
+    },
+    "oda_iot_ai.iot_data_event": {
+      "rows": 20
+    },
+    "oda_iot_ai.iot_device": {
+      "rows": 20
+    },
+    "oda_iot_ai.iot_device_category": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_data_access_end_point": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_mac_address": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_note": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_party_role": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_resource_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_rule": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_device_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_device_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_device_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_device_specification_resource_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_device_specification_resource_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_device_specification_resource_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_management_event": {
+      "rows": 20
+    },
+    "oda_iot_ai.iot_resource_characteristic": {
+      "rows": 20
+    },
+    "oda_iot_ai.iot_service": {
+      "rows": 120,
+      "age_days": [
+        1200,
+        2000
+      ],
+      "churn_share": 0
+    },
+    "oda_iot_ai.iot_service_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_data_access_end_point": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_note": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_place": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_service_order": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_service_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_specification_resource_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_specification_service_level_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_specification_service_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_specification_service_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.iot_service_supporting_resource": {
+      "rows": 35
+    },
+    "oda_iot_ai.iot_service_supporting_service": {
+      "rows": 35
+    },
+    "oda_zero_touch.iso31661_alpha2_standard_identifier": {
+      "rows": 20
+    },
+    "oda_preorder.item": {
+      "rows": 20
+    },
+    "oda_product_order.jeopardy_alert": {
+      "rows": 20
+    },
+    "oda_common.json_ld_expression": {
+      "rows": 20
+    },
+    "oda_party.language_ability": {
+      "rows": 20
+    },
+    "oda_zero_touch.light_geographic_address": {
+      "rows": 20
+    },
+    "oda_zero_touch.light_geographic_sub_address": {
+      "rows": 20
+    },
+    "oda_inventory.logical_resource": {
+      "rows": 150
+    },
+    "oda_zero_touch.logical_resource_role": {
+      "rows": 20
+    },
+    "oda_zero_touch.logical_resource_role_granted_permission_set": {
+      "rows": 35
+    },
+    "oda_zero_touch.loyalty_program_member": {
+      "rows": 20
+    },
+    "oda_iot_ai.mac_address_type": {
+      "rows": 20
+    },
+    "oda_common.managed_entity": {
+      "rows": 20
+    },
+    "oda_common.managed_entity_attachment": {
+      "rows": 35
+    },
+    "oda_common.managed_entity_characteristic": {
+      "rows": 35
+    },
+    "oda_common.managed_entity_entity_relationship": {
+      "rows": 35
+    },
+    "oda_common.managed_entity_note": {
+      "rows": 35
+    },
+    "oda_common.managed_entity_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.map_any_characteristic_value": {
+      "rows": 20
+    },
+    "oda_privacy_risk.map_any_characteristic_value_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.map_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.map_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_order.market_segment": {
+      "rows": 20
+    },
+    "oda_product_order.marketing_campaign": {
+      "rows": 20
+    },
+    "oda_service_order.measure_threshold_rule_violation": {
+      "rows": 20
+    },
+    "oda_service_order.measure_threshold_rule_violation_applied_consequence": {
+      "rows": 35
+    },
+    "oda_iot_ai.measurement": {
+      "rows": 20
+    },
+    "oda_zero_touch.measurement_collection_job": {
+      "rows": 20
+    },
+    "oda_zero_touch.measurement_collection_job_file_transfer_data": {
+      "rows": 35
+    },
+    "oda_zero_touch.measurement_collection_job_indicator_group_spec": {
+      "rows": 35
+    },
+    "oda_zero_touch.measurement_collection_job_performance_indicator_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.measurement_collection_job_tracking_record": {
+      "rows": 35
+    },
+    "oda_agreement.medium_characteristic": {
+      "rows": 20
+    },
+    "oda_engagement.medium_characteristic__engagement": {
+      "rows": 20
+    },
+    "oda_service_order.metric_def_measure_consequence": {
+      "rows": 20
+    },
+    "oda_service_order.metric_def_measure_threshold_rule": {
+      "rows": 20
+    },
+    "oda_service_order.metric_def_measure_threshold_rule_consequence": {
+      "rows": 35
+    },
+    "oda_product_order.milestone": {
+      "rows": 20
+    },
+    "oda_resource.monitor": {
+      "rows": 20
+    },
+    "oda_zero_touch.monitored_class_criteria": {
+      "rows": 20
+    },
+    "oda_zero_touch.monitored_instances_criteria": {
+      "rows": 20
+    },
+    "oda_zero_touch.monthly_schedule_day_of_week_definition": {
+      "rows": 20
+    },
+    "oda_zero_touch.monthly_schedule_day_of_week_definition_day_of_month_recurrence": {
+      "rows": 35
+    },
+    "oda_iot_ai.network_product": {
+      "rows": 20
+    },
+    "oda_iot_ai.network_product_out_of_bucket_counter": {
+      "rows": 35
+    },
+    "oda_iot_ai.network_product_user": {
+      "rows": 35
+    },
+    "oda_test_mgmt.non_functional_test_execution": {
+      "rows": 20
+    },
+    "oda_test_mgmt.non_functional_test_execution_general_test_artifact": {
+      "rows": 35
+    },
+    "oda_test_mgmt.non_functional_test_execution_test_data_instance": {
+      "rows": 35
+    },
+    "oda_test_mgmt.non_functional_test_model": {
+      "rows": 20
+    },
+    "oda_test_mgmt.non_functional_test_model_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.non_functional_test_model_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.non_functional_test_model_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.non_functional_test_result": {
+      "rows": 20
+    },
+    "oda_test_mgmt.non_functional_test_result_definition": {
+      "rows": 20
+    },
+    "oda_inventory.note": {
+      "rows": 20
+    },
+    "oda_service_order.note__service_order": {
+      "rows": 20
+    },
+    "oda_party.number_array_characteristic": {
+      "rows": 20
+    },
+    "oda_party.number_array_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_party.number_array_characteristic_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.number_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.number_characteristic": {
+      "rows": 20
+    },
+    "oda_party.number_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.number_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.o_auth2_client_credential": {
+      "rows": 20
+    },
+    "oda_party.object": {
+      "rows": 20
+    },
+    "oda_party.object_array_characteristic": {
+      "rows": 20
+    },
+    "oda_party.object_array_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_party.object_array_characteristic_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.object_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.object_characteristic": {
+      "rows": 20
+    },
+    "oda_preorder.object_characteristic__preorder": {
+      "rows": 20
+    },
+    "oda_party.object_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.object_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.on_demand_collection": {
+      "rows": 20
+    },
+    "oda_zero_touch.on_demand_collection_file_transfer_data": {
+      "rows": 35
+    },
+    "oda_zero_touch.on_demand_collection_performance_indicator_group_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.on_demand_collection_performance_indicator_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.on_demand_collection_tracking_record": {
+      "rows": 35
+    },
+    "oda_logistics.order": {
+      "rows": 20
+    },
+    "oda_product_order.order_item_relationship": {
+      "rows": 20
+    },
+    "oda_product_order.order_price": {
+      "rows": 20
+    },
+    "oda_product_order.order_price_price_alteration": {
+      "per": "oda_product_order.order_price",
+      "via": [
+        "order_price_id"
+      ],
+      "mean": 0.22,
+      "in_window": true
+    },
+    "oda_product_order.order_relationship": {
+      "rows": 20
+    },
+    "oda_product_order.order_term": {
+      "rows": 20
+    },
+    "oda_inventory.organization": {
+      "rows": 160
+    },
+    "oda_party.organization__party": {
+      "rows": 20
+    },
+    "oda_party.organization_characteristic": {
+      "rows": 35
+    },
+    "oda_party.organization_child_relationship": {
+      "rows": 20
+    },
+    "oda_party.organization_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.organization_credit_rating": {
+      "rows": 35
+    },
+    "oda_party.organization_external_reference": {
+      "rows": 35
+    },
+    "oda_party.organization_identification": {
+      "rows": 20
+    },
+    "oda_party.organization_organization_child_relationship": {
+      "rows": 35
+    },
+    "oda_party.organization_organization_identification": {
+      "rows": 35
+    },
+    "oda_party.organization_other_name": {
+      "rows": 35
+    },
+    "oda_party.organization_parent_relationship": {
+      "rows": 20
+    },
+    "oda_party.organization_related_party": {
+      "rows": 35
+    },
+    "oda_party.organization_tax_exemption_certificate": {
+      "rows": 35
+    },
+    "oda_party.other_name_individual": {
+      "rows": 20
+    },
+    "oda_party.other_name_organization": {
+      "rows": 20
+    },
+    "oda_zero_touch.packing_type": {
+      "rows": 20
+    },
+    "oda_iot_ai.parent_alarm": {
+      "rows": 20
+    },
+    "oda_agreement.partner": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_account": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_agreement": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_appointment": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_appointment_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_characteristic": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_contact_medium": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_credit_profile": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_customer_bill": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_customer_bill_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_customer_bill_vo_applied_payment": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_customer_bill_vo_bill_document": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_customer_bill_vo_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_customer_bill_vo_tax_item": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_interaction_item": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_loyalty_balance": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_loyalty_balance_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_party_interaction_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_party_interaction_vo_attachment": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_party_interaction_vo_channel": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_party_interaction_vo_interaction_item": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_party_interaction_vo_interaction_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_party_interaction_vo_note": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_party_interaction_vo_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_payment_method": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_product_order": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_product_order_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_product_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_product_value_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_product_value_vo_product": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_promotion": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_promotion_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_quote": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_quote_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_recommendation": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_recommendation_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_recommendation_vo_item": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_service_problem_vo_affected_location": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo_affected_service": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo_characteristic": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo_related_object": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo_root_cause_resource": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_service_problem_vo_underlying_problem": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_trouble_ticket": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner360_trouble_ticket_vo": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner360_trouble_ticket_vo_status_change": {
+      "rows": 35
+    },
+    "oda_agreement.partner_account": {
+      "rows": 35
+    },
+    "oda_agreement.partner_agreement": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_bill": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner_bill_applied_payment": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_bill_bill_document": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_bill_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_bill_tax_item": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account": {
+      "rows": 20
+    },
+    "oda_zero_touch.partner_billing_account_account_balance": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account_account_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account_contact": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account_payment_plan": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account_related_settlement_account": {
+      "rows": 35
+    },
+    "oda_zero_touch.partner_billing_account_tax_exemption": {
+      "rows": 35
+    },
+    "oda_agreement.partner_characteristic": {
+      "rows": 35
+    },
+    "oda_agreement.partner_contact_medium": {
+      "rows": 35
+    },
+    "oda_agreement.partner_credit_profile": {
+      "rows": 35
+    },
+    "oda_agreement.partner_payment_method": {
+      "rows": 35
+    },
+    "oda_agreement.partner_related_party": {
+      "rows": 35
+    },
+    "oda_agreement.partnership": {
+      "rows": 20
+    },
+    "oda_agreement.partnership_partner": {
+      "rows": 35
+    },
+    "oda_agreement.partnership_role_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.partnership_role_specification_agreement_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.partnership_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.partnership_specification_role_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.partnership_type": {
+      "rows": 20
+    },
+    "oda_agreement.partnership_type_role_type": {
+      "rows": 35
+    },
+    "oda_inventory.party": {
+      "rows": 500,
+      "churn_share": 0
+    },
+    "oda_account_billing.party_account": {
+      "rows": 20
+    },
+    "oda_account_billing.party_account_account_balance": {
+      "rows": 35
+    },
+    "oda_account_billing.party_account_account_relationship": {
+      "rows": 35
+    },
+    "oda_account_billing.party_account_contact": {
+      "rows": 35
+    },
+    "oda_account_billing.party_account_payment_plan": {
+      "rows": 35
+    },
+    "oda_account_billing.party_account_related_party": {
+      "rows": 35
+    },
+    "oda_account_billing.party_account_tax_exemption": {
+      "rows": 35
+    },
+    "oda_party.party_characteristic": {
+      "rows": 35
+    },
+    "oda_party.party_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.party_credit_profile": {
+      "rows": 20
+    },
+    "oda_party.party_credit_rating": {
+      "rows": 35
+    },
+    "oda_party.party_external_reference": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction": {
+      "rows": 250,
+      "in_window": true
+    },
+    "oda_engagement.party_interaction_attachment": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction_external_identifier": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction_interaction_item": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction_interaction_relationship": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction_note": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction_related_channel": {
+      "rows": 35
+    },
+    "oda_engagement.party_interaction_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement": {
+      "rows": 20
+    },
+    "oda_privacy_risk.party_privacy_agreement_agreement_authorization": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_agreement_item": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_agreement_relationship": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_characteristic": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_engaged_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_party_privacy_profile": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_party_privacy_profile_characteristic": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_related_document": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_agreement_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_profile": {
+      "rows": 20
+    },
+    "oda_privacy_risk.party_privacy_profile_characteristic": {
+      "rows": 20
+    },
+    "oda_privacy_risk.party_privacy_profile_characteristic_characteristic": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_profile_characteristic_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_profile_party_privacy_profile_characteristic": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_privacy_profile_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_applicable_role": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_characteristic": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_characteristic_allowed_role": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_characteristic_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_characteristic_value_spec": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_profile_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_privacy_role_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.party_related_party": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_algorithm": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_algorithm_action_variable": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_algorithm_condition_variable": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_algorithm_policy": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_model": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_model_invol_price": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_model_invol_price_party_rev_sharing_algorithm": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_model_item": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_model_item_agreement": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_model_item_involvement": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_model_item_involvement_agreement_item": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_model_item_involvement_offering_price": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.party_rev_sharing_model_item_involvement_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.party_rev_sharing_model_item_sharing_model_item_involvement": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_model_party_rev_sharing_model_item": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_policy_action_variable": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_policy_condition_variable": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_report": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_report_item": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_report_item_detail": {
+      "rows": 20
+    },
+    "oda_agreement.party_rev_sharing_report_item_detail_algorithm": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_report_item_detail_product": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_report_item_sharing_report_item_i_detail": {
+      "rows": 35
+    },
+    "oda_agreement.party_rev_sharing_report_party_rev_sharing_report_item": {
+      "rows": 35
+    },
+    "oda_inventory.party_role": {
+      "rows": 500,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "churn_share": 0
+    },
+    "oda_agreement.party_role__agreement": {
+      "rows": 20
+    },
+    "oda_party.party_role__party": {
+      "rows": 20
+    },
+    "oda_party.party_role_account": {
+      "rows": 35
+    },
+    "oda_party.party_role_agreement": {
+      "rows": 35
+    },
+    "oda_party.party_role_characteristic": {
+      "rows": 35
+    },
+    "oda_party.party_role_contact_medium": {
+      "rows": 35
+    },
+    "oda_party.party_role_credit_profile": {
+      "rows": 35
+    },
+    "oda_agreement.party_role_party_account": {
+      "rows": 35
+    },
+    "oda_agreement.party_role_payment_mean": {
+      "rows": 35
+    },
+    "oda_party.party_role_payment_method": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_role_product_offering_risk_assessment": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.party_role_product_offering_risk_assessment_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.party_role_risk_assessment": {
+      "rows": 20
+    },
+    "oda_privacy_risk.party_role_risk_assessment_characteristic": {
+      "rows": 35
+    },
+    "oda_party.party_role_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_agreement_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_permission_specification_set": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_related_party_role": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_role_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.party_tax_exemption_certificate": {
+      "rows": 35
+    },
+    "oda_account_billing.payment": {
+      "rows": 1500,
+      "in_window": true
+    },
+    "oda_account_billing.payment_item": {
+      "rows": 20
+    },
+    "oda_agreement.payment_mean": {
+      "rows": 20
+    },
+    "oda_account_billing.payment_method": {
+      "rows": 20
+    },
+    "oda_account_billing.payment_method_account": {
+      "rows": 35
+    },
+    "oda_account_billing.payment_payment_item": {
+      "rows": 35
+    },
+    "oda_account_billing.payment_plan": {
+      "rows": 20
+    },
+    "oda_iot_ai.performance_alarm_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.performance_consequence": {
+      "rows": 20
+    },
+    "oda_zero_touch.performance_indicator_group_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.performance_indicator_group_specification_indicator_spec": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.performance_indicator_spec_relationship": {
+      "rows": 20
+    },
+    "oda_zero_touch.performance_indicator_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.performance_indicator_specification_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.permission": {
+      "rows": 20
+    },
+    "oda_party.permission_asset_user_role": {
+      "rows": 35
+    },
+    "oda_party.permission_privilege": {
+      "rows": 35
+    },
+    "oda_party.permission_specification_set": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.phone_contact_medium": {
+      "rows": 20
+    },
+    "oda_inventory.physical_resource": {
+      "rows": 350
+    },
+    "oda_resource.physical_resource_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.physical_resource_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.physical_resource_specification_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.physical_resource_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.physical_resource_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.physical_resource_specification_resource_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.physical_resource_specification_resource_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.place": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "churn_share": 0
+    },
+    "oda_zero_touch.point_of_interaction": {
+      "rows": 20
+    },
+    "oda_common.policy": {
+      "rows": 20
+    },
+    "oda_agreement.policy_action": {
+      "rows": 20
+    },
+    "oda_agreement.policy_condition": {
+      "rows": 20
+    },
+    "oda_agreement.policy_variable": {
+      "rows": 20
+    },
+    "oda_product_catalog.price": {
+      "rows": 20
+    },
+    "oda_product_catalog.price_alteration": {
+      "rows": 20
+    },
+    "oda_product_catalog.pricing_logic_algorithm": {
+      "rows": 20
+    },
+    "oda_privacy_risk.privacy_product_agreement_item": {
+      "rows": 20
+    },
+    "oda_privacy_risk.privacy_product_agreement_item_term_or_condition": {
+      "rows": 35
+    },
+    "oda_party.privilege": {
+      "rows": 20
+    },
+    "oda_assurance.problem_acknowledgement": {
+      "rows": 20
+    },
+    "oda_assurance.problem_acknowledgement_ack_problem": {
+      "rows": 35
+    },
+    "oda_assurance.problem_acknowledgement_problem": {
+      "rows": 35
+    },
+    "oda_assurance.problem_group": {
+      "rows": 20
+    },
+    "oda_assurance.problem_group_child_problem": {
+      "rows": 35
+    },
+    "oda_assurance.problem_unacknowledgement": {
+      "rows": 20
+    },
+    "oda_assurance.problem_unacknowledgement_problem": {
+      "rows": 35
+    },
+    "oda_assurance.problem_unacknowledgement_unack_problem": {
+      "rows": 35
+    },
+    "oda_assurance.problem_ungroup": {
+      "rows": 20
+    },
+    "oda_assurance.problem_ungroup_child_problem": {
+      "rows": 35
+    },
+    "oda_common.process_flow": {
+      "rows": 20
+    },
+    "oda_common.process_flow_channel": {
+      "rows": 35
+    },
+    "oda_common.process_flow_characteristic": {
+      "rows": 35
+    },
+    "oda_common.process_flow_related_entity": {
+      "rows": 35
+    },
+    "oda_common.process_flow_related_party": {
+      "rows": 35
+    },
+    "oda_common.process_flow_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_channel": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_related_entity_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_specification_task_flow_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.process_flow_task_flow": {
+      "rows": 35
+    },
+    "oda_inventory.product": {
+      "per": "oda_inventory.account",
+      "via": [
+        "billing_account_id"
+      ],
+      "total": 1000
+    },
+    "oda_product_catalog.product__product_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.product_agreement_item": {
+      "rows": 35
+    },
+    "oda_product_catalog.product_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_catalog_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_catalog_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.product_characteristic": {
+      "rows": 35
+    },
+    "oda_inventory.product_child_product": {
+      "rows": 0
+    },
+    "oda_preorder.product_configuration": {
+      "rows": 20
+    },
+    "oda_preorder.product_configuration_configuration_action": {
+      "rows": 35
+    },
+    "oda_preorder.product_configuration_configuration_characteristic": {
+      "rows": 35
+    },
+    "oda_preorder.product_configuration_configuration_price": {
+      "rows": 35
+    },
+    "oda_preorder.product_configuration_configuration_term": {
+      "rows": 35
+    },
+    "oda_preorder.product_configuration_item_relationship": {
+      "rows": 20
+    },
+    "oda_preorder.product_configuration_policy": {
+      "rows": 35
+    },
+    "oda_preorder.product_configuration_product_configuration": {
+      "rows": 35
+    },
+    "oda_inventory.product_offering": {
+      "rows": 0,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "catalog_entries": [
+        {
+          "id": "OFF-00",
+          "name": "Mobile Essential 5G"
+        },
+        {
+          "id": "OFF-01",
+          "name": "Mobile Plus 5G"
+        },
+        {
+          "id": "OFF-02",
+          "name": "Mobile Unlimited 5G"
+        },
+        {
+          "id": "OFF-03",
+          "name": "Mobile Family 5G"
+        },
+        {
+          "id": "OFF-04",
+          "name": "Fixed Fibre 100"
+        },
+        {
+          "id": "OFF-05",
+          "name": "Fixed Fibre 300"
+        },
+        {
+          "id": "OFF-06",
+          "name": "Fixed Fibre 1000"
+        },
+        {
+          "id": "OFF-07",
+          "name": "Fixed Fibre Premium"
+        },
+        {
+          "id": "OFF-08",
+          "name": "Fixed Wireless Home"
+        },
+        {
+          "id": "OFF-09",
+          "name": "Fixed Wireless Plus"
+        },
+        {
+          "id": "OFF-10",
+          "name": "Fixed DSL Essential"
+        },
+        {
+          "id": "OFF-11",
+          "name": "Fixed Voice Home"
+        },
+        {
+          "id": "OFF-12",
+          "name": "Business Mobile Essential"
+        },
+        {
+          "id": "OFF-13",
+          "name": "Business Mobile Unlimited"
+        },
+        {
+          "id": "OFF-14",
+          "name": "Business Fixed Fibre"
+        },
+        {
+          "id": "OFF-15",
+          "name": "Business Dedicated Access"
+        },
+        {
+          "id": "OFF-16",
+          "name": "IoT Mobile Connect"
+        },
+        {
+          "id": "OFF-17",
+          "name": "IoT Mobile Fleet"
+        },
+        {
+          "id": "OFF-18",
+          "name": "Mobile Roaming Add-on"
+        },
+        {
+          "id": "OFF-19",
+          "name": "Fixed Security Add-on"
+        },
+        {
+          "id": "HW-00",
+          "name": "Wi-Fi Router"
+        },
+        {
+          "id": "HW-01",
+          "name": "Broadband Modem"
+        },
+        {
+          "id": "HW-02",
+          "name": "5G SIM Card"
+        },
+        {
+          "id": "HW-03",
+          "name": "Enterprise Router"
+        }
+      ]
+    },
+    "oda_product_catalog.product_offering__product_catalog": {
+      "per": "oda_inventory.product_offering",
+      "via": [
+        "id"
+      ],
+      "mean": 1
+    },
+    "oda_product_catalog.product_offering_agreement": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_allowed_action": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_bundled_group_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_bundled_product_offering": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_channel": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_market_segment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_place": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_policy": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price": {
+      "rows": 0,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "catalog_entries": [
+        {
+          "id": "POP-00",
+          "name": "Mobile Essential 5G",
+          "price_value": 25,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-01",
+          "name": "Mobile Plus 5G",
+          "price_value": 40,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-02",
+          "name": "Mobile Unlimited 5G",
+          "price_value": 65,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-03",
+          "name": "Mobile Family 5G",
+          "price_value": 95,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-04",
+          "name": "Fixed Fibre 100",
+          "price_value": 35,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-05",
+          "name": "Fixed Fibre 300",
+          "price_value": 50,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-06",
+          "name": "Fixed Fibre 1000",
+          "price_value": 75,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-07",
+          "name": "Fixed Fibre Premium",
+          "price_value": 105,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-08",
+          "name": "Fixed Wireless Home",
+          "price_value": 45,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-09",
+          "name": "Fixed Wireless Plus",
+          "price_value": 65,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-10",
+          "name": "Fixed DSL Essential",
+          "price_value": 30,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-11",
+          "name": "Fixed Voice Home",
+          "price_value": 20,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-12",
+          "name": "Business Mobile Essential",
+          "price_value": 55,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-13",
+          "name": "Business Mobile Unlimited",
+          "price_value": 95,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-14",
+          "name": "Business Fixed Fibre",
+          "price_value": 125,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-15",
+          "name": "Business Dedicated Access",
+          "price_value": 220,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-16",
+          "name": "IoT Mobile Connect",
+          "price_value": 10,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-17",
+          "name": "IoT Mobile Fleet",
+          "price_value": 35,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-18",
+          "name": "Mobile Roaming Add-on",
+          "price_value": 15,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-19",
+          "name": "Fixed Security Add-on",
+          "price_value": 12,
+          "price_unit": "USD",
+          "price_type": "recurring",
+          "recurring_charge_period_type": "month",
+          "recurring_charge_period_length": 1,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-HW-00",
+          "name": "Wi-Fi Router",
+          "price_value": 99,
+          "price_unit": "USD",
+          "price_type": "one_time",
+          "recurring_charge_period_type": null,
+          "recurring_charge_period_length": null,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-HW-01",
+          "name": "Broadband Modem",
+          "price_value": 79,
+          "price_unit": "USD",
+          "price_type": "one_time",
+          "recurring_charge_period_type": null,
+          "recurring_charge_period_length": null,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-HW-02",
+          "name": "5G SIM Card",
+          "price_value": 5,
+          "price_unit": "USD",
+          "price_type": "one_time",
+          "recurring_charge_period_type": null,
+          "recurring_charge_period_length": null,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        },
+        {
+          "id": "POP-HW-03",
+          "name": "Enterprise Router",
+          "price_value": 249,
+          "price_unit": "USD",
+          "price_type": "one_time",
+          "recurring_charge_period_type": null,
+          "recurring_charge_period_length": null,
+          "is_bundle": false,
+          "lifecycle_status": "active",
+          "last_update": "2026-07-01T12:00:00"
+        }
+      ]
+    },
+    "oda_product_catalog.product_offering_price_bundled_pop_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_place": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_policy": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_pop_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_pricing_logic_algorithm": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_prod_spec_char_value_use": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_product_offering_term": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_price_tax": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_prod_spec_char_value_use": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_product_offering_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_product_offering_price": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_product_offering_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_product_offering_term": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification": {
+      "rows": 200,
+      "in_window": true
+    },
+    "oda_preorder.product_offering_qualification_item": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_item_alternate_proposal": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_item_item_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_item_note": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_item_termination_error": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_item_unavailability_reason": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_note": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_place": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_qualification_item": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_preorder.product_offering_qualification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.product_offering_risk_assessment": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_privacy_risk.product_offering_risk_assessment_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_offering_term": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_offering_term_or_condition": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_offering_term_or_condition_approval": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_offering_term_or_condition_approval_authorization": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_offering_term_or_condition_spec": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_order.product_order": {
+      "rows": 60,
+      "in_window": true
+    },
+    "oda_product_order.product_order_agreement": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_channel": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_error_message": {
+      "rows": 20
+    },
+    "oda_product_order.product_order_error_message_product_order_item": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_external_id": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item": {
+      "rows": 200,
+      "age_days": [
+        2600,
+        2800
+      ],
+      "churn_share": 0
+    },
+    "oda_product_order.product_order_item_item_price": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_item_term": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_item_total_price": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_note": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_payment": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_product_order_item": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_product_order_item_relationship": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_item_qualification": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_jeopardy_alert": {
+      "rows": 20
+    },
+    "oda_product_order.product_order_jeopardy_alert_product_order_item": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_milestone": {
+      "rows": 20
+    },
+    "oda_product_order.product_order_milestone_product_order_item": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_note": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_order_relationship": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_order_total_price": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_payment": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_product_offering_qualification": {
+      "rows": 0
+    },
+    "oda_product_order.product_order_product_order_error_message": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_product_order_item": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_product_order_jeopardy_alert": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_product_order_milestone": {
+      "rows": 35
+    },
+    "oda_product_order.product_order_quote": {
+      "rows": 0
+    },
+    "oda_product_order.product_order_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.product_order_risk_assessment": {
+      "rows": 20
+    },
+    "oda_privacy_risk.product_order_risk_assessment_characteristic": {
+      "rows": 35
+    },
+    "oda_inventory.product_place": {
+      "rows": 0
+    },
+    "oda_product_catalog.product_price": {
+      "per": "oda_product_catalog.product_offering_price",
+      "via": [
+        "product_offering_price_id"
+      ],
+      "total": 24,
+      "exact": true
+    },
+    "oda_product_order.product_price__product_order": {
+      "rows": 20
+    },
+    "oda_product_catalog.product_price_price_alteration": {
+      "per": "oda_product_catalog.product_price",
+      "via": [
+        "product_price_id"
+      ],
+      "mean": 0.22,
+      "in_window": true
+    },
+    "oda_product_order.product_price_product_price_alteration": {
+      "rows": 35
+    },
+    "oda_product_catalog.product_product": {
+      "rows": 35
+    },
+    "oda_product_catalog.product_product_order_item": {
+      "rows": 35
+    },
+    "oda_product_catalog.product_product_price": {
+      "rows": 35
+    },
+    "oda_inventory.product_product_relationship": {
+      "rows": 35
+    },
+    "oda_product_catalog.product_product_term": {
+      "rows": 35
+    },
+    "oda_inventory.product_realizing_resource": {
+      "rows": 0
+    },
+    "oda_inventory.product_realizing_service": {
+      "rows": 35
+    },
+    "oda_inventory.product_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.product_relationship": {
+      "rows": 20
+    },
+    "oda_inventory.product_specification": {
+      "rows": 0,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "catalog_entries": [
+        {
+          "id": "SPEC-OFF-00",
+          "name": "Mobile Essential 5G"
+        },
+        {
+          "id": "SPEC-OFF-01",
+          "name": "Mobile Plus 5G"
+        },
+        {
+          "id": "SPEC-OFF-02",
+          "name": "Mobile Unlimited 5G"
+        },
+        {
+          "id": "SPEC-OFF-03",
+          "name": "Mobile Family 5G"
+        },
+        {
+          "id": "SPEC-OFF-04",
+          "name": "Fixed Fibre 100"
+        },
+        {
+          "id": "SPEC-OFF-05",
+          "name": "Fixed Fibre 300"
+        },
+        {
+          "id": "SPEC-OFF-06",
+          "name": "Fixed Fibre 1000"
+        },
+        {
+          "id": "SPEC-OFF-07",
+          "name": "Fixed Fibre Premium"
+        },
+        {
+          "id": "SPEC-OFF-08",
+          "name": "Fixed Wireless Home"
+        },
+        {
+          "id": "SPEC-OFF-09",
+          "name": "Fixed Wireless Plus"
+        },
+        {
+          "id": "SPEC-OFF-10",
+          "name": "Fixed DSL Essential"
+        },
+        {
+          "id": "SPEC-OFF-11",
+          "name": "Fixed Voice Home"
+        },
+        {
+          "id": "SPEC-OFF-12",
+          "name": "Business Mobile Essential"
+        },
+        {
+          "id": "SPEC-OFF-13",
+          "name": "Business Mobile Unlimited"
+        },
+        {
+          "id": "SPEC-OFF-14",
+          "name": "Business Fixed Fibre"
+        },
+        {
+          "id": "SPEC-OFF-15",
+          "name": "Business Dedicated Access"
+        },
+        {
+          "id": "SPEC-OFF-16",
+          "name": "IoT Mobile Connect"
+        },
+        {
+          "id": "SPEC-OFF-17",
+          "name": "IoT Mobile Fleet"
+        },
+        {
+          "id": "SPEC-OFF-18",
+          "name": "Mobile Roaming Add-on"
+        },
+        {
+          "id": "SPEC-OFF-19",
+          "name": "Fixed Security Add-on"
+        },
+        {
+          "id": "SPEC-HW-00",
+          "name": "Wi-Fi Router"
+        },
+        {
+          "id": "SPEC-HW-01",
+          "name": "Broadband Modem"
+        },
+        {
+          "id": "SPEC-HW-02",
+          "name": "5G SIM Card"
+        },
+        {
+          "id": "SPEC-HW-03",
+          "name": "Enterprise Router"
+        }
+      ]
+    },
+    "oda_product_catalog.product_specification__product_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_bundled_product_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_specification_characteristic": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_specification_characteristic_char_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_specification_characteristic_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.product_specification_characteristic_value_spec": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_characteristic_value_use": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_characteristic_value_use_value_spec": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_policy": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_product_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_product_specification_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_relationship_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_resource_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.product_specification_service_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_logistics.product_stock": {
+      "rows": 20
+    },
+    "oda_logistics.product_stock_channel": {
+      "rows": 35
+    },
+    "oda_logistics.product_stock_market_segment": {
+      "rows": 35
+    },
+    "oda_logistics.product_stock_product_stock_relationship": {
+      "rows": 35
+    },
+    "oda_logistics.product_stock_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.product_stock_relationship": {
+      "rows": 20
+    },
+    "oda_logistics.product_stock_resource": {
+      "rows": 35
+    },
+    "oda_product_catalog.product_term": {
+      "rows": 20
+    },
+    "oda_product_catalog.promotion": {
+      "rows": 20
+    },
+    "oda_product_catalog.promotion_action": {
+      "rows": 20
+    },
+    "oda_product_catalog.promotion_criteria": {
+      "rows": 20
+    },
+    "oda_product_catalog.promotion_criteria_group": {
+      "rows": 20
+    },
+    "oda_product_catalog.promotion_criteria_group_criteria": {
+      "rows": 35
+    },
+    "oda_product_catalog.promotion_pattern": {
+      "rows": 20
+    },
+    "oda_product_catalog.promotion_pattern_action": {
+      "rows": 35
+    },
+    "oda_product_catalog.promotion_pattern_criteria_group": {
+      "rows": 35
+    },
+    "oda_product_catalog.promotion_promotion_pattern": {
+      "rows": 35
+    },
+    "oda_test_mgmt.provisioning_artifact": {
+      "rows": 20
+    },
+    "oda_test_mgmt.provisioning_artifact_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.provisioning_artifact_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.provisioning_artifact_related_party": {
+      "rows": 35
+    },
+    "oda_preorder.qualification_item_relationship": {
+      "rows": 20
+    },
+    "oda_party.quantity": {
+      "rows": 20
+    },
+    "oda_preorder.query_product_configuration_item": {
+      "rows": 20
+    },
+    "oda_preorder.query_product_configuration_item_child_item": {
+      "rows": 35
+    },
+    "oda_preorder.query_product_configuration_item_item_relationship": {
+      "rows": 35
+    },
+    "oda_preorder.query_product_configuration_item_state_reason": {
+      "rows": 35
+    },
+    "oda_product_order.quote": {
+      "rows": 300,
+      "in_window": true
+    },
+    "oda_product_order.quote_agreement": {
+      "rows": 35
+    },
+    "oda_product_order.quote_authorization": {
+      "rows": 35
+    },
+    "oda_product_order.quote_billing_account": {
+      "rows": 35
+    },
+    "oda_product_order.quote_contact_medium": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item": {
+      "rows": 20
+    },
+    "oda_product_order.quote_item_appointment": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_attachment": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_note": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_quote_item": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_quote_item_authorization": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_quote_item_price": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_quote_item_relationship": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_related_party": {
+      "rows": 35
+    },
+    "oda_product_order.quote_item_relationship": {
+      "rows": 20
+    },
+    "oda_product_order.quote_note": {
+      "rows": 35
+    },
+    "oda_product_order.quote_price": {
+      "rows": 20
+    },
+    "oda_product_order.quote_price_price_alteration": {
+      "rows": 35
+    },
+    "oda_product_order.quote_product_offering_qualification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_order.quote_quote_item": {
+      "rows": 35
+    },
+    "oda_product_order.quote_quote_total_price": {
+      "rows": 35
+    },
+    "oda_product_order.quote_related_party": {
+      "rows": 35
+    },
+    "oda_usage.rated_cdr": {
+      "rows": 20
+    },
+    "oda_usage.rated_product_usage": {
+      "rows": 3000
+    },
+    "oda_common.rdf_xml_expression": {
+      "rows": 20
+    },
+    "oda_engagement.receiver": {
+      "rows": 20
+    },
+    "oda_preorder.recommendation_item": {
+      "rows": 20
+    },
+    "oda_assurance.record": {
+      "rows": 20
+    },
+    "oda_account_billing.refund": {
+      "rows": 0
+    },
+    "oda_product_order.related_channel": {
+      "rows": 20
+    },
+    "oda_inventory.related_entity": {
+      "rows": 20
+    },
+    "oda_common.related_entity__common": {
+      "rows": 20
+    },
+    "oda_privacy_risk.related_entity__privacy_risk": {
+      "rows": 20
+    },
+    "oda_shared.related_entity__shared": {
+      "rows": 20
+    },
+    "oda_common.related_entity_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_product_catalog.related_order_item": {
+      "rows": 20
+    },
+    "oda_inventory.related_party": {
+      "rows": 20
+    },
+    "oda_party.related_party__party": {
+      "rows": 20
+    },
+    "oda_party.related_party_or_party_role": {
+      "rows": 20
+    },
+    "oda_product_catalog.related_party_or_party_role__product_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_logistics.related_party_with_contact_info": {
+      "rows": 20
+    },
+    "oda_test_mgmt.related_party_with_contact_info_contact": {
+      "rows": 35
+    },
+    "oda_logistics.related_party_with_contact_info_contact_medium": {
+      "rows": 35
+    },
+    "oda_inventory.related_place": {
+      "rows": 20
+    },
+    "oda_account_billing.related_place__account_billing": {
+      "rows": 20
+    },
+    "oda_product_order.related_product_order_item": {
+      "rows": 20
+    },
+    "oda_common.related_service_order_item": {
+      "rows": 20
+    },
+    "oda_zero_touch.related_settlement_account": {
+      "rows": 20
+    },
+    "oda_logistics.related_shipment": {
+      "rows": 20
+    },
+    "oda_logistics.related_shipping_order": {
+      "rows": 20
+    },
+    "oda_usage.related_topup_balance": {
+      "rows": 20
+    },
+    "oda_resource.request": {
+      "rows": 20
+    },
+    "oda_resource.request_header": {
+      "rows": 35
+    },
+    "oda_resource.requested_period": {
+      "rows": 20
+    },
+    "oda_resource.reservation": {
+      "rows": 20
+    },
+    "oda_resource.reservation_channel_ref": {
+      "rows": 35
+    },
+    "oda_resource.reservation_item": {
+      "rows": 20
+    },
+    "oda_resource.reservation_related_party": {
+      "rows": 35
+    },
+    "oda_usage.reserve_balance": {
+      "rows": 20
+    },
+    "oda_usage.reserve_balance_impacted_bucket": {
+      "rows": 35
+    },
+    "oda_usage.reserve_balance_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.reserve_product_stock": {
+      "rows": 20
+    },
+    "oda_logistics.reserve_product_stock_channel": {
+      "rows": 35
+    },
+    "oda_logistics.reserve_product_stock_item": {
+      "rows": 20
+    },
+    "oda_logistics.reserve_product_stock_market_segment": {
+      "rows": 35
+    },
+    "oda_logistics.reserve_product_stock_related_entity": {
+      "rows": 35
+    },
+    "oda_logistics.reserve_product_stock_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.reserve_product_stock_reserve_product_stock_item": {
+      "rows": 35
+    },
+    "oda_assurance.resolution": {
+      "rows": 20
+    },
+    "oda_assurance.resolution_task": {
+      "rows": 35
+    },
+    "oda_inventory.resource": {
+      "per": "oda_inventory.resource_specification",
+      "via": [
+        "resource_specification_id"
+      ],
+      "total": 500,
+      "exact": true
+    },
+    "oda_common.resource_activation_feature": {
+      "rows": 35
+    },
+    "oda_inventory.resource_attachment": {
+      "rows": 35
+    },
+    "oda_resource.resource_candidate": {
+      "rows": 20
+    },
+    "oda_resource.resource_candidate_category": {
+      "rows": 35
+    },
+    "oda_resource.resource_candidate_external_identifier": {
+      "rows": 35
+    },
+    "oda_resource.resource_capacity_demand": {
+      "rows": 20
+    },
+    "oda_resource.resource_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_catalog_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_catalog_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_catalog_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_category": {
+      "rows": 20
+    },
+    "oda_resource.resource_category_category": {
+      "rows": 35
+    },
+    "oda_resource.resource_category_external_identifier": {
+      "rows": 35
+    },
+    "oda_resource.resource_category_related_party": {
+      "rows": 35
+    },
+    "oda_resource.resource_category_resource_candidate": {
+      "rows": 35
+    },
+    "oda_resource.resource_category_resource_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.resource_characteristic": {
+      "rows": 35
+    },
+    "oda_resource.resource_function": {
+      "rows": 20
+    },
+    "oda_resource.resource_function_activation_feature": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_attachment": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_characteristic": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_connection_point": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_connectivity": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_note": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_related_party": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_resource_relationship": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_schedule": {
+      "rows": 35
+    },
+    "oda_resource.resource_function_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_connection_point_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_connectivity_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_resource_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_function_specification_resource_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_graph": {
+      "rows": 20
+    },
+    "oda_resource.resource_graph_connection": {
+      "rows": 35
+    },
+    "oda_resource.resource_graph_graph_relationship": {
+      "rows": 35
+    },
+    "oda_resource.resource_graph_relationship": {
+      "rows": 20
+    },
+    "oda_resource.resource_graph_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_graph_specification_connection_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_graph_specification_graph_specification_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_graph_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.resource_note": {
+      "rows": 35
+    },
+    "oda_resource.resource_order": {
+      "rows": 200,
+      "in_window": true
+    },
+    "oda_resource.resource_order_external_reference": {
+      "rows": 35
+    },
+    "oda_resource.resource_order_item": {
+      "rows": 400
+    },
+    "oda_resource.resource_order_item_order_item_relationship": {
+      "rows": 35
+    },
+    "oda_resource.resource_order_item_relationship": {
+      "rows": 20
+    },
+    "oda_resource.resource_order_note": {
+      "rows": 35
+    },
+    "oda_resource.resource_order_order_item": {
+      "rows": 35
+    },
+    "oda_resource.resource_order_related_party": {
+      "rows": 35
+    },
+    "oda_resource.resource_pool": {
+      "rows": 20
+    },
+    "oda_resource.resource_pool_resource_collection": {
+      "rows": 35
+    },
+    "oda_inventory.resource_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.resource_relationship": {
+      "rows": 20
+    },
+    "oda_inventory.resource_resource_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.resource_spec_char_relationship": {
+      "rows": 20
+    },
+    "oda_iot_ai.resource_spec_characteristic": {
+      "rows": 20
+    },
+    "oda_iot_ai.resource_spec_characteristic_resource_spec_char_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.resource_spec_characteristic_resource_spec_characteristic_value": {
+      "rows": 35
+    },
+    "oda_iot_ai.resource_spec_characteristic_value": {
+      "rows": 20
+    },
+    "oda_iot_ai.resource_spec_relationship": {
+      "rows": 20
+    },
+    "oda_inventory.resource_specification": {
+      "rows": 0,
+      "age_days": [
+        3000,
+        3300
+      ],
+      "churn_share": 0,
+      "catalog_entries": [
+        {
+          "id": "RESO-00",
+          "name": "5G Radio Unit"
+        },
+        {
+          "id": "RESO-01",
+          "name": "Optical Line Terminal"
+        },
+        {
+          "id": "RESO-02",
+          "name": "Core Router"
+        },
+        {
+          "id": "RESO-03",
+          "name": "Aggregation Switch"
+        },
+        {
+          "id": "RESO-04",
+          "name": "Customer Premises Router"
+        },
+        {
+          "id": "RESO-05",
+          "name": "Fibre ONT"
+        },
+        {
+          "id": "RESO-06",
+          "name": "SIM Card"
+        },
+        {
+          "id": "RESO-07",
+          "name": "Virtual Network Function"
+        }
+      ]
+    },
+    "oda_resource.resource_specification__resource": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_characteristic": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_characteristic_char_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_characteristic_characteristic_value": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_characteristic_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_external_identifier": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_related_party_ref": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_relationship_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_relationship_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_resource_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_resource_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.resource_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.response": {
+      "rows": 20
+    },
+    "oda_resource.response_header": {
+      "rows": 35
+    },
+    "oda_privacy_risk.risk_assessment_result": {
+      "rows": 20
+    },
+    "oda_privacy_risk.risk_assessment_result_score": {
+      "rows": 35
+    },
+    "oda_privacy_risk.risk_score": {
+      "rows": 20
+    },
+    "oda_zero_touch.role_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_agreement.role_type": {
+      "rows": 20
+    },
+    "oda_agreement.role_type_agreement_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.rule": {
+      "rows": 20
+    },
+    "oda_product_order.sales_lead": {
+      "rows": 20
+    },
+    "oda_product_order.sales_lead_note": {
+      "rows": 35
+    },
+    "oda_product_order.sales_lead_prospect_contact": {
+      "rows": 35
+    },
+    "oda_product_order.sales_lead_related_party": {
+      "rows": 35
+    },
+    "oda_product_order.sales_opportunity": {
+      "rows": 20
+    },
+    "oda_zero_touch.schedule_definition": {
+      "rows": 20
+    },
+    "oda_zero_touch.schedule_definition_schedule_definition_hour_range": {
+      "rows": 35
+    },
+    "oda_zero_touch.schedule_definition_weekly_scheduled_definition": {
+      "rows": 35
+    },
+    "oda_engagement.sender": {
+      "rows": 20
+    },
+    "oda_inventory.service": {
+      "per": "oda_inventory.service_specification",
+      "via": [
+        "service_specification_id"
+      ],
+      "total": 1000,
+      "exact": true
+    },
+    "oda_common.service__common": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_candidate": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_candidate_category": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_catalog_category": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_catalog_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_category": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_category_category": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_category_service_candidate": {
+      "rows": 35
+    },
+    "oda_inventory.service_characteristic": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_eligibility_unavailability_reason": {
+      "rows": 20
+    },
+    "oda_common.service_external_identifier": {
+      "rows": 35
+    },
+    "oda_common.service_feature": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_feature_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_feature_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_feature_specification_feature_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_feature_specification_feature_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_level_objective": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_level_objective_service_level_objective_consequence": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_level_spec_consequence": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_level_spec_parameter": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_level_spec_parameter_related_entity": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_level_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_level_specification_related_service_level_objective": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.service_note": {
+      "rows": 35
+    },
+    "oda_service_order.service_order": {
+      "rows": 200,
+      "in_window": true
+    },
+    "oda_service_order.service_order_error_message": {
+      "rows": 20
+    },
+    "oda_service_order.service_order_error_message_service_order_item": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_external_reference": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_item": {
+      "per": "oda_engagement.appointment",
+      "via": [
+        "appointment_id"
+      ],
+      "mean": 1.3,
+      "in_window": true
+    },
+    "oda_service_order.service_order_item_error_message": {
+      "rows": 20
+    },
+    "oda_service_order.service_order_item_relationship": {
+      "rows": 20
+    },
+    "oda_service_order.service_order_item_service_order_item": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_item_service_order_item_error_message": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_item_service_order_item_relationship": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_jeopardy_alert": {
+      "rows": 20
+    },
+    "oda_service_order.service_order_jeopardy_alert_service_order_item": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_milestone": {
+      "rows": 20
+    },
+    "oda_service_order.service_order_milestone_service_order_item": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_note": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_order_relationship": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_related_party": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_relationship": {
+      "rows": 20
+    },
+    "oda_service_order.service_order_service_order_error_message": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_service_order_item": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_service_order_jeopardy_alert": {
+      "rows": 35
+    },
+    "oda_service_order.service_order_service_order_milestone": {
+      "rows": 35
+    },
+    "oda_inventory.service_place": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem": {
+      "rows": 80,
+      "in_window": true
+    },
+    "oda_assurance.service_problem__assurance": {
+      "rows": 20
+    },
+    "oda_inventory.service_problem_affected_location": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_affected_resource": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_affected_service": {
+      "rows": 35
+    },
+    "oda_assurance.service_problem_characteristic": {
+      "rows": 35
+    },
+    "oda_assurance.service_problem_error_message": {
+      "rows": 35
+    },
+    "oda_assurance.service_problem_event_record": {
+      "rows": 20
+    },
+    "oda_assurance.service_problem_external_identifier": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_note": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_related_entity": {
+      "rows": 0
+    },
+    "oda_assurance.service_problem_related_event": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_related_party": {
+      "rows": 35
+    },
+    "oda_assurance.service_problem_sla_violation": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_state_type_to_status": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_tracking_record": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_trouble_ticket": {
+      "rows": 0
+    },
+    "oda_inventory.service_problem_underlying_alarm": {
+      "rows": 35
+    },
+    "oda_inventory.service_problem_underlying_problem": {
+      "rows": 35
+    },
+    "oda_service_catalog.service_qualification_item": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_qualification_item_relationship": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_qualification_relationship": {
+      "rows": 20
+    },
+    "oda_inventory.service_related_entity": {
+      "rows": 35
+    },
+    "oda_inventory.service_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.service_relationship": {
+      "rows": 20
+    },
+    "oda_common.service_relationship_characteristic": {
+      "rows": 35
+    },
+    "oda_common.service_service_order_item": {
+      "rows": 35
+    },
+    "oda_inventory.service_service_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.service_spec_char_relationship": {
+      "rows": 20
+    },
+    "oda_iot_ai.service_spec_characteristic": {
+      "rows": 20
+    },
+    "oda_iot_ai.service_spec_characteristic_service_spec_char_relationship": {
+      "rows": 35
+    },
+    "oda_iot_ai.service_spec_characteristic_service_spec_characteristic_value": {
+      "rows": 35
+    },
+    "oda_iot_ai.service_spec_characteristic_value": {
+      "rows": 20
+    },
+    "oda_service_catalog.service_spec_relationship": {
+      "rows": 20
+    },
+    "oda_inventory.service_specification": {
+      "rows": 0,
+      "age_days": [
+        3000,
+        3300
+      ],
+      "churn_share": 0,
+      "catalog_entries": [
+        {
+          "id": "SERV-00",
+          "name": "Mobile Essential 5G"
+        },
+        {
+          "id": "SERV-01",
+          "name": "Mobile Plus 5G"
+        },
+        {
+          "id": "SERV-02",
+          "name": "Mobile Unlimited 5G"
+        },
+        {
+          "id": "SERV-03",
+          "name": "Mobile Family 5G"
+        },
+        {
+          "id": "SERV-04",
+          "name": "Fixed Fibre 100"
+        },
+        {
+          "id": "SERV-05",
+          "name": "Fixed Fibre 300"
+        },
+        {
+          "id": "SERV-06",
+          "name": "Fixed Fibre 1000"
+        },
+        {
+          "id": "SERV-07",
+          "name": "Fixed Fibre Premium"
+        },
+        {
+          "id": "SERV-08",
+          "name": "Fixed Wireless Home"
+        },
+        {
+          "id": "SERV-09",
+          "name": "Fixed Wireless Plus"
+        },
+        {
+          "id": "SERV-10",
+          "name": "Fixed DSL Essential"
+        },
+        {
+          "id": "SERV-11",
+          "name": "Fixed Voice Home"
+        },
+        {
+          "id": "SERV-12",
+          "name": "Business Mobile Essential"
+        },
+        {
+          "id": "SERV-13",
+          "name": "Business Mobile Unlimited"
+        },
+        {
+          "id": "SERV-14",
+          "name": "Business Fixed Fibre"
+        },
+        {
+          "id": "SERV-15",
+          "name": "Business Dedicated Access"
+        },
+        {
+          "id": "SERV-16",
+          "name": "IoT Mobile Connect"
+        },
+        {
+          "id": "SERV-17",
+          "name": "IoT Mobile Fleet"
+        },
+        {
+          "id": "SERV-18",
+          "name": "Mobile Roaming Add-on"
+        },
+        {
+          "id": "SERV-19",
+          "name": "Fixed Security Add-on"
+        }
+      ]
+    },
+    "oda_service_catalog.service_specification__service_catalog": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_resource_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_service_level_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_service_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_catalog.service_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.service_state_type_to_state": {
+      "rows": 35
+    },
+    "oda_inventory.service_supporting_resource": {
+      "rows": 35
+    },
+    "oda_inventory.service_supporting_service": {
+      "rows": 35
+    },
+    "oda_service_order.service_test": {
+      "rows": 20
+    },
+    "oda_service_order.service_test_characteristic": {
+      "rows": 35
+    },
+    "oda_service_order.service_test_related_party": {
+      "rows": 35
+    },
+    "oda_service_order.service_test_spec_relationship": {
+      "rows": 20
+    },
+    "oda_service_order.service_test_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_related_service_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_service_test_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_specification_test_measure_definition": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_service_order.service_test_test_measure": {
+      "rows": 35
+    },
+    "oda_zero_touch.settlement_account": {
+      "rows": 20
+    },
+    "oda_zero_touch.settlement_account_account_balance": {
+      "rows": 35
+    },
+    "oda_zero_touch.settlement_account_account_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.settlement_account_contact": {
+      "rows": 35
+    },
+    "oda_zero_touch.settlement_account_payment_plan": {
+      "rows": 35
+    },
+    "oda_zero_touch.settlement_account_related_party": {
+      "rows": 35
+    },
+    "oda_zero_touch.settlement_account_tax_exemption": {
+      "rows": 35
+    },
+    "oda_logistics.shipment": {
+      "rows": 500,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "churn_share": 0
+    },
+    "oda_logistics.shipment_item": {
+      "rows": 20
+    },
+    "oda_logistics.shipment_item_characteristic": {
+      "rows": 35
+    },
+    "oda_logistics.shipment_item_external_identifier": {
+      "rows": 35
+    },
+    "oda_logistics.shipment_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_logistics.shipment_tracking": {
+      "rows": 20
+    },
+    "oda_logistics.shipment_tracking_checkpoint": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_instruction": {
+      "rows": 20
+    },
+    "oda_logistics.shipping_instruction_characteristic": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_instruction_note": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_order": {
+      "rows": 20
+    },
+    "oda_logistics.shipping_order_characteristic": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_order_item": {
+      "rows": 20
+    },
+    "oda_logistics.shipping_order_item_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_order_note": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_order_related_party": {
+      "rows": 35
+    },
+    "oda_logistics.shipping_order_shipping_order_item": {
+      "rows": 35
+    },
+    "oda_product_order.shopping_cart": {
+      "rows": 20
+    },
+    "oda_product_order.shopping_cart_cart_item": {
+      "rows": 35
+    },
+    "oda_product_order.shopping_cart_cart_total_price": {
+      "rows": 35
+    },
+    "oda_product_order.shopping_cart_contact_medium": {
+      "rows": 35
+    },
+    "oda_product_order.shopping_cart_related_party": {
+      "rows": 35
+    },
+    "oda_privacy_risk.shopping_cart_risk_assessment": {
+      "rows": 20
+    },
+    "oda_privacy_risk.shopping_cart_risk_assessment_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.simple_threshold_rule": {
+      "rows": 20
+    },
+    "oda_iot_ai.simple_threshold_rule_consequence": {
+      "rows": 35
+    },
+    "oda_party.skill": {
+      "rows": 20
+    },
+    "oda_assurance.sla": {
+      "rows": 20,
+      "age_days": [
+        5000,
+        5500
+      ],
+      "churn_share": 0,
+      "catalog_entries": [
+        {
+          "id": 900001,
+          "name": "Business Connectivity Service Commitment",
+          "state": "active",
+          "approved": true
+        }
+      ]
+    },
+    "oda_assurance.sla_related_party": {
+      "rows": 35
+    },
+    "oda_assurance.sla_rule": {
+      "rows": 35
+    },
+    "oda_assurance.sla_violation": {
+      "rows": 20
+    },
+    "oda_assurance.sla_violation_related_party": {
+      "rows": 35
+    },
+    "oda_party.social_contact_medium": {
+      "rows": 20
+    },
+    "oda_resource.software_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_specification_resource_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_specification_resource_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_specification_software_support_package": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_support_package": {
+      "rows": 20
+    },
+    "oda_resource.software_support_package_activation_feature": {
+      "rows": 35
+    },
+    "oda_resource.software_support_package_attachment": {
+      "rows": 35
+    },
+    "oda_resource.software_support_package_characteristic": {
+      "rows": 35
+    },
+    "oda_resource.software_support_package_note": {
+      "rows": 35
+    },
+    "oda_resource.software_support_package_related_party": {
+      "rows": 35
+    },
+    "oda_resource.software_support_package_resource_relationship": {
+      "rows": 35
+    },
+    "oda_resource.software_support_package_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_support_package_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_support_package_specification_feature_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_support_package_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_support_package_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_resource.software_support_package_specification_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_zero_touch.specification_characteristic_value": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.standard_identifier": {
+      "rows": 20
+    },
+    "oda_preorder.state_reason": {
+      "rows": 20
+    },
+    "oda_inventory.status_change": {
+      "rows": 20
+    },
+    "oda_party.string_array_characteristic": {
+      "rows": 20
+    },
+    "oda_party.string_array_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_party.string_array_characteristic_value": {
+      "rows": 35
+    },
+    "oda_zero_touch.string_array_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_party.string_characteristic": {
+      "rows": 20
+    },
+    "oda_party.string_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_zero_touch.string_characteristic_value_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_iot_ai.sub_address": {
+      "rows": 20
+    },
+    "oda_change.target_entity": {
+      "rows": 20
+    },
+    "oda_party.target_entity_schema": {
+      "rows": 20
+    },
+    "oda_assurance.task": {
+      "rows": 20
+    },
+    "oda_common.task_flow": {
+      "rows": 20
+    },
+    "oda_common.task_flow_channel": {
+      "rows": 35
+    },
+    "oda_common.task_flow_characteristic": {
+      "rows": 35
+    },
+    "oda_common.task_flow_related_entity": {
+      "rows": 35
+    },
+    "oda_common.task_flow_related_party": {
+      "rows": 35
+    },
+    "oda_common.task_flow_relationship": {
+      "rows": 20
+    },
+    "oda_common.task_flow_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_channel": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_related_entity_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_related_process_flow_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_relationship": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_task_flow_specification": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_task_flow_specification_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_specification_task_flow_specification_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_common.task_flow_task_flow_relationship": {
+      "rows": 35
+    },
+    "oda_party.tax_definition": {
+      "rows": 20
+    },
+    "oda_party.tax_exemption_certificate": {
+      "rows": 20
+    },
+    "oda_party.tax_exemption_certificate_tax_definition": {
+      "rows": 35
+    },
+    "oda_account_billing.tax_item": {
+      "rows": 20
+    },
+    "oda_service_catalog.termination_error": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_agreement": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_case": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_case_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_case_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_case_execution": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_case_execution_general_test_artifact": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_case_execution_test_data_instance": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_case_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_case_result": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_case_result_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_data_instance": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_data_instance_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_data_instance_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_data_instance_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_data_schema": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_data_schema_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_data_schema_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_data_schema_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_environment_allocation_execution": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_environment_allocation_execution_concrete_resource_mapping": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_environment_allocation_execution_general_test_artifact": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_environment_provisioning_execution": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_environment_provisioning_execution_general_test_artifact": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_environment_provisioning_execution_provisioning_artifact": {
+      "rows": 35
+    },
+    "oda_service_order.test_measure": {
+      "rows": 20
+    },
+    "oda_service_order.test_measure_characteristic": {
+      "rows": 35
+    },
+    "oda_service_order.test_measure_definition": {
+      "rows": 20
+    },
+    "oda_service_order.test_measure_definition_threshold_rule": {
+      "rows": 35
+    },
+    "oda_service_order.test_measure_rule_violation": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_resource_api": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_resource_api_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_resource_api_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_resource_api_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_scenario": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_scenario_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_scenario_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_scenario_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_suite": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_suite_attribute": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_suite_definition": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_suite_execution": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_suite_execution_general_test_artifact": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_suite_execution_test_data_instance": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_suite_related_party": {
+      "rows": 35
+    },
+    "oda_test_mgmt.test_suite_result": {
+      "rows": 20
+    },
+    "oda_test_mgmt.test_suite_result_definition": {
+      "rows": 20
+    },
+    "oda_assurance.threshold": {
+      "rows": 20
+    },
+    "oda_assurance.threshold_job": {
+      "rows": 20
+    },
+    "oda_assurance.threshold_job_days_od_month_recurrence": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_job_days_of_week_recurrence": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_job_excluded_dates": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_job_monitored_object_instnaces": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_job_monitored_objects_criteria": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_rule": {
+      "rows": 20
+    },
+    "oda_assurance.threshold_rule_algorithm_params": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_rule_grace_periods": {
+      "rows": 35
+    },
+    "oda_assurance.threshold_threshold_rule": {
+      "rows": 35
+    },
+    "oda_engagement.time_slot": {
+      "rows": 20
+    },
+    "oda_common.topic": {
+      "rows": 20
+    },
+    "oda_usage.topup_balance": {
+      "rows": 20
+    },
+    "oda_usage.topup_balance_impacted_bucket": {
+      "rows": 35
+    },
+    "oda_usage.topup_balance_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.tracking_record": {
+      "rows": 20
+    },
+    "oda_usage.transfer_balance": {
+      "rows": 20
+    },
+    "oda_usage.transfer_balance_impacted_bucket": {
+      "rows": 35
+    },
+    "oda_usage.transfer_balance_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket": {
+      "rows": 150,
+      "in_window": true
+    },
+    "oda_inventory.trouble_ticket_attachment": {
+      "rows": 35
+    },
+    "oda_assurance.trouble_ticket_characteristic": {
+      "rows": 35
+    },
+    "oda_assurance.trouble_ticket_external_identifier": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket_note": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket_related_entity": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket_related_party": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket_relationship": {
+      "rows": 20
+    },
+    "oda_inventory.trouble_ticket_specification": {
+      "rows": 0,
+      "age_days": [
+        2600,
+        3000
+      ],
+      "churn_share": 0,
+      "catalog_entries": [
+        {
+          "id": "I-06E51E4C3676",
+          "name": "Service outage - unavailable service"
+        },
+        {
+          "id": "I-BEA3509B3B69",
+          "name": "Service outage - intermittent connectivity"
+        },
+        {
+          "id": "I-8B91B107758F",
+          "name": "Service outage - loss of access"
+        },
+        {
+          "id": "I-7F468BECC8EB",
+          "name": "Service outage - degraded throughput"
+        },
+        {
+          "id": "I-B0155DB581D1",
+          "name": "Service outage - recurring disconnects"
+        },
+        {
+          "id": "I-D79D3B4E8186",
+          "name": "Service outage - restoration follow-up"
+        },
+        {
+          "id": "I-2596E020C48C",
+          "name": "Billing issue - invoice query"
+        },
+        {
+          "id": "I-B4671B0E9111",
+          "name": "Billing issue - payment allocation"
+        },
+        {
+          "id": "I-1BAD84223443",
+          "name": "Billing issue - duplicate charge"
+        },
+        {
+          "id": "I-46AB979ABC67",
+          "name": "Billing issue - credit request"
+        },
+        {
+          "id": "I-45D3700B667E",
+          "name": "Billing issue - payment collection"
+        },
+        {
+          "id": "I-EC031F46D0F4",
+          "name": "Billing issue - tariff query"
+        },
+        {
+          "id": "I-03EBED4020CA",
+          "name": "Equipment fault - hardware check"
+        },
+        {
+          "id": "I-93A8B482374E",
+          "name": "Equipment fault - replacement request"
+        },
+        {
+          "id": "I-B7505A4C2A4F",
+          "name": "Equipment fault - configuration review"
+        },
+        {
+          "id": "I-7352A9372143",
+          "name": "Equipment fault - power issue"
+        },
+        {
+          "id": "I-C878159E483D",
+          "name": "Activation request - installation"
+        },
+        {
+          "id": "I-7A4F27FF46A2",
+          "name": "Activation request - order progress"
+        },
+        {
+          "id": "I-13750D04BE44",
+          "name": "Activation request - provisioning"
+        },
+        {
+          "id": "I-9A76B0992F20",
+          "name": "Activation request - service change"
+        }
+      ]
+    },
+    "oda_assurance.trouble_ticket_specification__assurance": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_assurance.trouble_ticket_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_assurance.trouble_ticket_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_inventory.trouble_ticket_status_change": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket_status_type_to_status": {
+      "rows": 35
+    },
+    "oda_inventory.trouble_ticket_trouble_ticket_relationship": {
+      "rows": 35
+    },
+    "oda_common.turtle_expression": {
+      "rows": 20
+    },
+    "oda_assurance.un_ack_alarm": {
+      "rows": 20
+    },
+    "oda_assurance.un_ack_alarm_alarm_pattern": {
+      "rows": 35
+    },
+    "oda_assurance.un_ack_alarm_un_acked_alarm": {
+      "rows": 35
+    },
+    "oda_assurance.un_group_alarm": {
+      "rows": 20
+    },
+    "oda_assurance.un_group_alarm_correlated_alarm": {
+      "rows": 35
+    },
+    "oda_assurance.un_group_alarm_un_grouped_alarm": {
+      "rows": 35
+    },
+    "oda_usage.usage": {
+      "rows": 3000,
+      "in_window": true
+    },
+    "oda_usage.usage_characteristic": {
+      "rows": 20
+    },
+    "oda_usage.usage_characteristic_characteristic_relationship": {
+      "rows": 35
+    },
+    "oda_usage.usage_consumption": {
+      "rows": 20
+    },
+    "oda_usage.usage_consumption_bucket_ref_or_value": {
+      "rows": 35
+    },
+    "oda_usage.usage_consumption_logical_resource": {
+      "rows": 35
+    },
+    "oda_usage.usage_consumption_party_account": {
+      "rows": 35
+    },
+    "oda_usage.usage_consumption_product": {
+      "rows": 35
+    },
+    "oda_usage.usage_consumption_related_party": {
+      "rows": 35
+    },
+    "oda_iot_ai.usage_consumption_report": {
+      "rows": 20,
+      "in_window": true
+    },
+    "oda_iot_ai.usage_consumption_report_bucket": {
+      "rows": 35
+    },
+    "oda_usage.usage_consumption_service": {
+      "rows": 35
+    },
+    "oda_usage.usage_rated_product_usage": {
+      "rows": 35
+    },
+    "oda_usage.usage_related_party": {
+      "rows": 35
+    },
+    "oda_usage.usage_specification": {
+      "rows": 20,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.usage_specification_attachment": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.usage_specification_constraint": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.usage_specification_entity_spec_relationship": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.usage_specification_related_party": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.usage_specification_spec_characteristic": {
+      "rows": 35,
+      "age_days": [
+        2600,
+        3000
+      ]
+    },
+    "oda_usage.usage_usage_characteristic": {
+      "rows": 35
+    },
+    "oda_iot_ai.usage_volume_balance": {
+      "rows": 20
+    },
+    "oda_iot_ai.usage_volume_product": {
+      "rows": 20
+    },
+    "oda_iot_ai.usage_volume_product_bucket_balance": {
+      "rows": 35
+    },
+    "oda_iot_ai.usage_volume_product_bucket_counter": {
+      "rows": 35
+    },
+    "oda_iot_ai.usage_volume_product_product": {
+      "rows": 35
+    },
+    "oda_iot_ai.user": {
+      "rows": 20
+    },
+    "oda_party.user_asset": {
+      "rows": 20
+    },
+    "oda_party.user_asset_entitlement": {
+      "rows": 35
+    },
+    "oda_party.user_role": {
+      "rows": 20
+    },
+    "oda_party.user_role_entitlement": {
+      "rows": 35
+    },
+    "oda_party.userinfo": {
+      "rows": 20
+    },
+    "oda_party.userinfo_legal_id": {
+      "rows": 35
+    },
+    "oda_party.userinfo_user_assets": {
+      "rows": 35
+    },
+    "oda_iot_ai.violation": {
+      "rows": 20
+    },
+    "oda_assurance.work_log": {
+      "rows": 20
+    },
+    "oda_assurance.work_log_record": {
+      "rows": 35
+    }
+  }
+}
