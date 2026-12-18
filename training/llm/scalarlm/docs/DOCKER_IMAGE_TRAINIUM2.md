@@ -1,9 +1,10 @@
 # ScalarLM server image: AWS Trainium2
 
-Status: **build and environment validated on 2026-12-18** from public SDK 2.34 Neuron DLC
-images (see [Build validation](#build-validation-2026-12-18)); container launch, serving
-health/generation, training smoke and GRPO gates remain pending. The earlier README's Gemma4
-test claim is not acceptance evidence.
+Status: **build, environment and base-serving runtime validated on 2026-12-18** from public
+SDK 2.34 Neuron DLC images (see [Build validation](#build-validation-2026-12-18) and
+[Runtime validation](#runtime-validation-2026-12-18)); real LoRA training smoke,
+checkpoint/export and GRPO gates remain pending. The earlier README's Gemma4 test claim is
+not acceptance evidence.
 Client setup and GPU workflows remain in [the client README](../readme_scalarlm.md).
 See the [canonical hardware image table](../readme_scalarlm.md#server-image).
 
@@ -11,7 +12,7 @@ See the [canonical hardware image table](../readme_scalarlm.md#server-image).
 
 | Component | Source contract |
 |---|---|
-| Serving base | `NEURON_BASE`: `public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build) |
+| Serving base | `NEURON_BASE`: `public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build + serving runtime) |
 | Training base | `NEURON_TRAIN_BASE`: `public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build; Python 3.14 + torch 2.14 + torch-neuronx) |
 | Build | `../repo/Dockerfile.trainium`, selected by `TARGET=trainium` |
 | Output target | `farbodatdocker/scalarlm:trainium2-v1.0`, not a verified release |
@@ -122,9 +123,13 @@ Built on a `trn2.48xlarge` Spot host (Ubuntu 26.04, SDK 2.34.0) from the exact p
 above with the adapted `Dockerfile.trainium`:
 
 - `docker build` completed (`local/scalarlm:trainium2-test`, **19.3 GB** / image ID
-  `sha256:9a00df4068ad…`); final image copies train `/usr/local` and
+  `sha256:466cebec4277…`); final image copies train `/usr/local` and
   `/workspace/{torch_neuronx,torchao_neuron,torchtitan_neuron}`, links
   `/opt/venv -> /usr/local`, and runs `ldconfig`.
+- On the 45 GB root AMI, Docker 29's containerd snapshotter stores image layers under
+  `/var/lib/containerd` (about 27 GB), not under the Docker data-root; move or symlink that
+  directory onto the NVMe alongside the data-root or image export fails with
+  `no space left on device`.
 - Serving Python (`/opt/conda/bin/python`, 3.14.6): `vllm 0.32.0`, `vllm-neuron
   0.32.0.1.3.0`, `transformers 5.17.0`, `fastapi 0.136.3`, `torch 2.13.0+cpu`; `import vllm`
   succeeds.
@@ -140,8 +145,28 @@ above with the adapted `Dockerfile.trainium`:
 - Generated `/app/cray/scripts/train_job_entrypoint_neuron.sh` (sources
   `neuron_train_env.sh`) and `/app/cray/ml` are present.
 
-Still pending: container launch with `start_one_server.sh`, `/v1/health` and a completed
-generation, a real LoRA training smoke, checkpoint/export and GRPO loop validation.
+Container launch, API/vLLM health and generation are validated below; still pending: a real
+LoRA training smoke, checkpoint/export and GRPO loop validation.
+
+## Runtime validation (2026-12-18)
+
+Base-serving smoke on `trn2.48xlarge` Spot with one visible device (`--device=/dev/neuron0`)
+and model `Qwen/Qwen3-0.6B` (1.5 GB, local cached path):
+
+```bash
+NEURON_DEVICES=0 SCALARLM_MODEL_CACHE=/path/to/model-cache SCALARLM_VLLM_ARGS="--max-model-len=2048 --max-num-seqs=8 --max-num-batched-tokens=2048 --no-enable-prefix-caching"   ./scalarlm test --level live --live-target neuron   --model /root/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/<snapshot>   --tag local/scalarlm:trainium2-test --no-build yes --live-timeout 1800
+```
+
+Result:
+- server ready after **328 s**; `/v1/health` reported `api: up`, `vllm: up` (megatron down
+  without a training worker; `all: mixed`)
+- all 5 live smoke tests passed: health, model listing, synchronous completion, queued SDK
+  generation and streaming completion
+- practical notes: pass `SCALARLM_MODEL` as a local path (or set a valid `HF_TOKEN`) because
+  the baked default encrypted HF token can return `401 Unauthorized`; vLLM Neuron rejects
+  automatic prefix caching when `max_num_batched_tokens >= max_model_len` unless
+  `--no-enable-prefix-caching` is set (or chunked prefill is configured)
+- still pending: real LoRA training smoke, checkpoint/export, GRPO loop
 
 ## Acceptance gates
 
@@ -155,6 +180,6 @@ generation, a real LoRA training smoke, checkpoint/export and GRPO loop validati
 | Resume and export | Checkpoint continuation, merged weights and generation from the merged model |
 | Model and compilation | Model revision, dtype, sequence and batch settings, peak memory and cache reuse |
 
-Build and environment gates are validated (2026-12-18); container launch, API serving,
-training, resume/export and model-compilation gates remain pending. Do not publish a
-verified support claim until those results are recorded here.
+Build, environment and base-serving gates are validated (2026-12-18); training,
+resume/export and end-to-end GRPO gates remain pending. Do not publish a verified support
+claim until those results are recorded here.
