@@ -19,9 +19,13 @@ FROM ${NEURON_BASE}
 ARG INSTALL_ROOT=/app/cray
 ENV BASE_NAME=trainium
 
+# Ubuntu 26.04 ships Slurm 25.11 whose gpu_nrt.so has an unresolved symbol
+# (gpu_common_underscorify_tolower); ScalarLM maps Neuron devices into Slurm
+# GRES explicitly via gres.conf core links, so drop the broken auto-detect plugin.
 RUN apt-get update -y && apt-get install -y --no-install-recommends \
         slurm-wlm libslurm-dev gcc libarchive13t64 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/lib/x86_64-linux-gnu/slurm-wlm/gpu_nrt.so
 
 COPY ./requirements.txt ${INSTALL_ROOT}/requirements.txt
 RUN pip freeze 2>/dev/null | grep -v ' @ ' | grep '==' > /tmp/base-constraints.txt && \
