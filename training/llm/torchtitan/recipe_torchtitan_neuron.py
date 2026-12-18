@@ -13,12 +13,8 @@ from pathlib import Path
 from datasets import load_dataset
 
 from torchtitan.components.checkpoint import CheckpointManager
-from torchtitan.components.loss import ChunkedLossWrapper, CrossEntropyLoss
-from torchtitan.components.metrics import MetricsProcessor
-from torchtitan.components.optimizer import default_adamw
 from torchtitan.hf_datasets import DatasetConfig
 from torchtitan.hf_datasets.text_datasets import DATASETS, HuggingFaceTextDataLoader
-from torchtitan.models.common.config_utils import decoder_vocab_size
 from torchtitan_neuron.models.qwen3 import model_registry
 
 _HERE = Path(__file__).resolve().parent

@@ -90,8 +90,9 @@ which uses TorchNeuron (`torch-neuronx`) to register Trainium as the native PyTo
 Neuron training environment (Neuron DLAMI or the `torch-neuronx` training container), not in
 a CUDA/ROCm nightly venv; `torch-neuronx` pins the matching `torch` build.
 
-The tested stack is Neuron SDK 2.34.0, torch 2.14.0 / torch-neuronx 2.14.3.1, Python 3.12–3.14
-on Trn2/Trn3. Use tag `release-2.34.0` for SDK 2.34, or `release-2.33.0` for SDK 2.33.
+Validated on Neuron SDK 2.34.0, torch 2.14.0 / torch-neuronx 2.14.3.1, Python 3.14 and
+Trn2; the fork also lists Trn2/Trn3 and Python 3.12–3.14. Use tag `release-2.34.0` for
+SDK 2.34, or `release-2.33.0` for SDK 2.33.
 
 ```bash
 cd training/llm/torchtitan
@@ -117,7 +118,9 @@ NGPU=64 MODULE=torchtitan_neuron.models.qwen3 CONFIG=qwen3_8b_tp4_fsdp16_sac \
 ```
 
 Run an OTel-data TorchTitan Neuron smoke through this launcher (random-init debugmodel, no
-HF weights; uses `recipe_torchtitan_neuron.py` and `data/OTel_LLM_sample_10.jsonl`):
+HF weights; uses `recipe_torchtitan_neuron.py` and `data/OTel_LLM_sample_10.jsonl`). The
+launcher detected `platform=neuron` and passed a 4-rank FSDP2 run on a `trn2.48xlarge` spot
+instance; the 64-rank command is the same path sized for the full node:
 
 ```bash
 python train_llm_torchtitan.py --titan-repo .env_torchtitan/torchtitan-neuron \
