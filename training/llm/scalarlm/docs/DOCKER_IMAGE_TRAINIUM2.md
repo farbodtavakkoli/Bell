@@ -79,9 +79,10 @@ selects the last `SLURM_NTASKS_PER_NODE` cores, based on original device numbers
 Preserve host device names. This does not establish that serving uses the first devices
 or that concurrent training jobs are isolated; verify both before allowing overlap.
 
-Neuron serving removes GPU specific options, including adapter enabling flags. Use
-`--optimization-level=2` with `=` if required by the selected plugin. Compilation duration,
-cache paths and cache reuse must be measured, not assumed.
+Neuron serving removes GPU-specific options such as memory utilization, max model length,
+dtype and tool-parser flags; native multi-LoRA wiring preserves `--enable-lora` separately.
+Use `--optimization-level=2` with `=` if required by the selected plugin. Compilation
+duration, cache paths and cache reuse must be measured, not assumed.
 
 ## Candidate client workflow
 
@@ -104,8 +105,9 @@ The inference example addresses the served base, not the training job's adapter.
 The earlier `hsdp_shard_size: 16`, sequence 1024 and batch 1 settings are candidates,
 not verified requirements. Confirm decoder targets, FSDP behavior and memory use on hardware.
 
-The Neuron branch does not enable live adapter serving. Do not claim job hash inference
-or GRPO support. The proposed offline merge workflow remains to be validated:
+The base Neuron branch does not enable live adapter serving by itself; native multi-LoRA
+(`--enable-lora` plus `/v1/load_lora_adapter`) is wired separately. Do not claim job hash
+inference or GRPO support. The proposed offline merge workflow remains to be validated:
 
 ```bash
 cd ml
@@ -154,7 +156,13 @@ Base-serving smoke on `trn2.48xlarge` Spot with one visible device (`--device=/d
 and model `Qwen/Qwen3-0.6B` (1.5 GB, local cached path):
 
 ```bash
-NEURON_DEVICES=0 SCALARLM_MODEL_CACHE=/path/to/model-cache SCALARLM_VLLM_ARGS="--max-model-len=2048 --max-num-seqs=8 --max-num-batched-tokens=2048 --no-enable-prefix-caching"   ./scalarlm test --level live --live-target neuron   --model /root/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/<snapshot>   --tag local/scalarlm:trainium2-test --no-build yes --live-timeout 1800
+NEURON_DEVICES=0 \
+SCALARLM_MODEL_CACHE=/path/to/model-cache \
+SCALARLM_VLLM_ARGS="--max-model-len=2048 --max-num-seqs=8 --max-num-batched-tokens=2048 --no-enable-prefix-caching" \
+  test/live/run_live_server_tests.sh \
+  --tag local/scalarlm:trainium2-test \
+  --model /root/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/<snapshot> \
+  --target neuron --timeout 1800
 ```
 
 Result:

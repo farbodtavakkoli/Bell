@@ -1,5 +1,5 @@
-ARG NEURON_BASE
-ARG NEURON_TRAIN_BASE
+ARG NEURON_BASE=public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04
+ARG NEURON_TRAIN_BASE=public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04
 
 # Training base: native TorchNeuron image (Python 3.14, torch 2.14 + torch-neuronx,
 # torchao/torchtitan checkouts under /workspace). Install only extra training deps
@@ -52,7 +52,7 @@ RUN mkdir -p ${INSTALL_ROOT}/jobs ${INSTALL_ROOT}/nfs && \
         ${INSTALL_ROOT}/scripts/train_job_entrypoint.sh > ${INSTALL_ROOT}/scripts/train_job_entrypoint_neuron.sh && \
     chmod +x ${INSTALL_ROOT}/scripts/train_job_entrypoint_neuron.sh
 
-ENV PYTHONPATH="${PYTHONPATH}:${INSTALL_ROOT}/infra:${INSTALL_ROOT}/sdk:${INSTALL_ROOT}/ml"
+ENV PYTHONPATH="${INSTALL_ROOT}/infra:${INSTALL_ROOT}/sdk:${INSTALL_ROOT}/ml"
 ENV LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/usr/local/lib/slurm"
 ENV SLURM_CONF=${INSTALL_ROOT}/nfs/slurm.conf
 ENV VLLM_TARGET_DEVICE=neuron
