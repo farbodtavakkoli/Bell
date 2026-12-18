@@ -43,7 +43,11 @@ def parse_args():
                    help="Name of the config function inside --module (default: cpt_qwen3_8b).")
     p.add_argument("--ngpu", type=int, default=8,
                    help="Processes per node for torchrun (default: 8). Must equal the product "
-                        "of the parallelism degrees set in the recipe.")
+                        "of the parallelism degrees set in the recipe (on Trainium, use 64 "
+                        "logical NeuronCores for trn2.48xlarge at LNC=2).")
+    p.add_argument("--neuron", action="store_true",
+                   help="Use AWS Trainium settings (NEURON_LOGICAL_NC_CONFIG=2). Auto-enabled "
+                        "when --titan-repo is an aws-neuron/torchtitan-neuron checkout.")
     p.add_argument("--log-rank", default="0",
                    help="Ranks whose stdout is shown (torchrun --local-ranks-filter). Default: 0.")
 
@@ -76,11 +80,17 @@ def validate_repo(titan_repo: Path) -> None:
     if not train_entry.is_file():
         raise SystemExit(
             f"{titan_repo} does not look like a torchtitan clone (missing torchtitan/train.py). "
-            "Clone it with: git clone https://github.com/pytorch/torchtitan"
+            "Clone https://github.com/pytorch/torchtitan for CUDA/ROCm, or "
+            "https://github.com/aws-neuron/torchtitan-neuron for Trainium."
         )
 
 
-def build_env(titan_repo: Path) -> dict:
+def is_torchtitan_neuron(titan_repo: Path) -> bool:
+    """Whether the checkout is the AWS Neuron torchtitan fork."""
+    return (titan_repo / "torchtitan_neuron").is_dir()
+
+
+def build_env(titan_repo: Path, *, neuron: bool = False) -> dict:
     env = os.environ.copy()
     pythonpath = [str(HERE), str(titan_repo)]
     if env.get("PYTHONPATH"):
@@ -88,6 +98,10 @@ def build_env(titan_repo: Path) -> dict:
     env["PYTHONPATH"] = os.pathsep.join(pythonpath)
     # Same allocator setting upstream's run_train.sh exports.
     env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
+    if neuron:
+        # TorchNeuron registers the Trainium "neuron" device. LNC=2 gives
+        # trn2.48xlarge 64 logical NeuronCores (one torchrun rank each).
+        env.setdefault("NEURON_LOGICAL_NC_CONFIG", "2")
     return env
 
 
@@ -134,6 +148,7 @@ def main():
     args = parse_args()
     titan_repo = Path(args.titan_repo).expanduser().resolve()
     validate_repo(titan_repo)
+    neuron = args.neuron or is_torchtitan_neuron(titan_repo)
 
     if not os.environ.get("HF_TOKEN"):
         log.warning("HF_TOKEN is not set. Put HF_TOKEN=hf_... in dev.env next to this script "
@@ -151,9 +166,10 @@ def main():
     else:
         cmd = build_download_cmd(args)
 
-    env = build_env(titan_repo)
+    env = build_env(titan_repo, neuron=neuron)
     printable = " ".join(cmd)
     log.info("mode=%s", args.mode)
+    log.info("platform=%s", "neuron" if neuron else "gpu")
     log.info("cwd=%s", titan_repo)
     log.info("PYTHONPATH=%s", env["PYTHONPATH"])
     log.info("command: %s", printable)

@@ -27,6 +27,10 @@
 #   pip install --pre torch --index-url https://download.pytorch.org/whl/nightly/rocm7.2
 #   pip install --pre torchdata --index-url https://download.pytorch.org/whl/nightly/cpu
 #
+# AWS Trainium (Neuron) — do NOT use this file in a Neuron env. Use the
+# aws-neuron/torchtitan-neuron checkout and its requirements, which preserve the
+# torch-neuronx build of torch (see readme_torchtitan.md, "AWS Trainium2 (Neuron)").
+#
 # The nightly is required on both vendors: against torchtitan main a stable torch
 # 2.13.0 dies in fully_shard on ROCm (dp_mesh_dims/DTensor) and at set_pg_timeouts on
 # CUDA (torch.distributed has no attribute 'set_timeout'). Stable wheels are only valid
