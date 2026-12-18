@@ -801,6 +801,41 @@ def test_multimodal_moe_grouped_experts_via_target_parameters():
     assert resolve_target_parameters(model) == ["down_proj", "gate_up_proj"]
 
 
+class _MuseGlimmerInner(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.vision_tower = _VisionTower()
+        self.language_model = _Decoder()
+        self.vision_adapter = nn.Linear(8, 8, bias=False)
+        self.vision_projection = nn.Linear(8, 8, bias=False)
+
+
+class _MuseGlimmerForConditionalGeneration(nn.Module):
+    """Structural match for MuseGlimmerForConditionalGeneration: no get_decoder()."""
+
+    def __init__(self):
+        super().__init__()
+        self.config = SimpleNamespace(vision_config=SimpleNamespace(hidden_size=8))
+        self.model = _MuseGlimmerInner()
+        self.lm_head = nn.Linear(8, 32, bias=False)
+
+    def get_output_embeddings(self):
+        return self.lm_head
+
+
+def test_muse_glimmer_multimodal_without_get_decoder_confines_to_language_model():
+    model = _MuseGlimmerForConditionalGeneration()
+    resolved = resolve_target_modules(model, "all-linear")
+    assert resolved == [
+        "model.language_model.layers.0.k_proj",
+        "model.language_model.layers.0.o_proj",
+        "model.language_model.layers.0.q_proj",
+        "model.language_model.layers.0.v_proj",
+    ]
+    assert not any("vision" in name for name in resolved)
+    assert not any(name.endswith("lm_head") for name in resolved)
+
+
 def test_explicit_list_is_passed_through_unchanged():
     model = _DenseLike()
     explicit = ["q_proj", "v_proj"]

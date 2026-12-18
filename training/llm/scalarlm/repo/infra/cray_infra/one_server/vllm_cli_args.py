@@ -28,6 +28,26 @@ def build_vllm_cli_args(config: dict) -> list[str]:
     return args
 
 
+# GPU/vLLM-only flags dropped from the Neuron server command line. Keep
+# --enable-lora: vLLM Neuron's multi-LoRA path uses the standard vLLM LoRA
+# configuration and /v1/load_lora_adapter endpoint on supported models.
+_NEURON_DROPPED_FLAGS = frozenset(
+    {
+        "--enable-tokenformer",
+        "--gpu-memory-utilization",
+        "--max-model-len",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "--dtype",
+        "--limit-mm-per-prompt",
+    }
+)
+
+
+def filter_neuron_vllm_args(args: list[str]) -> list[str]:
+    return [arg for arg in args if arg.split("=")[0] not in _NEURON_DROPPED_FLAGS]
+
+
 _REASONING_PARSER_FLAG_NAME = "--reasoning-parser"
 _REASONING_PARSER_FLAG_PREFIX = _REASONING_PARSER_FLAG_NAME + "="
 

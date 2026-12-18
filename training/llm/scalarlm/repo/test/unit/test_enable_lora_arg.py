@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from cray_infra.one_server.vllm_cli_args import build_vllm_cli_args
+from cray_infra.one_server.vllm_cli_args import (
+    build_vllm_cli_args,
+    filter_neuron_vllm_args,
+)
 
 
 def _base_config(**overrides):
@@ -75,6 +78,40 @@ def test_other_required_flags_always_present():
 def test_limit_mm_per_prompt_included_when_set():
     args = build_vllm_cli_args(_base_config(limit_mm_per_prompt='{"image":2}'))
     assert "--limit-mm-per-prompt={\"image\":2}" in args
+
+
+def test_neuron_filter_preserves_enable_lora_and_drops_gpu_only_flags():
+    args = build_vllm_cli_args(_base_config(enable_lora=True))
+    filtered = filter_neuron_vllm_args(args)
+    assert "--enable-lora" in filtered
+    assert "--enable-tokenformer" not in filtered
+    assert not any(a.startswith("--gpu-memory-utilization=") for a in filtered)
+    assert not any(a.startswith("--max-model-len=") for a in filtered)
+    assert not any(a.startswith("--dtype=") for a in filtered)
+    assert "--enable-auto-tool-choice" not in filtered
+    assert "--tool-call-parser=hermes" not in filtered
+    assert "--trust-remote-code" in filtered
+
+
+def test_neuron_filter_preserves_extra_lora_args():
+    args = filter_neuron_vllm_args(
+        [
+            "--enable-lora",
+            "--max-loras=2",
+            "--max-lora-rank=16",
+            "--lora-target-modules",
+            "q_proj",
+            "--optimization-level=2",
+        ]
+    )
+    assert args == [
+        "--enable-lora",
+        "--max-loras=2",
+        "--max-lora-rank=16",
+        "--lora-target-modules",
+        "q_proj",
+        "--optimization-level=2",
+    ]
 
 
 def test_limit_mm_per_prompt_omitted_when_none():

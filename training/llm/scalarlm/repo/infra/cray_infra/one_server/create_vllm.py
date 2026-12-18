@@ -34,7 +34,10 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-from cray_infra.one_server.vllm_cli_args import build_vllm_cli_args
+from cray_infra.one_server.vllm_cli_args import (
+    build_vllm_cli_args,
+    filter_neuron_vllm_args,
+)
 
 async def create_vllm(server_status, port):
     print(f"DEBUG: BEFORE CONFIG - Environment variables:")
@@ -68,10 +71,7 @@ async def create_vllm(server_status, port):
     neuron = os.environ.get("VLLM_TARGET_DEVICE") == "neuron"
     if neuron:
         os.environ.pop("NKI_COMPILER_FRONTEND", None)
-        drop = ("--enable-lora", "--enable-tokenformer", "--gpu-memory-utilization",
-                "--max-model-len", "--enable-auto-tool-choice", "--tool-call-parser",
-                "--dtype", "--limit-mm-per-prompt")
-        args = [a for a in args if a.split("=")[0] not in drop]
+        args = filter_neuron_vllm_args(args)
 
     extra_args = os.environ.get("SCALARLM_VLLM_ARGS", "")
 

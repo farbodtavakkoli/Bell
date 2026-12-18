@@ -17,9 +17,22 @@ def _is_multimodal_model(model) -> bool:
 def _language_decoder(model):
     if not _is_multimodal_model(model):
         return None
-    if not hasattr(model, "get_decoder"):
-        return None
-    decoder = model.get_decoder()
+    decoder = None
+    if hasattr(model, "get_decoder"):
+        decoder = model.get_decoder()
+    if decoder is None or decoder is model:
+        # Some multimodal HF models (e.g. MuseGlimmerForConditionalGeneration)
+        # expose the decoder as model.language_model or model.model.language_model
+        # without a get_decoder() helper.
+        for path in ("language_model", "model.language_model"):
+            candidate = model
+            for attr in path.split("."):
+                candidate = getattr(candidate, attr, None)
+                if candidate is None:
+                    break
+            if candidate is not None and candidate is not model:
+                decoder = candidate
+                break
     if decoder is None or decoder is model:
         return None
     return decoder
