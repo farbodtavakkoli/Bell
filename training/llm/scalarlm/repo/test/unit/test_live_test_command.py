@@ -308,7 +308,7 @@ raise SystemExit(9)
     env["FAKE_DOCKER_LOG"] = str(docker_log)
     env["SCALARLM_MODEL_CACHE"] = str(tmp_path / "model-cache")
     env["NEURON_DEVICES"] = "0, neuron2, /dev/neuron3"
-    env["SCALARLM_VLLM_ARGS"] = "--optimization-level=2"
+    env["SCALARLM_VLLM_ARGS"] = "--max-model-len=2048 --optimization-level=2"
     env["SCALARLM_TENSOR_PARALLEL_SIZE"] = "4"
     env["SCALARLM_MAX_GPUS_PER_NODE"] = "4"
     env["SCALARLM_DTYPE"] = "bfloat16"
@@ -346,15 +346,27 @@ raise SystemExit(9)
     assert "--device=/dev/neuron3" in server_run
     assert "--gpus" not in server_run
     assert "--device=/dev/kfd" not in server_run
-    assert "SCALARLM_VLLM_ARGS=--optimization-level=2" in server_run
-    assert "SCALARLM_TENSOR_PARALLEL_SIZE=4" in server_run
-    assert "SCALARLM_MAX_GPUS_PER_NODE=4" in server_run
-    assert "SCALARLM_DTYPE=bfloat16" in server_run
-    assert "HF_TOKEN=test-token" in server_run
-    assert "NEURON_LOGICAL_NC_CONFIG=2" in server_run
-    assert "NEURON_SKIP_EFA_AFFINITY=1" in server_run
-    assert "VLLM_USE_V2_MODEL_RUNNER=0" in server_run
-    assert "VLLM_ALLOW_RUNTIME_LORA_UPDATING=true" in server_run
+    def _forwarded(name):
+        return any(
+            server_run[i] == "-e" and server_run[i + 1] == name
+            for i in range(len(server_run) - 1)
+        )
+
+    for name in (
+        "SCALARLM_VLLM_ARGS",
+        "SCALARLM_TENSOR_PARALLEL_SIZE",
+        "SCALARLM_MAX_GPUS_PER_NODE",
+        "SCALARLM_DTYPE",
+        "HF_TOKEN",
+        "NEURON_LOGICAL_NC_CONFIG",
+        "NEURON_SKIP_EFA_AFFINITY",
+        "VLLM_USE_V2_MODEL_RUNNER",
+        "VLLM_ALLOW_RUNTIME_LORA_UPDATING",
+    ):
+        assert _forwarded(name), f"{name} was not forwarded by name via -e"
+    # Values are inherited from the harness environment instead of being placed in argv.
+    assert "test-token" not in server_run
+    assert not any("SCALARLM_VLLM_ARGS=" in arg for arg in server_run)
 
     env["NEURON_DEVICES"] = "gpu0"
     bad = subprocess.run(

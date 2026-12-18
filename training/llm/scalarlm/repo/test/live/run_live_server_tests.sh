@@ -177,7 +177,9 @@ case "$target" in
                         NEURON_RT_VIRTUAL_CORE_SIZE VLLM_USE_V2_MODEL_RUNNER \
                         VLLM_ALLOW_RUNTIME_LORA_UPDATING; do
             if [ -n "${!_env_name:-}" ]; then
-                target_env_args+=("-e" "${_env_name}=${!_env_name}")
+                # Forward by name so docker inherits the value without exposing
+                # secrets (for example HF_TOKEN) in the process command line.
+                target_env_args+=("-e" "${_env_name}")
             fi
         done
         ;;
@@ -189,8 +191,8 @@ docker run --detach \
     --network "$network_name" \
     --init \
     --shm-size=8g \
-    "${device_args[@]}" \
-    "${target_env_args[@]}" \
+    ${device_args[@]+"${device_args[@]}"} \
+    ${target_env_args[@]+"${target_env_args[@]}"} \
     -e "PYTHONDONTWRITEBYTECODE=1" \
     -e "SCALARLM_ENABLE_LORA=false" \
     -e "SCALARLM_ENABLE_TOKENFORMER=true" \
