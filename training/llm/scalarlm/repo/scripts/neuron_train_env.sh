@@ -1,7 +1,7 @@
 unset NKI_COMPILER_FRONTEND NEURON_CC_FLAGS PJRT_DEVICE NEURON_VISIBLE_DEVICES
 export PATH="/opt/venv/bin:${PATH}"
 export PYTHONPATH="/app/cray/infra:/app/cray/sdk"
-export LD_LIBRARY_PATH="/opt/aws/neuron/lib"
+export LD_LIBRARY_PATH="/usr/local/lib:/opt/aws/neuron/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 NEURON_CORES=""
 for DEVICE in $(ls /dev | grep -E '^neuron[0-9]+$' | sed 's/^neuron//' | sort -n); do
     for CORE in 0 1 2 3; do

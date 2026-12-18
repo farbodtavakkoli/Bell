@@ -1,17 +1,31 @@
-ARG NEURON_BASE
-ARG NEURON_TRAIN_BASE
+ARG NEURON_BASE=public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04
+ARG NEURON_TRAIN_BASE=public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04
+
+# Training base: native TorchNeuron image (Python 3.14, torch 2.14 + torch-neuronx,
+# torchao/torchtitan checkouts under /workspace). Install only extra training deps
+# and keep the preinstalled Neuron torch stack pinned.
 FROM ${NEURON_TRAIN_BASE} AS train
-RUN rm -rf /opt/neuron-beta/torch_neuron_eager/.git /opt/neuron-beta/torch_neuron_eager/.github \
-        /opt/neuron-beta/torch_neuron_eager/Dockerfile.pull
+# Keep the preinstalled torch/torch-neuronx stack pinned, but let the HF/Torch stack
+# resolve together: the base pins huggingface_hub 2.x, while transformers 5.17
+# (required for Muse-Glimmer) needs huggingface_hub < 2.0.
+RUN pip freeze 2>/dev/null | grep -v ' @ ' | grep '==' | \
+        grep -vE '^(huggingface[-_]hub|tokenizers|datasets|transformers)==' \
+        > /tmp/train-constraints.txt && \
+    python3 -m pip install --no-cache-dir -c /tmp/train-constraints.txt \
+        "transformers==5.17.0" "huggingface_hub<2.0" peft accelerate jsonlines pyyaml
 
 FROM ${NEURON_BASE}
 
 ARG INSTALL_ROOT=/app/cray
 ENV BASE_NAME=trainium
 
+# Ubuntu 26.04 ships Slurm 25.11 whose gpu_nrt.so has an unresolved symbol
+# (gpu_common_underscorify_tolower); ScalarLM maps Neuron devices into Slurm
+# GRES explicitly via gres.conf core links, so drop the broken auto-detect plugin.
 RUN apt-get update -y && apt-get install -y --no-install-recommends \
-        slurm-wlm libslurm-dev gcc libarchive13t64 libpython3.12t64 \
-    && rm -rf /var/lib/apt/lists/*
+        slurm-wlm libslurm-dev gcc libarchive13t64 \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/lib/x86_64-linux-gnu/slurm-wlm/gpu_nrt.so
 
 COPY ./requirements.txt ${INSTALL_ROOT}/requirements.txt
 RUN pip freeze 2>/dev/null | grep -v ' @ ' | grep '==' > /tmp/base-constraints.txt && \
@@ -19,8 +33,15 @@ RUN pip freeze 2>/dev/null | grep -v ' @ ' | grep '==' > /tmp/base-constraints.t
     pip install --no-cache-dir -c /tmp/base-constraints.txt typing-inspect pyyaml && \
     pip install --no-cache-dir --no-deps fastapi-utils==0.8.0
 
-COPY --from=train /opt/venv /opt/venv
-COPY --from=train /opt/neuron-beta /opt/neuron-beta
+# Training runtime: copy the TorchNeuron Python environment and editable source
+# checkouts (torch_neuronx/torchao_neuron/torchtitan_neuron), keeping the serving
+# image's conda Python as `python` on PATH. neuron_train_env.sh prepends
+# /opt/venv/bin, so expose the training Python under /opt/venv.
+COPY --from=train /usr/local /usr/local
+COPY --from=train /workspace/torch_neuronx /workspace/torch_neuronx
+COPY --from=train /workspace/torchao_neuron /workspace/torchao_neuron
+COPY --from=train /workspace/torchtitan_neuron /workspace/torchtitan_neuron
+RUN ln -s /usr/local /opt/venv && ldconfig
 
 COPY ./infra ${INSTALL_ROOT}/infra
 COPY ./sdk ${INSTALL_ROOT}/sdk
@@ -35,7 +56,7 @@ RUN mkdir -p ${INSTALL_ROOT}/jobs ${INSTALL_ROOT}/nfs && \
         ${INSTALL_ROOT}/scripts/train_job_entrypoint.sh > ${INSTALL_ROOT}/scripts/train_job_entrypoint_neuron.sh && \
     chmod +x ${INSTALL_ROOT}/scripts/train_job_entrypoint_neuron.sh
 
-ENV PYTHONPATH="${PYTHONPATH}:${INSTALL_ROOT}/infra:${INSTALL_ROOT}/sdk:${INSTALL_ROOT}/ml"
+ENV PYTHONPATH="${INSTALL_ROOT}/infra:${INSTALL_ROOT}/sdk:${INSTALL_ROOT}/ml"
 ENV LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/usr/local/lib/slurm"
 ENV SLURM_CONF=${INSTALL_ROOT}/nfs/slurm.conf
 ENV VLLM_TARGET_DEVICE=neuron

@@ -44,7 +44,7 @@ case "$TARGET" in
         DEFAULT_TAG=trainium2-v1.0; DEFAULT_STAGE=cray:trainium2-build
         DOCKERFILE="$REPO_DIR/Dockerfile.trainium"
         : "${NEURON_BASE:?set NEURON_BASE to a Neuron vLLM serving image}"
-        : "${NEURON_TRAIN_BASE:?set NEURON_TRAIN_BASE to a Neuron PyTorch training image with /opt/venv}"
+        : "${NEURON_TRAIN_BASE:?set NEURON_TRAIN_BASE to a Neuron PyTorch training image}"
         TITLE="ScalarLM Trainium2"
         DESCRIPTION="ScalarLM training+inference for AWS Trainium2: Neuron vLLM serving, Neuron PyTorch LoRA training via Slurm, FSDP2 and HSDP" ;;
     *)  echo "ERROR: TARGET must be amd, nvidia or trainium (got '$TARGET')"; exit 1 ;;
@@ -128,6 +128,6 @@ echo "==> Built $IMAGE"
 echo "    revision: $(docker inspect "$IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')"
 echo "    size:     $(docker images --format '{{.Size}}' "$IMAGE" | head -1)"
 echo
-RUNBOOK=DOCKER_IMAGE_MI355.md; [ "$TARGET" = nvidia ] && RUNBOOK=DOCKER_IMAGE_H100.md; [ "$TARGET" = trainium ] && RUNBOOK=readme_scalarlm.md
+RUNBOOK=DOCKER_IMAGE_MI355.md; [ "$TARGET" = nvidia ] && RUNBOOK=DOCKER_IMAGE_H100.md; [ "$TARGET" = trainium ] && RUNBOOK=DOCKER_IMAGE_TRAINIUM2.md
 echo "Next: run the acceptance gates in $RUNBOOK before publishing."
 echo "At minimum, one FSDP and one DDP run whose final loss matches the fingerprints there."

@@ -166,7 +166,7 @@ extern cgroup_limits_t *cgroup_p_constrain_get(cgroup_ctl_type_t ctl,
     return NULL;
 }
 
-extern int cgroup_p_step_start_oom_mgr(void)
+extern int cgroup_p_step_start_oom_mgr(stepd_step_rec_t *step)
 {
 	return SLURM_SUCCESS;
 }
@@ -195,6 +195,58 @@ extern long int cgroup_p_get_acct_units(void)
 extern bool cgroup_p_has_feature(cgroup_ctl_feature_t f)
 {
     return false;
+}
+
+/* Slurm 25.11 added these plugin entry points; keep the Docker cgroup stub
+ * compatible with the cgroup plugin symbol table. */
+extern char *cgroup_p_get_scope_path(void)
+{
+    return NULL;
+}
+
+extern int cgroup_p_bpf_fsopen(void)
+{
+    return SLURM_ERROR;
+}
+
+extern int cgroup_p_bpf_fsconfig(int fd)
+{
+    return SLURM_ERROR;
+}
+
+extern int cgroup_p_bpf_create_token(int fd)
+{
+    return SLURM_ERROR;
+}
+
+extern void cgroup_p_bpf_set_token(int fd)
+{
+}
+
+extern int cgroup_p_bpf_get_token(void)
+{
+    return SLURM_SUCCESS;
+}
+
+extern int cgroup_p_setup_scope(char *scope_path)
+{
+    return SLURM_SUCCESS;
+}
+
+extern int cgroup_p_signal(int signal)
+{
+    return SLURM_ERROR;
+}
+
+extern char *cgroup_p_get_task_empty_event_path(uint32_t taskid,
+                                                bool *on_modify)
+{
+    return NULL;
+}
+
+extern int cgroup_p_is_task_empty(uint32_t taskid)
+{
+    return -1;
 }
 
 #endif
