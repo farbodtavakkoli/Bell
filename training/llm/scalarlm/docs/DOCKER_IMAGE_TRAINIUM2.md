@@ -1,8 +1,9 @@
 # ScalarLM server image: AWS Trainium2
 
-Status: recipe documentation only. No Trainium image was found in the local Docker inventory.
-Registry availability, build success and all runtime behavior remain unverified, awaiting
-the Trainium agent. The earlier README's Gemma4 test claim is not acceptance evidence.
+Status: **build and environment validated on 2026-12-18** from public SDK 2.34 Neuron DLC
+images (see [Build validation](#build-validation-2026-12-18)); container launch, serving
+health/generation, training smoke and GRPO gates remain pending. The earlier README's Gemma4
+test claim is not acceptance evidence.
 Client setup and GPU workflows remain in [the client README](../readme_scalarlm.md).
 See the [canonical hardware image table](../readme_scalarlm.md#server-image).
 
@@ -10,19 +11,25 @@ See the [canonical hardware image table](../readme_scalarlm.md#server-image).
 
 | Component | Source contract |
 |---|---|
-| Serving base | `NEURON_BASE`, supplied Neuron vLLM image; no default or digest pinned |
-| Training base | `NEURON_TRAIN_BASE`, must contain `/opt/venv` and `/opt/neuron-beta` |
+| Serving base | `NEURON_BASE`: `public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build) |
+| Training base | `NEURON_TRAIN_BASE`: `public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04` (validated build; Python 3.14 + torch 2.14 + torch-neuronx) |
 | Build | `../repo/Dockerfile.trainium`, selected by `TARGET=trainium` |
 | Output target | `farbodatdocker/scalarlm:trainium2-v1.0`, not a verified release |
-| Server | API, SDK, Slurm and canonical `ml/` copied into `/app/cray` |
-| Training | `/opt/venv`; generated `train_job_entrypoint_neuron.sh` sources `neuron_train_env.sh` |
+| Server | API, SDK, Slurm and canonical `ml/` copied into `/app/cray`; serving Python remains `/opt/conda/bin/python` |
+| Training | Train-base `/usr/local` (Python + torch-neuronx + `/workspace` source checkouts) copied to the runtime image, exposed as `/opt/venv -> /usr/local`; generated `train_job_entrypoint_neuron.sh` sources `neuron_train_env.sh` |
 | Defaults | `VLLM_TARGET_DEVICE=neuron`, `SCALARLM_DTYPE=bfloat16`, `NEURON_RT_VIRTUAL_CORE_SIZE=2` |
 | Startup | Recipe clears `ENTRYPOINT`; build wrapper adds `CMD ["/app/cray/scripts/start_one_server.sh"]` |
 
-The serving base must provide compatible Neuron runtime libraries and Ubuntu packages,
-including `libarchive13t64` and `libpython3.12t64`. The training environment replaces its
-library search path with `/opt/aws/neuron/lib`; verify that path in the serving base.
-Neither base's compatibility can be inferred from its name.
+The public SDK 2.34 serving base provides Neuron runtime libraries, Ubuntu 26.04 packages
+including `libarchive13t64`, `slurm-wlm`, `libslurm-dev`; it does **not** provide
+`/opt/venv`, `/opt/neuron-beta` or `libpython3.12t64`. The training base provides Python
+3.14 with torch/torch-neuronx under `/usr/local` and source checkouts under `/workspace`
+(`torch_neuronx`, `torchao_neuron`, `torchtitan_neuron`); it does not provide `/opt/venv`
+or `/opt/neuron-beta` either. `Dockerfile.trainium` installs `transformers==5.17.0` and
+`huggingface_hub<2.0` in the training stage (the training base pins huggingface_hub 2.x,
+which conflicts with transformers 5.17), copies `/usr/local` and the `/workspace` checkouts
+into the runtime image, and runs `ldconfig`; `neuron_train_env.sh` prepends `/usr/local/lib`
+to `LD_LIBRARY_PATH` before `/opt/aws/neuron/lib`.
 
 ## Build candidate
 
@@ -32,8 +39,8 @@ the Trainium agent. The helper synchronizes `ml/` into `repo/ml/` before buildin
 ```bash
 cd docs
 TARGET=trainium IMAGE_TAG=trainium2-v1.0 \
-  NEURON_BASE='<neuron-vllm-image@sha256:digest>' \
-  NEURON_TRAIN_BASE='<neuron-pytorch-image@sha256:digest>' \
+  NEURON_BASE='public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04' \
+  NEURON_TRAIN_BASE='public.ecr.aws/neuron/torch-neuronx:2.14.3.1-neuronx-py314-sdk2.34.0-ubuntu26.04' \
   ./build_image.sh
 
 docker image inspect farbodatdocker/scalarlm:trainium2-v1.0 \
@@ -108,6 +115,33 @@ python -m adapters.merge_lora_and_push --job-dir <job> --repo-id <id> \
 After validating export, relaunch a container with `SCALARLM_MODEL` pointing at the merged
 model. Confirm any required weight conversion separately. Ask before stopping a container
 that this workflow did not start.
+
+## Build validation (2026-12-18)
+
+Built on a `trn2.48xlarge` Spot host (Ubuntu 26.04, SDK 2.34.0) from the exact public bases
+above with the adapted `Dockerfile.trainium`:
+
+- `docker build` completed (`local/scalarlm:trainium2-test`, **19.3 GB** / image ID
+  `sha256:9a00df4068ad…`); final image copies train `/usr/local` and
+  `/workspace/{torch_neuronx,torchao_neuron,torchtitan_neuron}`, links
+  `/opt/venv -> /usr/local`, and runs `ldconfig`.
+- Serving Python (`/opt/conda/bin/python`, 3.14.6): `vllm 0.32.0`, `vllm-neuron
+  0.32.0.1.3.0`, `transformers 5.17.0`, `fastapi 0.136.3`, `torch 2.13.0+cpu`; `import vllm`
+  succeeds.
+- Training Python (`/opt/venv/bin/python`, 3.14.6, checked with `--device=/dev/neuron0` and
+  after `source neuron_train_env.sh`): `torch 2.14.0+cpu`, `torch-neuronx
+  2.14.3.1.4+c2c6277`, `transformers 5.17.0`, `peft 0.22.0`, `accelerate 1.16.0`,
+  `huggingface-hub 1.33.0`, `tokenizers 0.23.3`, `datasets 5.2.0`; imports of `torch`,
+  `torch_neuronx`, `transformers`, `peft`, `accelerate` and `cray_infra` succeed.
+  `cray_megatron.megatron.grpo_loss` imports with `/app/cray/ml` on `PYTHONPATH` (training
+  jobs copy `ml/` into the job directory and the entrypoint prepends it). Importing
+  `torch_neuronx` requires a visible Neuron device; without one, torch backend autoload
+  fails at import time.
+- Generated `/app/cray/scripts/train_job_entrypoint_neuron.sh` (sources
+  `neuron_train_env.sh`) and `/app/cray/ml` are present.
+
+Still pending: container launch with `start_one_server.sh`, `/v1/health` and a completed
+generation, a real LoRA training smoke, checkpoint/export and GRPO loop validation.
 
 ## Acceptance gates
 
